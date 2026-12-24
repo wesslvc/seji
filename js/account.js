@@ -1,30 +1,13 @@
-/* ===== 설정: 아래 두 값을 본인 Supabase 프로젝트 값으로 교체 ===== */
-const SUPABASE_URL = 'https://brgvpmpqvqhdjsnrxzhh.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJyZ3ZwbXBxdnFoZGpzbnJ4emhoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1MTg3NzAsImV4cCI6MjA5ODA5NDc3MH0.8IAvwa1PRbgatUiBRPWLXizSrGIoO__p9XEm3qIsrxo';
-/* ============================================================== */
-
-const supabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && !SUPABASE_URL.includes('YOUR'));
-
-/* 초기 로딩 가속: Supabase SDK는 '필요할 때' 동적 로드 (게스트는 아예 안 받음) */
+import { createClient, maybeSignedIn, takeLoginError } from './g3client.js?v=1';
+/* ===== 계정 백엔드: Cloudflare Worker(/api) — 예전 Supabase SDK와 같은 모양의 js/g3client.js 로 부른다 ===== */
+const supabaseEnabled = true;
 let supabase = null;
-let _sbPromise = null;
 function ensureSB() {
-  if (!supabaseEnabled) return Promise.resolve(null);
-  if (supabase) return Promise.resolve(supabase);
-  if (!_sbPromise) {
-    _sbPromise = import('https://esm.sh/@supabase/supabase-js@2').then(({ createClient }) => {
-      supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-      });
-      return supabase;
-    });
-  }
-  return _sbPromise;
+  if (!supabase) supabase = createClient();
+  return Promise.resolve(supabase);
 }
-function hasStoredSession() {
-  try { for (let i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; } } catch (e) {}
-  return false;
-}
+/* 로그인했을 수도 있을 때만 서버에 묻는다(게스트는 묻지 않아 첫 화면이 빠르다) */
+function hasStoredSession() { return maybeSignedIn(); }
 
 /* 계정 · 프로필 · 랭킹 레이어
  * 기존 게임(index.html 인라인 스크립트)은 그대로 두고, 이 모듈이 위에 얹혀
@@ -94,7 +77,7 @@ let profile = null;
 function injectStyle() {
   const css = `
   #acct-chip{position:fixed;top:.5rem;right:.6rem;z-index:9200;display:flex;align-items:center;gap:.4rem;
-    background:color-mix(in srgb,var(--sf) 92%,transparent);border:1px solid var(--bd,#3c4043);border-radius:999px;padding:.25rem .55rem .25rem .3rem;
+    background:color-mix(in srgb,var(--sf) 92%,transparent);border:1px solid var(--bd,#3c4043);border-radius:var(--r-full);padding:.25rem .55rem .25rem .3rem;
     cursor:pointer;backdrop-filter:blur(8px);transition:border-color .2s,transform .2s;font-family:var(--font-sans)}
   #acct-chip:hover{border-color:var(--tx2)}
   #acct-chip img,#acct-chip .acct-ph{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--sf2);flex-shrink:0;
@@ -171,7 +154,7 @@ function injectStyle() {
   .sv-info{min-width:0}
   .sv-title{font-size:.84rem;color:var(--tx);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .sv-scope{font-size:.68rem;color:var(--tx2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sv-badge{flex-shrink:0;font-size:.72rem;font-weight:700;padding:.22rem .5rem;border-radius:999px;
+  .sv-badge{flex-shrink:0;font-size:.72rem;font-weight:700;padding:.22rem .5rem;border-radius:var(--r-full);
     font-family:var(--font-display);font-variant-numeric:tabular-nums}
   .sv-badge.prog{background:rgba(138,180,248,.15);color:#8ab4f8}
   .sv-badge.done{background:rgba(129,201,149,.15);color:var(--okt)}
@@ -295,7 +278,7 @@ function buildUI() {
     <button class="acct-x" data-close>✕</button>
     <h2>랭킹</h2>
     <div class="rank-tabs" id="acct-rank-mode" style="margin-bottom:.5rem">
-      <button class="rank-tab on" data-mode="unified" style="flex:1">🏆 통합 랭킹 (국가수 가중)</button>
+      <button class="rank-tab on" data-mode="unified" style="flex:1">통합 랭킹</button>
       <button class="rank-tab" data-mode="filter" style="flex:1">유형·대륙별</button>
     </div>
     <div id="acct-rank-filters" style="display:none">
@@ -904,8 +887,9 @@ async function boot() {
   }
 
   // 로그인 상태이거나 OAuth 리디렉션으로 돌아온 경우에만 SDK 로드 (게스트는 안 받음 → 빠른 로딩)
-  const returning = /access_token|[?&]code=|error_description/.test(location.hash + location.search);
-  if (hasStoredSession() || returning) {
+  const loginErr = takeLoginError();
+  if (loginErr) setTimeout(() => toast(loginErr === 'cancelled' ? '구글 로그인을 취소했어요' : '구글 로그인에 실패했어요. 다시 시도해 주세요'), 300);
+  if (hasStoredSession()) {
     initAuth();
   } else {
     renderChip(); // 게스트: 로그인 칩만 표시

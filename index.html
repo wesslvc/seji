@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,interactive-widget=resizes-content">
-<title>Geogl3 — 지리 퀴즈</title>
+<title>Geogl3 — 통합사회 지리</title>
+<meta name="description" content="통합사회 지리 단원을 지도 위에서 익히는 퀴즈와 자료. 기후 그래프, 종교, 도시, 무역, 에너지, 나라별 통계.">
+<meta property="og:title" content="Geogl3 — 통합사회 지리">
+<meta property="og:description" content="단원을 고르면 지도가 바뀝니다. 통합사회 지리 퀴즈와 나라별 자료.">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://geogl3.seorisae.com/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <!-- 폰트는 비차단 로딩(먼저 시스템 폰트로 그리고 준비되면 교체) → 첫 화면 빠르게 -->
@@ -16,40 +21,57 @@
 <link rel="icon" href="img/magpie-64.png?v=20260917d">
 <link rel="apple-touch-icon" href="img/magpie-192.png?v=20260917d">
 <script>(function(){try{var m=localStorage.getItem('seji_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=m;}catch(e){}})();</script>
-<link rel="stylesheet" href="css/main.css?v=20261115f">
-<link rel="stylesheet" href="css/tokens.css?v=28">
+<link rel="stylesheet" href="css/main.css?v=20261224a">
+<link rel="stylesheet" href="css/tokens.css?v=31">
+<link rel="stylesheet" href="css/site.css?v=1">
 </head>
 <body>
-<script src="js/surface-in.js?v=20260923a"></script>
-<script src="/js/portal.js?v=1"></script>
-<button id="theme-toggle" type="button" title="화면 밝기 전환" onclick="toggleTheme()"></button>
-<button id="fb-toggle" type="button" title="피드백 게시판" onclick="fbOpen()"><span data-ic="comment"></span></button>
-<div id="landing-overlay">
-  <div class="ld-stage">
-    <svg class="ld-path" viewBox="0 0 520 190" aria-hidden="true" preserveAspectRatio="none">
-      <path d="M-10 150 C 90 150 130 40 260 40 C 390 40 430 150 530 150"/>
-    </svg>
-    <div class="g3-lockup" aria-label="Geogl3">
-      <img class="g3-bird" src="img/magpie-512.png?v=20260917d" alt="" width="512" height="512" decoding="async"/>
-      <div class="g3-logo">Geogl3</div>
+<div id="landing-overlay" class="u-nature">
+  <header class="topbar"><div class="tb-in">
+    <a class="logo" href="./" aria-current="page"><img src="img/magpie-64.png?v=20260917d" alt="" width="26" height="26">Geogl3</a>
+    <nav id="nav" aria-label="주 메뉴">
+      <a class="on" href="./">단원 퀴즈</a>
+      <a href="atlas/#/atlas">국가 아틀라스</a>
+      <a href="atlas/#/cont">대륙·블록</a>
+      <a href="atlas/#/ranks">순위 도감</a>
+      <a href="atlas/#/stat">통계 테스트</a>
+      <a href="atlas/#/clim">기후 카드</a>
+      <a href="#wiki" onclick="wdOpen();return false">위키</a>
+    </nav>
+    <div class="tb-tools">
+      <button id="fb-toggle" type="button" title="의견 보내기" aria-label="의견 보내기" onclick="fbOpen()"><span data-ic="comment"></span></button>
+      <button id="theme-toggle" type="button" title="화면 밝기 전환" aria-label="화면 밝기 전환" onclick="toggleTheme()"></button>
     </div>
-    <p class="ld-tag">See the world from above</p>
-    <p class="ld-tag-ko">위에서 내려다보는 지리 퀴즈</p>
-    <div class="ld-grid" id="ld-grid"></div>
-    <div id="ld-detail"></div>
-    <button id="ld-start" class="ld-start"><span id="ld-start-label">시작하기</span><span data-ic="arrow"></span></button>
-    <div class="ld-defaults">기본 설정: <b>모든 대륙 · 100% 출제 · 난이도 중</b> — 그대로 시작해도 돼요
-      <button type="button" id="ld-open-opt">세부 옵션</button></div>
-    <div class="ld-warn" id="ld-warn"></div>
-    <div id="ld-guest-note">로그인하면 점수와 오답, 랭킹이 남습니다. <b>우측 위에서 로그인</b></div>
-  </div>
-
-  <!-- 브랜드 표기 — 리프린트OCR·VDIC 과 같은 자리(쪽 맨 아래 footer)·같은 모양이다.
-       예전에는 카드 안 "로그인하면…" 줄 **위**에 끼어 있어서, 세 사이트를 나란히
-       놓으면 지오글만 브랜드가 본문 한복판에 뜬 것처럼 보였다. -->
-  <footer class="ld-foot">
-    <a class="ld-brand" href="https://nepica.vercel.app" target="_blank" rel="noreferrer" aria-label="NEPICA 브랜드 사이트로 이동"><img src="img/nepica-64.png?v=20260917d" alt="" width="22" height="22" decoding="async"/><span>NEPICA</span></a>
-  </footer>
+  </div></header>
+  <main class="hm">
+    <section class="hm-top">
+      <div class="hm-side">
+        <h1>통합사회 지리를 <br>지도 위에서</h1>
+        <div class="hm-units" id="hm-units" role="tablist" aria-label="단원" aria-orientation="vertical"></div>
+      </div>
+      <figure class="hm-fig">
+        <div id="hm-map" class="hm-map"></div>
+        <figcaption id="hm-leg"></figcaption>
+      </figure>
+    </section>
+    <section class="hm-work" id="hm-work" role="tabpanel">
+      <div class="hm-intro"><h2 id="hm-ut"></h2><p id="hm-ud"></p></div>
+      <div class="hm-quiz" id="hm-quiz"><h3>퀴즈</h3>
+        <div class="hm-list" id="ld-grid"></div>
+        <div class="hm-launch" id="ld-launch" hidden>
+          <div id="ld-detail"></div>
+          <div class="ld-warn" id="ld-warn" role="status"></div>
+          <div class="hm-go"><button id="ld-start" class="ld-start"><span id="ld-start-label">시작하기</span><span data-ic="arrow"></span></button>
+            <button type="button" id="ld-open-opt">출제 범위 바꾸기</button></div>
+        </div>
+      </div>
+      <div class="hm-ref"><h3>자료</h3><div class="hm-list" id="hm-refs"></div></div>
+    </section>
+    <footer class="hm-foot">
+      <p id="ld-guest-note">로그인하면 점수와 오답, 랭킹이 계정에 남습니다.</p>
+      <a class="ld-brand" href="https://seorisae.com" rel="noreferrer">서리새가 만듭니다</a>
+    </footer>
+  </main>
 
   <!-- 세부 옵션 시트 -->
   <div id="ld-opt-bd"></div>
@@ -100,7 +122,6 @@
           <tr><td>수입구조 (하·중·상)</td><td>3 · 6 · 9점</td></tr>
           <tr><td>한국지리 시·군</td><td>1점</td></tr>
           <tr><td>세계 도시 맞히기</td><td>위치 1점 + 이름 2점</td></tr>
-          <tr><td>9모대비 수특퀴즈</td><td>문항당 3점 (힌트 사용 시 1점)</td></tr>
         </table>
       </div>
     </div>
@@ -167,20 +188,6 @@
 <!-- 기후 맞히기: 하단 그래프 카드 독 (배경 지도·핀 오버레이는 #ui-map 안에 있음 —
      main의 overflow 클리핑을 받아야 지도가 헤더·메뉴 위로 흘러넘치지 않고,
      ui-map 기준 좌표계와 일치해야 핀 중앙 정렬이 화면에서도 정확히 가운데가 된다) -->
-<!-- ══════════ 9모대비 수특퀴즈 · 지도 문항 바 ══════════ -->
-<div id="sq-box">
-  <div class="cq-head">
-    <div id="sq-m-pos">1 / 1</div>
-    <div class="cq-stats"><span>정답 <b id="sq-m-cor">0</b></span><span>오답 <b id="sq-m-wr">0</b></span></div>
-  </div>
-  <div class="bq-q" id="sq-m-q"></div>
-  <div id="sq-m-cards"></div>
-  <div class="bq-fb" id="sq-m-fb"></div>
-  <div class="sq-m-btns">
-    <button class="btn" type="button" id="sq-m-skip" onclick="sqMapGiveUp()">모르겠어요</button>
-    <button class="btn bp" type="button" id="sq-m-next" style="display:none" onclick="sqNext()">다음 →</button>
-  </div>
-</div>
 <div id="cq-box">
   <div class="cq-head">
     <div id="cq-round-title">0 / 10지점</div>
@@ -266,24 +273,6 @@
   </div>
 </div>
 <!-- 기후 맞히기 완료 -->
-<!-- ══════════ 수특퀴즈 완료 ══════════ -->
-<div id="sq-end">
-  <div class="rq-end-card sq-end-card">
-    <h1>9모대비 수특퀴즈 완료!</h1>
-    <div class="esc" id="sq-escore">0점</div>
-    <div class="eg" style="grid-template-columns:1fr 1fr 1fr">
-      <div class="est"><div class="esv" style="color:var(--okt)" id="sq-e1">0</div><div class="esl">정답</div></div>
-      <div class="est"><div class="esv" style="color:var(--wr)" id="sq-e2">0</div><div class="esl">오답</div></div>
-      <div class="est"><div class="esv" style="color:var(--gd)" id="sq-e3">0%</div><div class="esl">정답률</div></div>
-    </div>
-    <div class="sq-hintused" id="sq-hintused"></div>
-    <div class="sq-note" id="sq-note"></div>
-    <button class="reb" id="sq-note-pdf" onclick="sqPrintNote()">오답노트 PDF로 저장</button>
-    <button class="reb" onclick="shareLastResult()">결과 자랑하기</button>
-    <button class="reb secondary" onclick="document.getElementById('sq-end').classList.remove('on');sqReset()">새 문항으로 다시 풀기</button>
-    <button class="reb secondary" onclick="document.getElementById('sq-end').classList.remove('on');endSession()">처음으로</button>
-  </div>
-</div>
 <div id="cq-end">
   <div class="rq-end-card">
     <h1>기후 맞히기 완료!</h1>
@@ -332,7 +321,7 @@
   <button class="act-home" id="sfx-toggle" onclick="toggleSfx()" title="정답 효과음 끄기"></button>
   <button class="act-home" id="act-home" onclick="endSession()"><span data-ic="back"></span>처음으로</button>
 </div>
-<header>
+<header class="qh">
   <div class="logo" id="ui-logo">나라 이름 <span>/ Countries</span></div>
   <div class="stats">
     <div class="stat"><div class="sv" style="color:var(--tx2)" id="ui-rem">0</div><div class="sl">남은</div></div>
@@ -4703,41 +4692,6 @@
 </svg></template>
 
 <!-- 무역구조 매칭 퀴즈 (수출/수입) -->
-<!-- ══════════ 9모대비 수특퀴즈 · 카드 문항 ══════════ -->
-<div id="sq-screen">
-  <div class="tq-top">
-    <div class="tq-th">
-      <span id="sq-title">9모대비 수특퀴즈</span><span id="sq-sub">수특지엽 1~4강 · 특강 01~25</span>
-      <button class="tq-hbtn" title="여기서 끝내고 결과 보기" onclick="sqFinishNow()"><span data-ic="flag"></span></button>
-      <button class="tq-hbtn danger" title="초기화 (처음부터 다시)" onclick="sqResetConfirm()"><span data-ic="reset"></span></button>
-    </div>
-    <div class="tq-stats">
-      <div><div class="sv" id="sq-pos" style="color:var(--ac)">0 / 0</div><div class="sl">문항</div></div>
-      <div><div class="sv" style="color:var(--okt)" id="sq-cor">0</div><div class="sl">정답</div></div>
-      <div><div class="sv" style="color:var(--wr)" id="sq-wr">0</div><div class="sl">오답</div></div>
-      <div><div class="sv" style="color:var(--gd)" id="sq-pts">0</div><div class="sl">점수</div></div>
-    </div>
-    <div class="tq-progress"><div id="sq-pf"></div></div>
-  </div>
-  <div id="sq-card">
-    <div class="sq-meta" id="sq-meta"></div>
-    <div class="sq-q" id="sq-q"></div>
-    <div class="sq-fig" id="sq-fig"></div>
-    <div class="sq-ans" id="sq-ans"></div>
-    <div class="sq-fb" id="sq-fb"></div>
-    <div class="sq-hint-box" id="sq-hint-box"></div>
-    <div class="sq-exp" id="sq-exp"></div>
-    <div class="sq-foot">
-      <button class="tq-btn ghost" type="button" id="sq-hint-btn" style="display:none" onclick="sqShowHint()">💡 힌트</button>
-      <button class="tq-btn ghost" type="button" id="sq-giveup" onclick="sqGiveUp()">모르겠어요</button>
-      <button class="tq-btn" type="button" id="sq-ok" onclick="sqSubmit()">확인</button>
-      <button class="tq-btn" type="button" id="sq-next" onclick="sqNext()" style="display:none">다음 →</button>
-    </div>
-  </div>
-</div>
-<!-- 오답노트 인쇄(PDF 저장) 전용 영역 — 화면에는 안 보이고 인쇄할 때만 나온다 -->
-<div id="sq-print" aria-hidden="true"></div>
-
 <div id="tq-screen">
   <div class="tq-top">
     <div class="tq-th">
@@ -4961,25 +4915,21 @@
 <script src="js/rivers-data.js?v=20260917d"></script>
 <script src="js/climate-data.js?v=20261105b"></script>
 <script src="js/climate-map-data.js?v=20260917d"></script>
-<script src="js/app.js?v=20261115d"></script>
+<script src="js/home-map.js?v=1"></script>
+<script src="js/home.js?v=1"></script>
+<script src="js/app.js?v=20261224a"></script>
 <script src="js/climate.js?v=20260917d"></script>
 <script src="js/city-data.js?v=3"></script>
 <script src="js/cityquiz.js?v=9"></script>
-<script src="js/pen.js?v=2"></script>
-<script src="js/chipgrid.js?v=2"></script>
+<script src="js/pen.js?v=3"></script>
+<script src="js/chipgrid.js?v=20261224a"></script>
 <script src="js/dict-data.js?v=20260923c"></script>
 <script src="js/flag-colors-data.js?v=20260917d"></script>
 <script src="js/flag-bg-data.js?v=20260917d"></script>
 <script src="js/wiki-style.js?v=20260917d"></script>
 <script src="js/dict.js?v=20260923b"></script>
-<script src="js/suteuk-data.js?v=20260917d"></script>
-<script src="js/suteuk.js?v=20260917d"></script>
-<!-- ════════════════════════════════════════════════════════════
-     계정 · 소셜로그인 · 랭킹 (Supabase) — 빌드/명령어 불필요, 이 파일만으로 동작
-     ▼▼▼ 여기 두 줄만 본인 Supabase 값으로 바꾸면 끝 ▼▼▼ -->
-<script type="module" src="js/account.js?v=20261115a"></script>
-<!-- 숨은 입구 — 홈 맨 아래에서 더 내려가면 Abyss 로 -->
-<script src="js/dive.js?v=20260917d"></script>
+<!-- 계정 · 로그인 · 랭킹 (Cloudflare Worker /api) -->
+<script type="module" src="js/account.js?v=20261224a"></script>
 
 </body>
 </html>

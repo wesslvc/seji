@@ -1,0 +1,16 @@
+{
+  "name": "geogl3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply geogl3 --remote"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3"
+  },
+  "devDependencies": {
+    "wrangler": "4.45.0"
+  }
+}

@@ -1,0 +1,272 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Geogl3 Abyss — 본편 지오글과 같은 디자인
+   ──────────────────────────────────────────────────────────────────────────
+   이 파일의 토큰은 ../css/main.css 의 :root 와 **값까지 같다.** 한때 여기만
+   조금씩 다른 값을 갖고 있었다 — 바탕이 #0f1319(본편 #14171c), 글자 단계가
+   .66/.74/.8…(본편 .62/.7/.76…), 글꼴이 Pretendard Variable(본편 Pretendard),
+   기준 글자 크기가 16px 고정(본편은 900px 이상에서 18px). 그래서 두 사이트를
+   나란히 놓으면 같은 글씨가 다른 크기로 찍히고 바탕색도 한 단계 어긋났다.
+   본편에서 토큰을 고치면 여기도 같이 고친다.
+
+   홈도 본편 홈(#landing-overlay)과 같은 부품을 쓴다 — 물까치 마크와 워드마크
+   잠금(.g3-lockup), 그 뒤를 지나는 비행 궤적(.ld-path), 영문·우리말 슬로건,
+   모드 칸(.ld-cell), 바닥의 브랜드 마크(.ld-brand). 다른 것은 궤적이 내려가는
+   모양이라는 것뿐이다 — 여기는 가라앉는 쪽이다.
+   ══════════════════════════════════════════════════════════════════════════ */
+/* hidden 속성은 늘 이긴다 — .btn 처럼 display 를 정한 규칙이 hidden 을 덮어써서,
+   채점 전에 숨겨 둔 '다음' 버튼이 보여 문제를 안 풀고 넘어갈 수 있었다 */
+[hidden]{display:none!important}
+
+:root{
+  color-scheme:dark;
+  /* ↓ 본편 css/main.css 의 :root 와 같은 값 */
+  --bg:#14171c;--sf:#1c2027;--sf2:#242932;--bd:#333944;--tx:#e9eaec;--tx2:#9298a3;
+  --ac:#7fb2e6;--ac2:rgba(127,178,230,.14);--btn:#2f74b8;--wr:#e08b83;--gd:#d9b268;
+  --c1:#4285f4;--c2:#34a853;--c3:#fbbc04;
+  --g-blue:#4285f4;--g-red:#ea4335;--g-yellow:#fbbc05;--g-green:#34a853;
+  --land:#313e52;--map-line:#161e2b;--map-hover:#46587a;--map-ant:#232a36;
+  --shadow:0 1px 2px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.22);
+  --shadow2:0 6px 20px rgba(0,0,0,.3),0 18px 50px rgba(0,0,0,.26);
+  --font-sans:'Pretendard','Noto Sans KR',system-ui,sans-serif;
+  --font-display:'Space Grotesk','Pretendard',sans-serif;
+  --fs-2xs:.62rem;--fs-xs:.7rem;--fs-sm:.76rem;--fs-md:.82rem;
+  --fs-lg:.92rem;--fs-xl:1.05rem;--fs-2xl:1.2rem;--fs-3xl:1.35rem;
+  --r-xs:6px;--r-sm:10px;--r-md:12px;--r-lg:16px;--r-full:999px;
+  --mg-cap:#141518;--mg-wing:#7ba9db;--mg-wing-d:#5b96d4;--mg-body:#f2eddc;--mg-bark:#d8c0a8;
+  --ease:cubic-bezier(.22,.61,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);
+  --ease-spring:cubic-bezier(.34,1.3,.64,1);
+
+  /* ↓ 어비스에만 있는 것 — 본편에는 쓸 자리가 없어 여기서만 더한다.
+     --tx3 셋째 단계 글자(자료 출처·개수 같은 곁수치)
+     --bd2 한 단계 진한 테두리(본편은 이 자리에 --tx2 를 쓴다)
+     --c4~--c8 막대를 여덟 갈래로 나눠 칠할 때. 앞 넷은 본편의 --g-* 그대로다 */
+  --tx3:#6f757f;--bd2:#454c58;--ok:#7fc99a;
+  --c4:#ea4335;--c5:#b49ae0;--c6:#6fc6d0;--c7:#e0a86b;--c8:#8d97a6;
+  --c9:#c1683f;--c10:#3f7fa6;
+}
+/* 라이트 모드 — 본편과 같은 방식(html의 data-theme)·같은 값 */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6f7f9;--sf:#ffffff;--sf2:#eef1f5;--bd:#e0e5ec;--tx:#191c21;--tx2:#646a74;
+  --ac:#2f74b8;--ac2:rgba(47,116,184,.08);--btn:#2f74b8;--wr:#b3453c;--gd:#9a7b3c;
+  --land:#c9ced7;--map-line:#98a1ad;--map-hover:#aab4c2;--map-ant:#dde1e6;
+  --shadow:0 1px 2px rgba(28,25,20,.05),0 4px 14px rgba(28,25,20,.05);
+  --shadow2:0 6px 20px rgba(28,25,20,.07),0 18px 50px rgba(28,25,20,.06);
+  --tx3:#858b95;--bd2:#c9d0da;--ok:#3f8b5c;
+  --c5:#6f56a8;--c6:#2c8792;--c7:#b3702c;--c8:#6b7381;
+  --c9:#a8542f;--c10:#2a6488;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+/* 기준 글자 크기 — 본편과 같은 자리에서 같은 폭으로 키운다. 이게 어긋나면
+   토큰이 같아도 두 사이트의 글씨 크기가 다르게 찍힌다. */
+html{-webkit-text-size-adjust:100%}
+@media (min-width:900px){html{font-size:18px}}
+@media (min-width:1400px){html{font-size:19px}}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--tx);
+  -webkit-font-smoothing:antialiased;line-height:1.7}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:var(--ac);color:var(--bg)}
+
+/* 밝기 전환 — 본편과 같은 자리(왼쪽 위 고정)·같은 크기·같은 모양 */
+#theme-toggle{position:fixed;top:.5rem;left:.6rem;z-index:9200;width:34px;height:34px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--sf);border:1px solid var(--bd);color:var(--tx2);cursor:pointer;
+  box-shadow:var(--shadow);transition:.15s var(--ease)}
+#theme-toggle:hover{color:var(--tx);border-color:var(--tx2)}
+#theme-toggle svg{width:18px;height:18px}
+
+/* ── 머리띠 — 본편 header 와 같은 모양(채운 면 + 아래 실선) ── */
+.topbar{position:sticky;top:0;z-index:20;border-bottom:1px solid var(--bd);background:var(--sf)}
+/* 본편 header 처럼 전폭이다. 왼쪽은 밝기 단추(고정 원) 자리를 비워 둔다 */
+.tb-in{display:flex;align-items:center;gap:.8rem;padding:.55rem 1.2rem .55rem 3.1rem}
+.topbar .logo{font-family:var(--font-display);font-size:.92rem;font-weight:600;color:var(--tx);
+  letter-spacing:.01em;display:flex;align-items:baseline;gap:.42rem}
+.topbar .logo span{color:var(--tx2);font-weight:400;font-size:.76rem;letter-spacing:.01em}
+.topbar nav{margin-left:auto;display:flex;gap:.15rem;flex-wrap:wrap;min-width:0}
+.topbar nav a{padding:.32rem .8rem;border-radius:var(--r-full);font-size:var(--fs-md);
+  color:var(--tx2);transition:.15s var(--ease);white-space:nowrap}
+.topbar nav a:hover{color:var(--tx);background:var(--sf2)}
+.topbar nav a.on{color:var(--ac);background:var(--ac2);font-weight:600}
+@media (max-width:720px){
+  .tb-in{padding:.5rem .8rem .5rem 2.9rem;gap:.5rem}
+  .topbar nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .topbar nav::-webkit-scrollbar{display:none}
+  .topbar nav a{font-size:var(--fs-sm);padding:.3rem .5rem}
+}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(1rem,4vw,2.4rem) 5rem}
+
+/* ══════════ 홈 — 본편 홈과 같은 부품 ══════════ */
+/* 본편 #landing-overlay 와 같은 방사형 바탕. 라이트 모드에서는 흰 화면에 어두운
+   얼룩이 뜨므로 본편과 똑같이 없앤다. */
+/* 본편 홈(#landing-overlay)과 같은 방사형 바탕. attachment:fixed 를 걸면 화면
+   높이에서 그라데이션이 뚝 끊겨 가로줄이 하나 생긴다 — 걸지 않는다. */
+body.home{background:radial-gradient(1100px 620px at 50% -12%,#1d222a 0%,var(--bg) 62%)
+  no-repeat top center}
+:root[data-theme="light"] body.home{background:var(--bg)}
+.ld-stage{width:min(680px,94vw);margin:0 auto;display:flex;flex-direction:column;
+  align-items:center;gap:.55rem;position:relative;padding:clamp(2rem,7vh,3.4rem) 0 1.4rem}
+.g3-lockup{display:flex;flex-direction:column;align-items:center;gap:.55rem}
+.g3-bird{width:6rem;height:6rem;display:block;user-select:none;-webkit-user-drag:none}
+@media (max-width:640px){.g3-bird{width:4.9rem;height:4.9rem}}
+.g3-logo{font-family:var(--font-display);font-size:2.1rem;font-weight:600;text-align:center;
+  letter-spacing:.05em;line-height:1;user-select:none;color:var(--tx);white-space:nowrap;
+  text-indent:.05em}
+/* 갈래 이름 — 워드마크 밑에 조용히. 본편에는 없는 한 줄이라 여기서만 쓴다 */
+.g3-sub{font-family:var(--font-display);font-size:.7rem;font-weight:600;letter-spacing:.34em;
+  color:var(--ac);text-transform:uppercase;text-indent:.34em;opacity:.9}
+.ld-tag{font-family:var(--font-display);font-size:.82rem;font-weight:500;color:var(--tx2);
+  letter-spacing:.2em;text-transform:uppercase;margin:.15rem 0 .1rem}
+.ld-tag-ko{font-size:.76rem;color:var(--tx2);opacity:.72;letter-spacing:.01em;margin-bottom:.5rem}
+/* 비행 궤적 — 본편은 로고 뒤를 가로지르는 곡선이고, 여기는 가라앉는 쪽이라
+   같은 점선이 아래로 내려간다. 굵기·점 간격·투명도는 본편 그대로다. */
+.ld-path{position:absolute;top:clamp(1.6rem,6vh,3rem);left:50%;transform:translateX(-50%);
+  width:min(30rem,92vw);height:11rem;pointer-events:none;z-index:0;
+  fill:none;stroke:var(--ac);stroke-width:1.4;stroke-linecap:round;
+  stroke-dasharray:2 9;opacity:.28}
+@media (max-width:640px){.ld-path{height:9rem}}
+.ld-stage>.g3-lockup,.ld-stage>.ld-tag,.ld-stage>.ld-tag-ko{position:relative;z-index:1}
+
+/* 모드 칸 — 본편 .ld-cell 그대로 */
+.ld-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem;width:100%;
+  position:relative;z-index:1}
+.ld-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:.45rem;
+  padding:1.05rem .5rem .9rem;background:var(--sf);border:1px solid var(--bd);border-radius:12px;
+  cursor:pointer;user-select:none;text-align:center;
+  transition:border-color .2s var(--ease),background .2s var(--ease),box-shadow .2s var(--ease)}
+.ld-cell:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd));box-shadow:var(--shadow)}
+.ld-cell.wide{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-start;
+  gap:.75rem;padding:.75rem .9rem;text-align:left}
+.ld-cell.wide .ld-cell-ic{flex:0 0 auto}
+.ld-cell.wide .ld-cell-tt{font-size:.82rem}
+.ld-cell.wide .ld-cell-txt{display:flex;flex-direction:column;gap:.12rem}
+.ld-cell.wide .ld-cell-pt{margin-left:auto;flex:0 0 auto;padding-left:.5rem}
+.ld-cell-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;background:color-mix(in srgb,var(--mc) 20%,var(--sf));
+  color:color-mix(in srgb,var(--mc) 78%,var(--tx));
+  transition:color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
+.ld-cell:hover .ld-cell-ic{background:color-mix(in srgb,var(--mc) 34%,var(--sf));
+  color:color-mix(in srgb,var(--mc) 92%,var(--tx));transform:translateY(-1px)}
+.ld-cell-ic svg{width:20px;height:20px}
+.ld-cell-tt{font-size:.82rem;font-weight:600;color:var(--tx);line-height:1.3;
+  word-break:keep-all;letter-spacing:-.01em}
+.ld-cell-ds{font-size:.7rem;color:var(--tx2);line-height:1.5;word-break:keep-all}
+.ld-cell-pt{font-size:.62rem;color:var(--tx2);letter-spacing:-.005em;white-space:nowrap}
+
+.ld-note{font-size:.7rem;color:var(--tx2);text-align:center;line-height:1.6;margin-top:.2rem}
+.ld-note a{color:var(--ac)}
+/* 바닥 브랜드 — 본편·리프린트OCR·VDIC 과 같은 자리·같은 모양.
+   크기를 px 로 못박는 것까지 본편 그대로다(기준 rem 이 사이트마다 달라서). */
+.ld-foot{display:flex;justify-content:center;padding:1.3rem 1rem .4rem}
+.ld-brand{display:inline-flex;flex-direction:column;align-items:center;gap:7px;
+  font-family:var(--font-display);font-size:10px;font-weight:600;line-height:1.5;
+  letter-spacing:.34em;color:var(--tx2);opacity:.55;text-align:center;
+  transition:opacity .15s var(--ease)}
+.ld-brand img{display:block;width:22px;height:22px;user-select:none;-webkit-user-drag:none}
+.ld-brand span{text-indent:.34em}
+.ld-brand:hover{opacity:.9}
+
+/* ══════════ 화면 공통 ══════════ */
+.screen{display:none}
+.screen.on{display:block;animation:fadeUp .25s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.head{padding:clamp(1.4rem,4vh,2.2rem) 0 1.1rem;border-bottom:1px solid var(--bd);margin-bottom:1.3rem}
+.head h2{font-weight:700;font-size:clamp(1.3rem,3.6vw,1.7rem);margin:0;letter-spacing:-.02em}
+.head p{color:var(--tx2);margin:.45rem 0 0;max-width:44rem;font-size:var(--fs-md);line-height:1.7}
+.wip{display:inline-block;margin-left:.5rem;padding:.1rem .5rem;border-radius:var(--r-full);
+  border:1px solid var(--bd);background:var(--sf2);font-size:var(--fs-2xs);font-weight:700;
+  letter-spacing:.02em;color:var(--tx2);vertical-align:middle}
+
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-md)}
+.hairline{height:1px;background:var(--bd);border:0;margin:1.5rem 0}
+
+/* 검색·필터 — 칩은 본편 .ld-chip 과 같은 모양 */
+.field{display:flex;align-items:center;gap:.6rem;background:var(--sf);border:1px solid var(--bd);
+  border-radius:var(--r-full);padding:.55rem 1rem;transition:.15s var(--ease)}
+.field:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
+.field input{flex:1;background:none;border:none;outline:none;color:var(--tx);font:inherit;
+  font-size:var(--fs-lg)}
+.field input::placeholder{color:var(--tx2)}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.9rem}
+.chip{padding:.34rem .85rem;border-radius:var(--r-full);border:1px solid var(--bd);
+  background:transparent;color:var(--tx2);font-size:var(--fs-sm);font-weight:600;
+  transition:.15s var(--ease)}
+.chip:hover{color:var(--tx);border-color:var(--tx2)}
+.chip.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+
+/* 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-md)}
+.tbl th{text-align:left;font-weight:600;color:var(--tx2);font-size:var(--fs-xs);
+  padding:.5rem .7rem;border-bottom:1px solid var(--bd)}
+.tbl td{padding:.55rem .7rem;border-bottom:1px solid var(--bd)}
+.tbl tr:hover td{background:var(--sf2)}
+.tbl .rk{color:var(--tx2);font-variant-numeric:tabular-nums;width:3.4rem}
+.tbl .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx)}
+.tbl .bar{width:34%;padding-right:0}
+.tbl .bar i{display:block;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--btn),var(--ac))}
+/* 1~3위 — 눈에 띄되 막대와 숫자를 덮지 않을 만큼만 */
+.tbl tr.top td{background:var(--ac2)}
+.tbl tr.top .rk{color:var(--ac);font-weight:700}
+.tbl tr.me td{background:color-mix(in srgb,var(--ac) 11%,transparent)}
+@media (max-width:620px){.tbl .bar{display:none}.tbl{font-size:var(--fs-sm)}}
+
+.grid{display:grid;gap:1rem}
+.g-2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g-3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g-4{grid-template-columns:repeat(auto-fit,minmax(158px,1fr))}
+
+.stat{padding:.9rem 1rem;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r-md)}
+.stat .k{font-size:var(--fs-xs);color:var(--tx2)}
+.stat .v{font-size:var(--fs-3xl);margin-top:.25rem;font-variant-numeric:tabular-nums;
+  letter-spacing:-.015em;font-family:var(--font-display);font-weight:700}
+.stat .r{font-size:var(--fs-xs);color:var(--ac);margin-top:.15rem}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   가라앉아 들어온 자리 — 본편 홈에서 물이 덮인 채로 넘어왔을 때
+   본편의 차오르는 물(css/main.css 의 #dive)과 같은 색·같은 물결이다.
+   여기서는 반대로 아래로 빠진다. js/dive-in.js 가 ?dive=1 일 때만 붙인다.
+   ══════════════════════════════════════════════════════════════════════════ */
+#dive-in{position:fixed;inset:0;z-index:9100;pointer-events:none}
+#dive-in .dive-water{position:absolute;left:0;right:0;bottom:0;height:130%;
+  background:linear-gradient(180deg,
+    color-mix(in srgb,#0f1d2b 78%,transparent) 0%,
+    color-mix(in srgb,#0a1622 92%,transparent) 42%, #060f18 100%);
+  transition:height 1.05s cubic-bezier(.4,0,.25,1)}
+#dive-in.out .dive-water{height:0}
+#dive-in .dive-wave{position:absolute;left:-20%;bottom:100%;width:140%;height:3.2rem;display:block}
+#dive-in .dive-wave path{fill:color-mix(in srgb,#0f1d2b 78%,transparent)}
+#dive-in .dive-wave .w2{fill:color-mix(in srgb,#0f1d2b 40%,transparent)}
+#dive-in .dive-wave .w1{animation:diveDrift 9s linear infinite}
+#dive-in .dive-wave .w2{animation:diveDrift 14s linear infinite reverse}
+@keyframes diveDrift{from{transform:translateX(0)}to{transform:translateX(-33.34%)}}
+/* 물이 빠지는 동안 화면은 아주 조금 떠오른다 — 가라앉던 움직임을 되돌린다 */
+html.diving-in body{opacity:0;transform:translateY(-14px)}
+body{transition:opacity .75s var(--ease),transform .9s cubic-bezier(.4,0,.25,1)}
+@media (prefers-reduced-motion: reduce){
+  #dive-in .dive-wave .w1,#dive-in .dive-wave .w2{animation:none}
+  body{transition:none}
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   떠오르는 자리 — 맨 위에서 세 번 더 올리면(js/surface.js)
+   가라앉을 때와 같은 물이 이번엔 위에서부터 내려와 화면을 덮는다. 수면(물결)은
+   물의 아래 끝에 거꾸로 달린다. 본편은 덮인 채로 받아 물을 아래로 뺀다.
+   ══════════════════════════════════════════════════════════════════════════ */
+#surface{position:fixed;inset:0;z-index:9100;pointer-events:none}
+#surface .dive-water{position:absolute;left:0;right:0;top:0;height:0;
+  background:linear-gradient(0deg,
+    color-mix(in srgb,#0f1d2b 78%,transparent) 0%,
+    color-mix(in srgb,#0a1622 92%,transparent) 42%, #060f18 100%);
+  transition:height 1.05s cubic-bezier(.5,0,.35,1)}
+#surface.go .dive-water{height:130%}
+#surface .dive-wave{position:absolute;left:-20%;top:100%;width:140%;height:3.2rem;display:block;transform:scaleY(-1)}
+#surface .dive-wave path{fill:color-mix(in srgb,#0f1d2b 78%,transparent)}
+#surface .dive-wave .w2{fill:color-mix(in srgb,#0f1d2b 40%,transparent)}
+#surface .dive-wave .w1{animation:diveDrift 9s linear infinite}
+#surface .dive-wave .w2{animation:diveDrift 14s linear infinite reverse}
+/* 덮이는 동안 화면은 조금 떠오르며 흐려진다 — 가라앉을 때의 반대 */
+html.surfacing .wrap{transition:transform 1.05s cubic-bezier(.5,0,.35,1),opacity 1.05s,filter 1.05s;
+  transform:translateY(-26px) scale(.985);opacity:0;filter:blur(3px)}
+html.surfacing #theme-toggle{opacity:0;transition:opacity .4s}

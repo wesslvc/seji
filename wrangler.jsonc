@@ -1,0 +1,31 @@
+{
+  // Geogl3 — Cloudflare Worker: 정적 파일(이 저장소 그대로) + /api(계정·점수·위키)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "geogl3",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/abyss", "/abyss/*", "/earth", "/earth/*"],
+    "html_handling": "auto-trailing-slash"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "geogl3", "database_id": "1047ff40-baf6-4054-83f4-2aa7ba6afba6", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "AVATARS", "bucket_name": "geogl3-avatars" }
+  ],
+  "ratelimits": [
+    { "name": "AUTH_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "vars": {
+    "CANONICAL_HOST": "geogl3.seorisae.com",
+    "GOOGLE_CLIENT_ID": ""
+  },
+  // GOOGLE_CLIENT_SECRET 은 비밀값 — wrangler secret put GOOGLE_CLIENT_SECRET 으로만 넣는다
+  "routes": [
+    { "pattern": "geogl3.seorisae.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

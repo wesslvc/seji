@@ -1,0 +1,17 @@
+# 정적 파일로 내보내지 않는 것(서버 코드·설정·도구·DB)
+worker/
+migrations/
+supabase/
+tools/
+node_modules/
+.wrangler/
+.git/
+wrangler.jsonc
+package.json
+package-lock.json
+.assetsignore
+.gitignore
+*.md
+build.txt
+.dev.vars
+vercel.json

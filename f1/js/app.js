@@ -292,7 +292,7 @@ async function downloadCard(c,hl,btn){
     const stn=c.st.src==='ghcn'?c.st.ko+' 관측소(NOAA) '+c.st.km+'km':c.st.ko+' 관측 자료 · 서킷에서 약 '+c.st.km+'km';
     x.fillStyle='#74747f';x.font='500 20px '+FONT;x.fillText('기후 관측: '+stn+' · 1991–2020 평년',60,H-84);
     x.fillStyle='#e10600';x.fillRect(0,H-58,W,5);chk(H-52,52,13);
-    x.fillStyle='#f4f4f6';x.font='800 26px '+FONT;x.textAlign='right';x.fillText('geogl3.xyz/f1',W-60,H-84);
+    x.fillStyle='#f4f4f6';x.font='800 26px '+FONT;x.textAlign='right';x.fillText('geogl3.seorisae.com/f1',W-60,H-84);
     const blob=await new Promise(ok=>cv.toBlob(ok,'image/png'));
     if(!blob)throw new Error('toBlob');
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='f1-climate-'+c.id+(hl!=null?'-m'+(hl+1):'')+'.png';

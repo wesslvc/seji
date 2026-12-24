@@ -2,8 +2,8 @@
    폰(좁은 화면): 고르는 칩은 한 줄로 두고 옆으로 민다(고른 칩이 보이게 스크롤).
    넓은 화면·내용 목록: 가장 긴 칩 너비로 칸을 똑같이 나눈 격자로 세운다. */
 (function(){
-  const ROW='.chips,.at-jump,.cx-jump,.ld-dt-row,.wd-sort-tabs,.sq-chips';
-  const GRID='.chips,.taglist,.sq-chips';
+  const ROW='.chips,.at-jump,.ld-dt-row,.wd-sort-tabs';
+  const GRID='.chips,.taglist';
   const narrow=()=>innerWidth<=620;
   let busy=false;
   function kids(box){return [...box.children].filter(k=>!k.classList.contains('chip-gap')&&!k.classList.contains('ld-dt-lb')&&!k.classList.contains('ld-chip-desc')&&getComputedStyle(k).display!=='none');}
