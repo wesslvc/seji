@@ -52,7 +52,7 @@ function hmPick(id,user){
   const root=document.getElementById('landing-overlay');
   root.className=root.className.replace(/\bu-\w+/g,'').trim()+' u-'+id;
   document.querySelectorAll('.hm-u').forEach(b=>{const on=b.dataset.u===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;
-    if(on&&user&&b.parentNode.scrollWidth>b.parentNode.clientWidth)b.parentNode.scrollTo({left:b.offsetLeft-16,behavior:'smooth'});});
+    if(on&&b.parentNode.scrollWidth>b.parentNode.clientWidth)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.offsetLeft-16,behavior:user?'smooth':'auto'});});
   document.getElementById('hm-work').setAttribute('aria-labelledby','hm-t-'+id);
   document.getElementById('hm-ut').textContent=u.t;document.getElementById('hm-ud').textContent=u.d;
   hmPaint(u.layer);

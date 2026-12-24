@@ -17,7 +17,7 @@
 .ct-head{display:flex;gap:1.4rem;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;
   padding-bottom:1.1rem;border-bottom:1px solid var(--bd)}
 .ct-rg{font-size:.72rem;letter-spacing:.03em;color:var(--ac)}
-.ct-head h3{font-family:var(--font-display);font-weight:500;font-size:clamp(1.9rem,5.6vw,3rem);
+.ct-head h3{font-family:var(--font-display);font-weight:700;font-size:1.5rem;
   margin:.3rem 0 .1rem;line-height:1.06;letter-spacing:-.022em}
 .ct-head h3 .terr{font-family:var(--font-sans);font-size:.7rem;font-style:normal;color:var(--tx3);
   border:1px solid var(--bd2);border-radius:var(--r-full);padding:.1rem .45rem;vertical-align:middle}

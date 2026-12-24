@@ -60,15 +60,6 @@ function drawTrack(x,c,X,Y,W,H){
 }
 
 /* ── 그림: 자동차(직접 그린 일러스트) ── */
-const CAR='<svg class="car" viewBox="0 0 440 130" aria-hidden="true"><defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3b30"/><stop offset="1" stop-color="#a30a05"/></linearGradient></defs>'
-  +'<g fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"><path d="M-10 46h60"/><path d="M-30 64h80"/><path d="M-4 82h54"/></g>'
-  +'<rect x="38" y="26" width="46" height="8" rx="2" fill="#f4f4f6"/><rect x="38" y="24" width="4" height="30" fill="#e8e8ee"/><rect x="80" y="24" width="4" height="30" fill="#e8e8ee"/><path d="M56 34v22h6V34z" fill="#2a2a33"/>'
-  +'<path d="M46 84 L96 70 L142 62 C162 42 196 40 222 52 L262 60 L346 76 L414 88 L428 94 L412 100 L58 100 Z" fill="url(#cb)"/>'
-  +'<path d="M96 70 L262 60 L346 76" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".92"/>'
-  +'<path d="M178 56c4-18 26-24 42-12l8 12z" fill="#15151a" stroke="#f4f4f6" stroke-width="2.2"/><path d="M190 46c10-12 28-10 38 2" fill="none" stroke="#f4f4f6" stroke-width="3"/>'
-  +'<path d="M368 106h64v6H358z" fill="#f4f4f6"/><path d="M396 98v8" stroke="#2a2a33" stroke-width="3"/>'
-  +'<g><circle cx="104" cy="96" r="25" fill="#101014" stroke="#2f2f38" stroke-width="3"/><circle cx="104" cy="96" r="12" fill="#2a2a33"/><circle cx="104" cy="96" r="4" fill="#e10600"/>'
-  +'<circle cx="352" cy="100" r="21" fill="#101014" stroke="#2f2f38" stroke-width="3"/><circle cx="352" cy="100" r="10" fill="#2a2a33"/><circle cx="352" cy="100" r="3.5" fill="#e10600"/></g></svg>';
 
 /* ── 작은 막대 그래프(카드용) ── */
 function spark(c,hl){
@@ -129,11 +120,7 @@ const PRESETS=[
 function renderHome(){
   const nNa=F1_CIRCUITS.length;
   $('#view').innerHTML=
-    '<section class="hero"><div class="kick">Formula 1 · Circuit Climate</div>'
-    +'<h1>서킷마다 <em>날씨</em>는<br>이렇게 다릅니다</h1>'
-    +'<p>FIA Grade 1 서킷 '+nNa+'곳의 월별 기온·강수 그래프. 몇 월에 몇 도 이상(이하)인 곳만 모아 보고, 카드 이미지로 내려받으세요.</p>'
-    +'<div class="stats"><div><b>'+nNa+'</b><span>서킷</span></div><div><b>'+NCUR+'</b><span>2026 시즌</span></div><div><b>'+NPAST+'</b><span>과거 F1 개최지</span></div><div><b>'+NOTH+'</b><span>F1 미개최</span></div></div>'
-    +CAR+'<img class="car-img" src="/f1/img/car.png?v=2" alt="" hidden onload="this.hidden=false;this.parentNode.querySelector(\'.car\').remove()" onerror="this.remove()">'+'<div class="strip"></div></section>'
+    '<h1 class="ttl">서킷 기후 그래프</h1>'
     +'<section class="panel"><h2>월별 기온으로 걸러 보기</h2><p class="sub">달 · 기온 기준 · 이상/이하 · 온도를 고르면 아래 목록이 바로 바뀝니다.</p>'
     +'<div class="row"><label>달</label><div class="mgrid" id="mg">'+MON.map((n,i)=>'<button class="chip" data-m="'+i+'">'+n+'</button>').join('')+'<button class="chip off" data-m="-1">끄기</button></div></div>'
     +'<div class="row"><label>기준</label><div class="seg">'+Object.keys(KIND).map(k=>'<button data-k="'+k+'">'+KIND[k]+'</button>').join('')+'</div>'

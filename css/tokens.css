@@ -2,19 +2,14 @@
    main.css / atlas.css·screens.css 뒤에 불러오므로 같은 이름을 덮어쓴다. 첫 화면·머리띠는 site.css.
      · 색: '1) 원자료'   · 모서리: --r-*   · 그림자: --sh-*   · 움직임: '5) 움직임' */
 
-/* 1) 원자료 — 바다와 땅. 바탕은 지도의 옅은 바다색, 글자는 깊은 바다색, 강조는 해안선 청록 */
+/* 1) 원자료 — 바탕·글자·선은 SEORISAE UI(css/seorisae-ui.css), 강조색만 Geogl3 의 청록 */
 :root{
-  --accent:#12808f;--accent-fg:#fff;--accent-text:#6fcad3;
-  --z-bg:#0e1c20;--z-surface:#15272c;--z-surface2:#1e343a;
-  --z-border:#2a434a;--z-border2:#456770;--z-default:#1e343a;
-  --z-fg:#eaf3f3;--z-muted:#a5babd;--z-faint:#829a9e;
+  --accent:#2f8f9b;--accent-fg:#fff;--accent-text:#7ccad1;
+  --z-bg:var(--s-bg);--z-surface:var(--s-surface);--z-surface2:var(--s-soft);
+  --z-border:var(--s-line);--z-border2:var(--s-line-2);--z-default:var(--s-soft);
+  --z-fg:var(--s-ink);--z-muted:var(--s-ink-2);--z-faint:var(--s-ink-3);
 }
-:root[data-theme="light"]{
-  --accent:#0b6f7d;--accent-text:#0a6472;
-  --z-bg:#e9f1f1;--z-surface:#fff;--z-surface2:#dfe9e9;
-  --z-border:#cddada;--z-border2:#a3b8ba;--z-default:#dfe9e9;
-  --z-fg:#12262b;--z-muted:#4a6064;--z-faint:#647a7e;
-}
+:root[data-theme="light"]{--accent:#1f7480;--accent-text:#1a6671}
 
 /* 2) 뜻 이름 — 화면이 실제로 읽는 이름표 */
 :root{
@@ -28,12 +23,12 @@
   --ring:var(--accent);
   --wr:#e08b83;--gd:#d9b268;
   /* 3) 모양 — 반경·그림자·글자체 */
-  --r-xs:4px;--r-sm:6px;--r-md:8px;--r-lg:10px;--r-full:7px;
+  --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:18px;--r-full:10px;
   --sh-sm:none;
-  --sh-md:0 18px 44px -18px rgba(0,0,0,.6);
+  --sh-md:var(--s-pop);
   --shadow:var(--sh-sm);--shadow2:var(--sh-md);
   --font-sans:'Pretendard','Noto Sans KR',system-ui,sans-serif;
-  --font-display:'Space Grotesk','Pretendard',sans-serif;
+  --font-display:'Pretendard','Noto Sans KR',system-ui,sans-serif;
   /* 글자 크기 사다리(자료실이 쓴다) — 가장 작은 단계도 읽히게 */
   --fs-2xs:.74rem;--fs-xs:.8rem;--fs-sm:.86rem;--fs-md:.94rem;--fs-lg:1.02rem;--fs-xl:1.16rem;
   --lh-body:1.8;
@@ -47,7 +42,7 @@
   --ac2:color-mix(in oklab,var(--accent) 12%,transparent);--btn:var(--accent);--ok:#188038;
   --wr:#b3453c;--gd:#9a7b3c;
   --sh-sm:none;
-  --sh-md:0 16px 40px -18px rgba(18,38,43,.28);
+  --sh-md:var(--s-pop);
 }
 
 /* 4) 컴포넌트 층 ─────────────────────────────────────────────────────────── */

@@ -22,8 +22,9 @@
 <link rel="apple-touch-icon" href="img/magpie-192.png?v=20260917d">
 <script>(function(){try{var m=localStorage.getItem('seji_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=m;}catch(e){}})();</script>
 <link rel="stylesheet" href="css/main.css?v=20261224a">
-<link rel="stylesheet" href="css/tokens.css?v=31">
-<link rel="stylesheet" href="css/site.css?v=1">
+<link rel="stylesheet" href="css/seorisae-ui.css?v=1">
+<link rel="stylesheet" href="css/tokens.css?v=40">
+<link rel="stylesheet" href="css/site.css?v=2">
 </head>
 <body>
 <div id="landing-overlay" class="u-nature">
@@ -44,11 +45,9 @@
     </div>
   </div></header>
   <main class="hm">
+    <h1 class="sr">Geogl3 통합사회 지리</h1>
     <section class="hm-top">
-      <div class="hm-side">
-        <h1>통합사회 지리를 <br>지도 위에서</h1>
-        <div class="hm-units" id="hm-units" role="tablist" aria-label="단원" aria-orientation="vertical"></div>
-      </div>
+      <div class="hm-side"><div class="hm-units" id="hm-units" role="tablist" aria-label="단원" aria-orientation="vertical"></div></div>
       <figure class="hm-fig">
         <div id="hm-map" class="hm-map"></div>
         <figcaption id="hm-leg"></figcaption>
@@ -56,20 +55,22 @@
     </section>
     <section class="hm-work" id="hm-work" role="tabpanel">
       <div class="hm-intro"><h2 id="hm-ut"></h2><p id="hm-ud"></p></div>
-      <div class="hm-quiz" id="hm-quiz"><h3>퀴즈</h3>
-        <div class="hm-list" id="ld-grid"></div>
-        <div class="hm-launch" id="ld-launch" hidden>
-          <div id="ld-detail"></div>
-          <div class="ld-warn" id="ld-warn" role="status"></div>
-          <div class="hm-go"><button id="ld-start" class="ld-start"><span id="ld-start-label">시작하기</span><span data-ic="arrow"></span></button>
-            <button type="button" id="ld-open-opt">출제 범위 바꾸기</button></div>
+      <div class="hm-cols">
+        <div class="hm-card" id="hm-quiz"><h3>퀴즈</h3>
+          <div class="hm-list" id="ld-grid"></div>
+          <div class="hm-launch" id="ld-launch" hidden>
+            <div id="ld-detail"></div>
+            <div class="ld-warn" id="ld-warn" role="status"></div>
+            <div class="hm-go"><button id="ld-start" class="ld-start"><span id="ld-start-label">시작하기</span><span data-ic="arrow"></span></button>
+              <button type="button" id="ld-open-opt">출제 범위 바꾸기</button></div>
+          </div>
         </div>
+        <div class="hm-card"><h3>자료</h3><div class="hm-list" id="hm-refs"></div></div>
       </div>
-      <div class="hm-ref"><h3>자료</h3><div class="hm-list" id="hm-refs"></div></div>
     </section>
-    <footer class="hm-foot">
+    <footer class="s-foot">
       <p id="ld-guest-note">로그인하면 점수와 오답, 랭킹이 계정에 남습니다.</p>
-      <a class="ld-brand" href="https://seorisae.com" rel="noreferrer">서리새가 만듭니다</a>
+      <span class="gap"><a href="https://seorisae.com">서리새</a><span class="s-ver">SEORISAE UI 1.0</span></span>
     </footer>
   </main>
 
@@ -4916,7 +4917,7 @@
 <script src="js/climate-data.js?v=20261105b"></script>
 <script src="js/climate-map-data.js?v=20260917d"></script>
 <script src="js/home-map.js?v=1"></script>
-<script src="js/home.js?v=1"></script>
+<script src="js/home.js?v=2"></script>
 <script src="js/app.js?v=20261224a"></script>
 <script src="js/climate.js?v=20260917d"></script>
 <script src="js/city-data.js?v=3"></script>
