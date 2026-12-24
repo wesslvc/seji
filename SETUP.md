@@ -34,3 +34,8 @@ PERSIST=/tmp/g3 node tools/test-api.mjs     # 빈 DB에서
 `node tools/build-home-map.cjs` 로 `js/home-map.js`를 다시 만든다.
 
 `vercel.json`은 옛 배포(geogl3.xyz)가 이 저장소 변경으로 다시 빌드되지 않게 막는 용도다. 이전이 끝나면 지운다.
+
+## 브랜드 사이트 (`brand/`)
+
+`seorisae.com`에 뜨는 별도 Worker. `cd brand && npx wrangler deploy`.
+Preen PDF Worker를 `preenpdf.seorisae.com`으로 먼저 옮긴 다음 배포해야 한다. `/install.sh`는 새 주소에서 받아 그대로 내보낸다.
