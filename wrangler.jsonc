@@ -21,7 +21,7 @@
   ],
   "vars": {
     "CANONICAL_HOST": "geogl3.seorisae.com",
-    "GOOGLE_CLIENT_ID": ""
+    "GOOGLE_CLIENT_ID": "396810274156-m1dn81fm84pg8o3kb20k0jl79nlrldd6.apps.googleusercontent.com"
   },
   // GOOGLE_CLIENT_SECRET 은 비밀값 — wrangler secret put GOOGLE_CLIENT_SECRET 으로만 넣는다
   "routes": [
