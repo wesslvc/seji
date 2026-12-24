@@ -27,28 +27,31 @@
 <link rel="apple-touch-icon" href="../img/geogl3-192.png">
 <!-- 본편과 같이 첫 페인트 전에 테마를 정해 깜빡임을 막는다 -->
 <script>(function(){try{var m=localStorage.getItem('seji_theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=m;}catch(e){}})();</script>
-<link rel="stylesheet" href="css/atlas.css?v=60">
-<link rel="stylesheet" href="css/screens.css?v=92">
-<link rel="stylesheet" href="../css/seorisae-ui.css?v=1">
-<link rel="stylesheet" href="../css/tokens.css?v=40">
-<link rel="stylesheet" href="../css/site.css?v=3">
+<link rel="stylesheet" href="css/atlas.css?v=61">
+<link rel="stylesheet" href="css/screens.css?v=93">
+<link rel="stylesheet" href="../css/seorisae-ui.css?v=2">
+<link rel="stylesheet" href="../css/tokens.css?v=41">
+<link rel="stylesheet" href="../css/site.css?v=4">
 </head>
 <body>
 
 <header class="topbar"><div class="tb-in">
   <a class="logo" href="../"><img src="../img/geogl3.svg" alt="" width="26" height="26">Geogl3</a>
-  <nav id="nav" aria-label="주 메뉴">
-    <a href="../">단원 퀴즈</a>
-    <a href="#/atlas">국가 아틀라스</a>
-    <a href="#/cont">대륙·블록</a>
-    <a href="#/ranks">순위 도감</a>
-    <a href="#/stat">통계 테스트</a>
-    <a href="#/clim">기후 카드</a>
+  <nav aria-label="주 메뉴">
+    <a href="../">퀴즈</a>
+    <a href="#/atlas" id="nav-data">자료</a>
     <a href="../#wiki">위키</a>
-    <a href="#/review">오답·즐겨찾기</a>
+    <a href="#/review" id="nav-review">오답노트</a>
   </nav>
   <div class="tb-tools"><button id="theme-toggle" type="button" title="화면 밝기 전환" aria-label="화면 밝기 전환" onclick="abToggleTheme()"></button></div>
-</div></header>
+</div>
+<nav id="nav" class="subnav" aria-label="자료">
+  <a href="#/atlas">국가 아틀라스</a>
+  <a href="#/cont">대륙·경제 블록</a>
+  <a href="#/ranks">순위 도감</a>
+  <a href="#/stat">통계 테스트</a>
+  <a href="#/clim">기후 카드</a>
+</nav></header>
 
 <div class="wrap">
 
@@ -135,39 +138,39 @@
   <footer class="s-foot"><a href="https://seorisae.com">서리새</a><span class="s-ver">SEORISAE UI 1.0</span></footer>
 </div>
 
-<script src="js/icons.js?v=57"></script>
-<script src="js/store.js?v=56"></script>
-<script src="js/data.js?v=56"></script>
-<script src="js/dict-data.js?v=56"></script>
+<script src="js/icons.js?v=58"></script>
+<script src="js/store.js?v=57"></script>
+<script src="js/data.js?v=57"></script>
+<script src="js/dict-data.js?v=57"></script>
 <script src="../js/climate-data.js?v=63"></script>
 <script src="../js/rivers-data.js?v=56"></script>
-<script src="js/borders-data.js?v=56"></script>
-<script src="js/terr-data.js?v=56"></script>
-<script src="js/world-data.js?v=57u"></script>
-<script src="js/religion-count.js?v=1"></script>
-<script src="js/labels.js?v=56y"></script>
-<script src="js/stat-data.js?v=58f"></script>
-<script src="js/climate-elev.js?v=6"></script>
-<script src="js/derive.js?v=71"></script>
-<script src="js/shell.js?v=60"></script>
-<script src="js/trade-icons.js?v=56"></script>
-<script src="js/bloc-data.js?v=5"></script>
-<script src="js/atlas.js?v=70"></script>
-<script src="js/continent-data.js?v=7"></script>
-<script src="js/city-stats.js?v=1"></script>
-<script src="js/continent.js?v=18"></script>
-<script src="js/cityview.js?v=2"></script>
-<script src="js/climate-card.js?v=60"></script>
-<script src="js/clim-screen.js?v=2"></script>
-<script src="js/ranks.js?v=56"></script>
-<script src="js/worldmap.js?v=56"></script>
-<script src="js/quiz-stat.js?v=70"></script>
-<script src="js/quiz-judge.js?v=7"></script>
-<script src="js/quiz-border.js?v=56"></script>
-<script src="js/review.js?v=61"></script>
-<script src="js/boot.js?v=60"></script>
+<script src="js/borders-data.js?v=57"></script>
+<script src="js/terr-data.js?v=57"></script>
+<script src="js/world-data.js?v=58u"></script>
+<script src="js/religion-count.js?v=2"></script>
+<script src="js/labels.js?v=57y"></script>
+<script src="js/stat-data.js?v=59f"></script>
+<script src="js/climate-elev.js?v=7"></script>
+<script src="js/derive.js?v=72"></script>
+<script src="js/shell.js?v=61"></script>
+<script src="js/trade-icons.js?v=57"></script>
+<script src="js/bloc-data.js?v=6"></script>
+<script src="js/atlas.js?v=71"></script>
+<script src="js/continent-data.js?v=8"></script>
+<script src="js/city-stats.js?v=2"></script>
+<script src="js/continent.js?v=19"></script>
+<script src="js/cityview.js?v=3"></script>
+<script src="js/climate-card.js?v=61"></script>
+<script src="js/clim-screen.js?v=3"></script>
+<script src="js/ranks.js?v=57"></script>
+<script src="js/worldmap.js?v=57"></script>
+<script src="js/quiz-stat.js?v=71"></script>
+<script src="js/quiz-judge.js?v=8"></script>
+<script src="js/quiz-border.js?v=57"></script>
+<script src="js/review.js?v=62"></script>
+<script src="js/boot.js?v=61"></script>
 <script src="../js/chipgrid.js?v=20261224a"></script>
 <!-- 로그인 — 본편과 같은 계정. 오답·즐겨찾기만 계정에 둔다 -->
-<script type="module" src="js/account.js?v=60"></script>
+<script type="module" src="js/account.js?v=61"></script>
 </body>
 </html>

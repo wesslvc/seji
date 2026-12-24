@@ -38,6 +38,11 @@ function abGo(hash){
     /* 폰에서는 메뉴가 옆으로 길다 — 지금 화면의 이름이 보이게 */
     if(on)a.parentNode.scrollLeft=Math.max(0,a.offsetLeft-a.parentNode.offsetLeft-40);
   });
+  /* 윗줄은 자료·오답노트, 아랫줄(자료 안의 갈래)은 자료 화면에서만 */
+  const inData=!!document.querySelector('#nav a.on');
+  document.getElementById('nav').hidden=!inData;
+  document.getElementById('nav-data').classList.toggle('on',inData);
+  document.getElementById('nav-review').classList.toggle('on',path==='/review');
   document.title=(el?el.querySelector('h2').textContent.trim():'자료실')+' · Geogl3';
   window.scrollTo({top:0,behavior:'instant'});
   if(typeof AB_ON_ENTER==='object'&&AB_ON_ENTER[path])AB_ON_ENTER[path](key);

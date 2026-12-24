@@ -917,7 +917,7 @@ function wdEnsureEditModal(){
     +'<button class="acct-x" type="button" id="wd-edit-close">✕</button>'
     +'<h2 id="wd-edit-title">설명 수정 제안</h2>'
     +'<div class="sub">승인되면 이 나라의 특징 설명이 바뀌어요. 관리자 검토 후 반영됩니다.</div>'
-    +'<textarea id="wd-edit-textarea" rows="7" style="width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:inherit;font-size:.82rem;padding:.6rem;resize:vertical;margin-bottom:.7rem"></textarea>'
+    +'<textarea id="wd-edit-textarea" rows="7" style="width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:inherit;font-size:.863rem;padding:.6rem;resize:vertical;margin-bottom:.7rem"></textarea>'
     +'<button class="acct-btn" type="button" id="wd-edit-submit-btn">제안 제출</button>'
     +'</div>';
   document.body.appendChild(m);

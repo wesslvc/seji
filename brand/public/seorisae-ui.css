@@ -2,29 +2,30 @@
    Preen PDF, playcounters, Geogl3, metrofinder, seorisae.com 이 이 파일을 그대로 복사해 쓴다.
    밝기: html[data-theme] 이 있으면 그 값을, 없으면 기기 설정을 따른다.
    규칙
+     · 가장 작은 글자도 14px, 본문 대비 4.5 이상. 한 화면에서 가장 큰 글자는 지금 해야 할 일
      · 첫 화면은 큰 문구가 아니라 바로 쓸 수 있는 것으로 시작한다. 제목은 가장 커도 --s-h1
      · 면은 흰 카드 + 옅은 바탕. 테두리는 한 줄, 그림자는 떠 있는 것(메뉴·창)에만
      · 강조색은 사이트마다 하나(--s-accent). 나머지는 모두 여기 값을 쓴다
      · 맨 아래에 .s-foot 과 "SEORISAE UI 1.0" 을 둔다 */
 :root{
   --s-bg:#f4f7f8;--s-surface:#fff;--s-soft:#e9eff2;--s-line:#dde5e9;--s-line-2:#bccad2;
-  --s-ink:#1f2b33;--s-ink-2:#53646f;--s-ink-3:#6b7c87;
+  --s-ink:#1f2b33;--s-ink-2:#465761;--s-ink-3:#5b6b76;
   --s-accent:#4a6678;--s-on-accent:#fff;--s-accent-ink:#3f5a6b;
   --s-pop:0 12px 32px -12px rgba(31,43,51,.24);
   --s-r-1:8px;--s-r-2:12px;--s-r-3:18px;
-  --s-h1:1.5rem;--s-h2:1.2rem;--s-body:.96rem;--s-small:.84rem;--s-tiny:.76rem;
+  --s-h1:1.5rem;--s-h2:1.2rem;--s-body:1rem;--s-small:.92rem;--s-tiny:.88rem;
   --s-font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   --s-bar:58px;
 }
 :root[data-theme="dark"]{
   --s-bg:#12191d;--s-surface:#1a2328;--s-soft:#243036;--s-line:#2a373e;--s-line-2:#485a64;
-  --s-ink:#e9eff2;--s-ink-2:#a9b8c1;--s-ink-3:#8b9ca6;
+  --s-ink:#e9eff2;--s-ink-2:#b9c6cd;--s-ink-3:#9fafb8;
   --s-accent:#8fb0c2;--s-on-accent:#10181c;--s-accent-ink:#a6c3d2;
   --s-pop:0 14px 36px -12px rgba(0,0,0,.6);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme]){
   --s-bg:#12191d;--s-surface:#1a2328;--s-soft:#243036;--s-line:#2a373e;--s-line-2:#485a64;
-  --s-ink:#e9eff2;--s-ink-2:#a9b8c1;--s-ink-3:#8b9ca6;
+  --s-ink:#e9eff2;--s-ink-2:#b9c6cd;--s-ink-3:#9fafb8;
   --s-accent:#8fb0c2;--s-on-accent:#10181c;--s-accent-ink:#a6c3d2;
   --s-pop:0 14px 36px -12px rgba(0,0,0,.6);
 }}

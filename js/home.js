@@ -1,5 +1,5 @@
 /* ══════════ 첫 화면 — 통합사회 지리 단원별 ══════════
-   왼쪽에서 단원을 고르면 지도가 그 단원의 주제도로 바뀌고, 아래에 그 단원의 퀴즈와 자료가 나온다.
+   위에서 단원을 고르면 왼쪽에 설명·퀴즈·자료가 차례로, 오른쪽에 그 단원의 주제도가 나온다.
    퀴즈 고르기·난이도·시작은 예전 그대로 app.js(LD_SLIDES·ldToggle·startFromLanding)가 맡는다.
    지도 자료는 js/home-map.js (tools/build-home-map.cjs 로 만듦). */
 const HM_UNITS=[
@@ -25,7 +25,7 @@ const HM_UNITS=[
 /* 주제도: 색 이름표(k0…)와 범례. 색은 site.css 의 .lay-<이름> 에서 정한다 */
 const HM_LAYERS={
  cont:{cap:'대륙',src:'',lb:['아프리카','아시아','유럽','북아메리카','남아메리카','오세아니아'],val:i=>{try{return ['af','as','eu','na','sa','oc'].indexOf(isoCont(i));}catch(e){return -1;}}},
- clim:{cap:'기후 — 관측소별 쾨펜 구분',src:'Beck 외, 쾨펜–가이거 1991–2020 · 관측소 1,068곳',lb:['열대','건조','온대','냉대','한대'],dots:true},
+ clim:{cap:'관측소별 기후 구분',src:'Beck 외, 쾨펜–가이거 구분 1991–2020, 관측소 1,068곳',lb:['열대','건조','온대','냉대','한대'],dots:true},
  rel:{cap:'신자가 가장 많은 종교',src:'Pew Research Center, 2020년',lb:['기독교','이슬람교','불교','힌두교','그 밖의 종교'],d:'rel'},
  ur:{cap:'도시화율',src:'UN World Urbanization Prospects 2025',lb:['40% 미만','40–55%','55–70%','70–85%','85% 이상'],d:'ur'},
  bloc:{cap:'지역 경제 블록',src:'',lb:null,d:'bloc'},
@@ -111,5 +111,6 @@ function hmPaint(name){
   const vals=L.d&&HOME_MAP.data[L.d],used=new Set();
   box.querySelectorAll('[data-i]').forEach(p=>{const i=p.dataset.i,v=L.val?L.val(i):vals?vals[i]:null;
     if(v==null||v<0){delete p.dataset.k;}else{p.dataset.k=v;used.add(+v);}});
-  document.getElementById('hm-leg').innerHTML='<b>'+L.cap+'</b><ul>'+L.lb.map((t,k)=>L.dots||used.has(k)?'<li class="k'+k+'"><i></i>'+t+'</li>':'').join('')+'</ul>'+(L.src?'<small>자료 '+L.src+'</small>':'');
+  document.getElementById('hm-leg').innerHTML='<b>'+L.cap+'</b><ul>'+L.lb.map((t,k)=>L.dots||used.has(k)?'<li class="k'+k+'"><i></i>'+t+'</li>':'').join('')+'</ul>';
+  document.getElementById('hm-src').textContent=L.src?'자료 '+L.src:'';
 }

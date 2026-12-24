@@ -960,7 +960,7 @@ function rbqShowCurrent(){
   const dots=document.querySelector('#rbq-box .bq-dots');if(dots)dots.style.display='';
   const found=document.getElementById('rbq-found');if(found)found.innerHTML='';
   const qEl=document.getElementById('rbq-q-text');
-  if(qEl)qEl.innerHTML='이 나라와 접한 나라를 <b>모두</b> 입력하세요 <span style="font-size:.6rem;color:var(--tx2)">(한 나라씩)</span>';
+  if(qEl)qEl.innerHTML='이 나라와 접한 나라를 <b>모두</b> 입력하세요 <span style="font-size:.8rem;color:var(--tx2)">(한 나라씩)</span>';
   const tp=document.getElementById('rbq-type');if(tp)tp.style.display='flex';
   const gi0=document.getElementById('rbq-gi');
   if(gi0)gi0.placeholder='접한 나라 이름 입력...';
@@ -1290,7 +1290,7 @@ function rvShow(){
   const q=document.getElementById('rv-river-q');
   q.setAttribute('d',rvPathD(r));q.style.display='';
   RV.vb={x:0,y:0,w:RV_W,h:RV_H};rvApplyVB();
-  qEl.innerHTML='지도에 <b>빨갛게 표시된 물줄기</b>는 어떤 하천일까요? <span style="font-size:.62rem;color:var(--tx2)">(드래그·휠로 탐색)</span>';
+  qEl.innerHTML='지도에 <b>빨갛게 표시된 물줄기</b>는 어떤 하천일까요? <span style="font-size:.806rem;color:var(--tx2)">(드래그·휠로 탐색)</span>';
   document.getElementById('rv-target-wrap').style.display='none';
   tp.style.display='flex';da.style.display='none';dots.style.display='flex';
   rvSetTool('hand');
@@ -1423,7 +1423,7 @@ function rvResolve(ok,pts,band){
   const cn=r.c.map(i=>COUNTRIES[i]?COUNTRIES[i].k:i).join(' · ');
   const bandTxt=band!=null?('일치도 <b>'+band+'%</b> → '):'';
   document.getElementById('rv-next-txt').innerHTML=
-    '<b>'+r.ko+'</b> ('+r.en+')<br><span style="font-size:.74rem;color:var(--tx2)">'+cn+'</span><br>'
+    '<b>'+r.ko+'</b> ('+r.en+')<br><span style="font-size:.84rem;color:var(--tx2)">'+cn+'</span><br>'
     +bandTxt+(ok?'<span style="color:var(--okt)">+'+pts+'점</span>':pts>0?'<span style="color:var(--gd)">+'+pts+'점</span>':'<span style="color:var(--wr)">0점</span>');
   document.getElementById('rv-next-bar').classList.add('on');
 }
@@ -2219,7 +2219,7 @@ function renderCLGrid(){
       span.title=COUNTRIES[iso].e;
       grid.appendChild(span);
     });
-    if(!sorted.length){grid.innerHTML='<span style="color:var(--tx2);font-size:.8rem">아직 맞춘 나라가 없어요.</span>';}
+    if(!sorted.length){grid.innerHTML='<span style="color:var(--tx2);font-size:.857rem">아직 맞춘 나라가 없어요.</span>';}
   }else if(clTab==='wrong'){
     const pool=S.activeSet?[...S.activeSet]:Object.keys(COUNTRIES);
     const wrongISOs=pool.filter(iso=>(S.wrong&&S.wrong[iso]>0)||S.status[iso]==='cr').sort((a,b)=>COUNTRIES[a].k.localeCompare(COUNTRIES[b].k));
@@ -2232,7 +2232,7 @@ function renderCLGrid(){
       span.title=COUNTRIES[iso].e;
       grid.appendChild(span);
     });
-    if(!wrongISOs.length){grid.innerHTML='<span style="color:#188038;font-size:.8rem">틀린 나라가 없어요</span>';}
+    if(!wrongISOs.length){grid.innerHTML='<span style="color:#188038;font-size:.857rem">틀린 나라가 없어요</span>';}
   }else{
     const pool=S.activeSet?[...S.activeSet]:Object.keys(COUNTRIES);
     const remain=pool.filter(i=>!S.status[i]).sort((a,b)=>COUNTRIES[a].k.localeCompare(COUNTRIES[b].k));
@@ -2251,7 +2251,7 @@ function renderCLGrid(){
       });
       grid.appendChild(span);
     });
-    if(!remain.length){grid.innerHTML='<span style="color:#188038;font-size:.8rem">모든 나라를 맞혔어요</span>';}
+    if(!remain.length){grid.innerHTML='<span style="color:#188038;font-size:.857rem">모든 나라를 맞혔어요</span>';}
   }
 }
 
@@ -2894,7 +2894,7 @@ function renderKLGrid(){
       span.className='cl-tag '+cls;span.textContent=label(kid);
       grid.appendChild(span);
     });
-    if(!sorted.length)grid.innerHTML='<span style="color:var(--tx2);font-size:.8rem">아직 맞춘 지역이 없어요.</span>';
+    if(!sorted.length)grid.innerHTML='<span style="color:var(--tx2);font-size:.857rem">아직 맞춘 지역이 없어요.</span>';
   }else{
     const remain=Object.keys(KR.units).filter(k=>!KR.status[k]).sort((a,b)=>label(a).localeCompare(label(b)));
     remain.forEach(kid=>{
@@ -3781,10 +3781,10 @@ function renderTreemap(el,cells){
     const [id,share]=cells[r.i];
     const d=document.createElement('div'); d.className='tq-cell';
     d.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${hsColor(id)}`;
-    if(r.w>34&&r.h>22){
-      const nm=HS2_KO[String(id)]||id;
-      d.innerHTML=`<span class="tq-cl-n">${nm}</span><span class="tq-cl-p">${share}%</span>`;
-    }
+    /* 두 줄이 다 들어갈 때만 이름과 값을 따로 쓴다. 낮은 칸은 한 줄로, 더 작은 칸은 대면 이름이 뜬다 */
+    const nm=HS2_KO[String(id)]||id;d.title=nm+' '+share+'%';
+    if(r.w>40&&r.h>=36)d.innerHTML=`<span class="tq-cl-n">${nm}</span><span class="tq-cl-p">${share}%</span>`;
+    else if(r.w>58&&r.h>=19)d.innerHTML=`<span class="tq-cl-n">${nm} ${share}%</span>`;
     el.appendChild(d);
   });
 }

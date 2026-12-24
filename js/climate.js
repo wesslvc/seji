@@ -55,64 +55,29 @@ function cqSpatialSample(arr,n,minDist){
    이미 선 그래프로 통일돼 있어 여기만 막대로 남겨 둘 이유가 없었다. */
 const CQ_T_LO=-10, CQ_T_HI=30, CQ_T_STEP=10;
 const CQ_P_HI=150, CQ_P_STEP=50;
+const CQ_P_CUT=250; /* 이보다 큰 달 강수량은 막대를 여기서 자르고 값을 적는다 */
 function cqChartSVG(loc){
-  const W=150, tH=76, pH=50, padL=17, padR=8;
-  const plotW=W-padL-padR;
-  const gapW=plotW/12, barW=gapW*0.6;
-  const tLo=CQ_T_LO, tHi=CQ_T_HI, pHi=CQ_P_HI;
-  const tPlotH=tH-8;
-  const tPxPerDeg=tPlotH/(tHi-tLo), pPxPerMm=(pH-6)/pHi;
+  const W=176, tH=96, pH=66, padL=28, padR=6, padT=8, axis=16;
+  const gapW=(W-padL-padR)/12, barW=gapW*0.66;
+  const tK=(tH-padT*2)/(CQ_T_HI-CQ_T_LO), pK=(pH-padT)/CQ_P_HI;
   const mean=loc.tmin.map((v,i)=>(v+loc.tmax[i])/2);
-
-  /* 이 지점이 실제로 축 범위를 얼마나 초과하는지 계산해, 그만큼만 카드를 늘린다.
-     기온은 이제 평균 하나만 그리므로 초과량도 평균 기준으로 잰다. */
-  const tExcessHi=Math.max(0,...mean.map(t=>t-tHi));
-  const tExcessLo=Math.max(0,...mean.map(t=>tLo-t));
-  const pExcessHi=Math.max(0,...loc.prec.map(p=>p-pHi));
-  const mTop=6+Math.round(tExcessHi*tPxPerDeg);
-  const gap=10+Math.round(Math.max(tExcessLo*tPxPerDeg,pExcessHi*pPxPerMm));
-
-  function tY(t){return 4+tPlotH*(1-(t-tLo)/(tHi-tLo));}
-  function pY(p){return 2+(pH-6)*(1-p/pHi);}
-
-  let tgrid='',ttick='';
-  for(let t=tLo;t<=tHi+CQ_T_STEP*0.01;t+=CQ_T_STEP){
-    const y=tY(t);
-    tgrid+='<line class="cq-grid" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
-    ttick+='<text class="cq-tick" x="'+(padL-3)+'" y="'+y.toFixed(1)+'">'+Math.round(t)+'</text>';
-  }
-  let pgrid='',ptick='';
-  for(let p=0;p<=pHi+CQ_P_STEP*0.01;p+=CQ_P_STEP){
-    const y=pY(p);
-    pgrid+='<line class="cq-grid" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
-    ptick+='<text class="cq-tick" x="'+(padL-3)+'" y="'+y.toFixed(1)+'">'+Math.round(p)+'</text>';
-  }
-  let pbars='';
-  for(let m=0;m<12;m++){
-    const x=padL+gapW*m+(gapW-barW)/2;
-    const py=pY(loc.prec[m]);
-    const pOver=loc.prec[m]>pHi;
-    pbars+='<rect class="cq-pbar'+(pOver?' of':'')+'" x="'+x.toFixed(1)+'" y="'+py.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(0,(pH-4-py)).toFixed(1)+'" rx="'+(barW*0.28).toFixed(1)+'"/>';
-  }
-  const tpts=[]; let tdots='';
-  for(let m=0;m<12;m++){
-    const x=padL+gapW*m+gapW/2, y=tY(mean[m]);
-    const tOver=mean[m]>tHi||mean[m]<tLo;
-    tpts.push(x.toFixed(1)+','+y.toFixed(1));
-    tdots+='<circle class="cq-tdot'+(tOver?' of':'')+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="1.6"/>';
-  }
-  const tline='<polyline class="cq-tline" points="'+tpts.join(' ')+'"/>';
-  const totalH=mTop+tH+gap+pH;
-  let s='<svg viewBox="0 0 '+W+' '+totalH+'" class="cq-chart-svg" preserveAspectRatio="xMidYMid meet">';
-  s+='<g transform="translate(0,'+mTop+')">';
-  s+='<rect class="cq-panel-bg" x="0" y="0" width="'+W+'" height="'+tH+'" rx="6"/>';
-  s+=tgrid+tline+tdots+ttick;
-  s+='</g>';
-  s+='<g transform="translate(0,'+(mTop+tH+gap)+')">';
-  s+='<rect class="cq-panel-bg" x="0" y="0" width="'+W+'" height="'+pH+'" rx="6"/>';
-  s+=pgrid+pbars+ptick;
-  s+='</g></svg>';
-  return s;
+  /* 기온이 축을 벗어나면 그만큼만 자리를 늘린다 */
+  const up=Math.ceil(Math.max(0,...mean.map(t=>t-CQ_T_HI))*tK), dn=Math.ceil(Math.max(0,...mean.map(t=>CQ_T_LO-t))*tK);
+  const pTop=Math.min(CQ_P_CUT,Math.max(CQ_P_HI,...loc.prec)), pUp=Math.ceil((pTop-CQ_P_HI)*pK), cut=loc.prec.some(p=>p>CQ_P_CUT)?12:0;
+  const t0=up, p0=t0+tH+dn+8+cut+pUp, H=p0+pH+axis;
+  const tY=t=>t0+padT+(CQ_T_HI-t)*tK, pY=p=>p0+pH-Math.min(p,CQ_P_CUT)*pK, mX=m=>padL+gapW*(m+.5);
+  const f=n=>n.toFixed(1);
+  const grid=(y,v,z)=>'<line class="cq-grid'+(z?' zero':'')+'" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+f(y)+'" y2="'+f(y)+'"/><text class="cq-tick" x="'+(padL-5)+'" y="'+f(y)+'">'+v+'</text>';
+  let s='<svg viewBox="0 0 '+W+' '+H+'" class="cq-chart-svg" role="img" aria-label="월평균 기온과 강수량 그래프">';
+  for(let t=CQ_T_LO;t<=CQ_T_HI;t+=CQ_T_STEP)s+=grid(tY(t),t<0?'\u2212'+-t:t,t===0);
+  for(let p=0;p<=CQ_P_HI;p+=CQ_P_STEP)s+=grid(pY(p),p,p===0);
+  loc.prec.forEach((p,m)=>{const y=pY(p);
+    s+='<rect class="cq-pbar" x="'+f(mX(m)-barW/2)+'" y="'+f(y)+'" width="'+f(barW)+'" height="'+f(p0+pH-y)+'" rx="1.5"/>';
+    if(p>CQ_P_CUT&&p===Math.max(...loc.prec))s+='<text class="cq-cut" x="'+f(Math.min(W-14,Math.max(padL+12,mX(m))))+'" y="'+f(y-5)+'">'+Math.round(p)+'</text>';});
+  s+='<polyline class="cq-tline" points="'+mean.map((t,m)=>f(mX(m))+','+f(tY(t))).join(' ')+'"/>';
+  mean.forEach((t,m)=>{s+='<circle class="cq-tdot" cx="'+f(mX(m))+'" cy="'+f(tY(t))+'" r="2.1"/>';});
+  [0,3,6,9].forEach(m=>{s+='<text class="cq-mon" x="'+f(mX(m))+'" y="'+(H-4)+'">'+(m+1)+'월</text>';});
+  return s+'</svg>';
 }
 
 /* ══════════ 게임 상태 ══════════
@@ -464,7 +429,7 @@ function cqLRenderCurrentPin(){
   const [mx,my]=cqLonLatToMain(loc.lon,loc.lat);
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
   g.setAttribute('class','cq-pin active');g.dataset.li=gi;g.dataset.mx=mx;g.dataset.my=my;
-  g.innerHTML='<circle class="cq-pin-c" r="9"/>'+cqPinTextHTML('?',false);
+  g.innerHTML='<circle class="cq-pin-c" r="13"/>'+cqPinTextHTML('?',false);
   svg.appendChild(g);
   cqPinsRender();
   cqLFitToCurrent();
@@ -592,7 +557,7 @@ function cqInitMapPath(){
 function cqPinsStop(){} /* 하위 호환용 no-op — 더 이상 별도 루프를 쓰지 않음 */
 /* 번호/물음표는 원 안에 그대로, 확정된 지명·기호는 원 옆으로 빼서 온전히 보이게 */
 function cqPinTextHTML(label,resolved){
-  return resolved?'<text class="cq-pin-t side" x="13" y="0">'+label+'</text>'
+  return resolved?'<text class="cq-pin-t side" x="18" y="0">'+label+'</text>'
                  :'<text class="cq-pin-t" x="0" y="0">'+label+'</text>';
 }
 function cqRenderPins(){
@@ -608,7 +573,7 @@ function cqRenderPins(){
     const r=resolvedByLi[li];
     const label=r?cqCityName(r.loc):(li+1);
     if(r)g.classList.add(r.ok?'ok':'ng');
-    g.innerHTML='<circle class="cq-pin-c" r="9"/>'+cqPinTextHTML(label,!!r);
+    g.innerHTML='<circle class="cq-pin-c" r="13"/>'+cqPinTextHTML(label,!!r);
     g.addEventListener('click',()=>cqTryPin(li));
     svg.appendChild(g);
   });

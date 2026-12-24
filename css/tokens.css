@@ -4,7 +4,7 @@
 
 /* 1) 원자료 — 바탕·글자·선은 SEORISAE UI(css/seorisae-ui.css), 강조색만 Geogl3 의 청록 */
 :root{
-  --accent:#2f8f9b;--accent-fg:#fff;--accent-text:#7ccad1;
+  --accent:#237a85;--accent-fg:#fff;--accent-text:#7ccad1;
   --z-bg:var(--s-bg);--z-surface:var(--s-surface);--z-surface2:var(--s-soft);
   --z-border:var(--s-line);--z-border2:var(--s-line-2);--z-default:var(--s-soft);
   --z-fg:var(--s-ink);--z-muted:var(--s-ink-2);--z-faint:var(--s-ink-3);
@@ -30,7 +30,7 @@
   --font-sans:'Pretendard','Noto Sans KR',system-ui,sans-serif;
   --font-display:'Pretendard','Noto Sans KR',system-ui,sans-serif;
   /* 글자 크기 사다리(자료실이 쓴다) — 가장 작은 단계도 읽히게 */
-  --fs-2xs:.74rem;--fs-xs:.8rem;--fs-sm:.86rem;--fs-md:.94rem;--fs-lg:1.02rem;--fs-xl:1.16rem;
+  --fs-2xs:.8rem;--fs-xs:.84rem;--fs-sm:.89rem;--fs-md:.95rem;--fs-lg:1.04rem;--fs-xl:1.2rem;
   --lh-body:1.8;
   /* 움직임 */
   --ease:ease;--ease-out:cubic-bezier(0,0,.2,1);--ease-spring:cubic-bezier(.34,1.3,.64,1);
@@ -73,7 +73,7 @@ h1,h2,h3{text-wrap:balance;letter-spacing:-.022em}
 .cb{border-radius:var(--r-sm)}
 .chip,.ld-chip,.act-tab,.tag,.at-jump a,.wd-cl-chip{border-radius:var(--r-full)}
 .chip,.ld-chip,.at-jump a{border:1px solid var(--bd2);background:transparent;color:var(--tx);height:2rem;padding:0 .9rem;
-  display:inline-flex;align-items:center;font-size:.85rem;font-weight:500}
+  display:inline-flex;align-items:center;font-size:.871rem;font-weight:500}
 .chip:hover,.ld-chip:hover,.at-jump a:hover{background:var(--sf2);color:var(--tx)}
 .chip.on,.ld-chip.on{background:var(--accent);border-color:transparent;color:var(--accent-fg)}
 .chip.terr-sw{border-style:dashed}.chip.terr-sw.on{border-style:solid}
@@ -169,7 +169,7 @@ header .stats>:first-child{margin-left:auto}
 header{min-height:52px}
 .logo{white-space:nowrap}
 @media (pointer:coarse){header .stat,header .hicon{height:40px}header .hicon{width:40px}}
-@media (max-width:600px){header .stat{padding:0 .6rem}header .stat .sl{font-size:.66rem}}
+@media (max-width:600px){header .stat{padding:0 .6rem}header .stat .sl{font-size:.817rem}}
 /* 종교·에너지·무역 머리줄 단추도 같은 원형 아이콘으로 */
 .tq-hbtn{width:34px;height:34px;border-radius:50%;background:transparent;border-color:var(--bd)}
 .tq-hbtn:hover{background:var(--sf2)}
@@ -183,12 +183,12 @@ input[type=text]:focus-visible,input[type=search]:focus-visible,input:not([type]
   outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ac2)}
 /* 원그래프 범례: 글자를 키우고 이름·비율을 가까이 */
 .tq-legend{max-width:190px;gap:.1rem}
-.tq-lg-row,.tq-lg-pct{font-size:.72rem;line-height:1.3}
+.tq-lg-row,.tq-lg-pct{font-size:.834rem;line-height:1.3}
 .tq-lg-row{gap:5px}
 .tq-lg-nm{font-weight:500}
 .tq-lg-pct{font-weight:600;font-variant-numeric:tabular-nums;color:var(--tx)}
 .tq-lg-sw{width:9px;height:9px;border-radius:3px}
-@media (max-width:400px){.tq-lg-row,.tq-lg-pct{font-size:.66rem}}
+@media (max-width:400px){.tq-lg-row,.tq-lg-pct{font-size:.817rem}}
 .tq-esub-btn{border-radius:var(--r-full);border-width:1px}
 .tq-esub-btn.active{background:var(--ac2);border-color:transparent;color:var(--ac)}
 .tq-hint-pop{background:var(--sf);border-radius:var(--r-md)}
@@ -197,7 +197,7 @@ input[type=text]:focus-visible,input[type=search]:focus-visible,input:not([type]
 /* 나라 머리 오른쪽 정보: 이름표가 너무 작던 것 */
 .ct-cap{gap:.3rem 1rem}
 .ct-cap b{font-size:.95rem}
-.ct-cap span{font-size:.76rem;color:var(--tx2)}
+.ct-cap span{font-size:.846rem;color:var(--tx2)}
 @media (max-width:620px){
   .ct-cap{direction:rtl;grid-template-columns:1fr auto;justify-content:stretch;width:100%}
   .ct-cap b,.ct-cap span{text-align:left}
@@ -223,13 +223,13 @@ h4.sec{flex-wrap:wrap;row-gap:.25rem;align-items:baseline}
 .kr-stats>div,.tq-stats>div,.rq-stats>.rq-stat{display:inline-flex;align-items:center;gap:.35rem;height:32px;padding:0 .75rem;
   border-radius:var(--r-full);background:var(--sf2);border:1px solid var(--bd)}
 .kr-stats .sv,.tq-stats .sv,.rq-stats .sv{font-size:.95rem;font-weight:700;line-height:1;letter-spacing:0;font-family:var(--font-display)}
-.kr-stats .sl,.tq-stats .sl,.rq-stats .sl{font-size:.7rem;line-height:1;margin:0;text-transform:none;letter-spacing:0;color:var(--tx2)}
+.kr-stats .sl,.tq-stats .sl,.rq-stats .sl{font-size:.829rem;line-height:1;margin:0;text-transform:none;letter-spacing:0;color:var(--tx2)}
 .kr-stats{margin-left:auto}
 .kr-header{gap:.5rem .6rem;min-height:52px}
 .tq-stats{margin-top:.5rem}
 /* 세지 위키 머리: 넓은 화면에선 '기여 랭킹'을 로그인 단추 옆 한 줄에 */
 @media (min-width:700px){.wd-top-acts{flex:0 0 auto;margin-left:auto;margin-right:7.2rem}}
-.wd-sort-btn{font-size:.78rem;font-weight:500;height:32px;padding:0 .85rem;display:inline-flex;align-items:center;background:transparent;border-color:var(--bd2);color:var(--tx)}
+.wd-sort-btn{font-size:.851rem;font-weight:500;height:32px;padding:0 .85rem;display:inline-flex;align-items:center;background:transparent;border-color:var(--bd2);color:var(--tx)}
 .wd-sort-btn.on{background:var(--accent);border-color:transparent;color:var(--accent-fg)}
 .wd-rank-btn{border-radius:var(--r-full)}
 @media (pointer:coarse){.wd-sort-btn{height:38px}}
@@ -263,7 +263,7 @@ h4.sec{flex-wrap:wrap;row-gap:.25rem;align-items:baseline}
 .cg-grid>.chip-gap{display:none}
 .taglist.cg-grid>*{justify-content:flex-start}
 /* 칩·태그 크기 한 가지로 */
-.chip,.ld-chip,.at-jump a,.tag,.wd-sort-btn{height:36px;font-size:.84rem;padding:0 .9rem;box-sizing:border-box;display:inline-flex;align-items:center;gap:.35rem}
+.chip,.ld-chip,.at-jump a,.tag,.wd-sort-btn{height:36px;font-size:.869rem;padding:0 .9rem;box-sizing:border-box;display:inline-flex;align-items:center;gap:.35rem}
 @media (pointer:coarse){.chip,.ld-chip,.at-jump a,.tag,.wd-sort-btn{height:40px}}
 .tag img,.tag .flag{flex:none}
 /* 고른 칩 안의 보조 글자(쾨펜 기호 등)가 파란 바탕에 묻히던 것 */
@@ -274,13 +274,13 @@ h4.sec{flex-wrap:wrap;row-gap:.25rem;align-items:baseline}
   .grid:has(>.stat){grid-template-columns:1fr 1fr;gap:.55rem}
   .stat{padding:.8rem .85rem}
   .stat .v{font-size:1.25rem}
-  .stat .k,.stat .r{font-size:.74rem}
+  .stat .k,.stat .r{font-size:.84rem}
 }
 .stat .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 막대 줄: 이름이 잘려 '1차산업(농림…'이 되던 것 → 이름 칸을 넓히고 두 줄까지 허용 */
 .bar-row{grid-template-columns:minmax(6.5rem,32%) 1fr 3.4rem}
-.bar-k{white-space:normal;overflow:visible;line-height:1.3;font-size:.84rem}
-@media (max-width:520px){.bar-row{grid-template-columns:minmax(5.5rem,34%) 1fr 3rem}.bar-k{font-size:.78rem}}
+.bar-k{white-space:normal;overflow:visible;line-height:1.3;font-size:.869rem}
+@media (max-width:520px){.bar-row{grid-template-columns:minmax(5.5rem,34%) 1fr 3rem}.bar-k{font-size:.851rem}}
 
 /* 10) 화면 위 모서리 단추 — 밝기·피드백·계정을 같은 크기·같은 높이에 */
 :root{--hb:36px;--hb-top:10px}
@@ -314,7 +314,7 @@ body:not(.in-session) #acct-chip img,body:not(.in-session) #acct-chip .acct-ph{w
 /* 통계 테스트 1~5위 칸: 3+2로 갈라지지 않게 다섯 칸 한 줄 */
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}
 .slot{min-width:0;padding:.5rem .6rem;overflow-wrap:anywhere;word-break:keep-all}
-@media (max-width:420px){.slot{padding:.45rem .45rem;font-size:.8rem}}
+@media (max-width:420px){.slot{padding:.45rem .45rem;font-size:.857rem}}
 
 /* 12) 아이콘 가운데 — 아이콘 감싸개가 글줄 높이를 따라 위로 틀어지던 것 */
 [data-ic]{display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:middle}

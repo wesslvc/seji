@@ -29,11 +29,11 @@ AB_ON_ENTER['/review']=abReviewRender;
 
 /* 머리띠의 개수 표시 — 쌓인 게 있는지 한눈에 */
 function abReviewBadge(){
-  const a=document.querySelector('#nav a[href="#/review"]');
+  const a=document.getElementById('nav-review');
   if(!a)return;
   const paint=()=>{
     const n=abSetLive('wrong').filter(abReviewAlive).length;
-    a.innerHTML='오답·즐겨찾기'+(n?'<i class="nv-n">'+n+'</i>':'');
+    a.innerHTML='오답노트'+(n?'<i class="nv-n">'+n+'</i>':'');
   };
   paint();
   document.addEventListener('ab-set-change',paint);
