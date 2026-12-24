@@ -153,3 +153,4 @@ body:not(.in-session) #acct-chip{top:calc(11px + env(safe-area-inset-top,0px));r
 .hicon,.tq-hbtn,#act-help,.act-help{border-radius:var(--r-sm)!important}
 body.in-session #act-tabs button,body.in-session #act-tabs>div{border-radius:var(--r-sm)}
 #ctq-box,#cq-box{box-shadow:none!important}
+.topbar .logo img{border-radius:7px}

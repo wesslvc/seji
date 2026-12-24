@@ -561,30 +561,12 @@ async function shareLastResult(){
   const av=info?await _loadImg(info.avatarUrl):null;
   const W=1080,H=1080,cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const x=cv.getContext('2d');
-  const bird=await _loadImg('img/magpie-512.png');
-  /* 따뜻한 먹색 바탕 — 앱 다크 모드와 같은 색 */
-  x.fillStyle='#14161a';x.fillRect(0,0,W,H);
-  const glow=x.createRadialGradient(W/2,180,40,W/2,180,660);
-  glow.addColorStop(0,'rgba(123,169,219,.13)');glow.addColorStop(1,'rgba(123,169,219,0)');
-  x.fillStyle=glow;x.fillRect(0,0,W,H);
-  /* 비행 궤적 — 홈 화면과 같은 점선 호 */
-  x.save();x.strokeStyle='rgba(123,169,219,.30)';x.lineWidth=3;x.setLineDash([5,20]);x.lineCap='round';
-  x.beginPath();x.moveTo(-20,300);
-  x.bezierCurveTo(200,300,260,110,540,110);
-  x.bezierCurveTo(820,110,880,300,1100,300);
-  x.stroke();x.restore();
-  /* 물까치 마크 */
-  if(bird)x.drawImage(bird,W/2-110,66,220,220);
-  /* 워드마크 — 앱과 같은 넓은 자간 */
-  x.textAlign='center';x.fillStyle='#f2eddc';
-  x.font="600 76px 'Space Grotesk','Pretendard',sans-serif";
-  if(x.letterSpacing!==undefined)x.letterSpacing='5px';
-  x.fillText('Geogl3',W/2,352);
-  if(x.letterSpacing!==undefined)x.letterSpacing='0px';
-  x.fillStyle='#7ba9db';x.font="500 27px 'Space Grotesk','Pretendard',sans-serif";
-  if(x.letterSpacing!==undefined)x.letterSpacing='7px';
-  x.fillText('SEE THE WORLD FROM ABOVE',W/2,398);
-  if(x.letterSpacing!==undefined)x.letterSpacing='0px';
+  const mark=await _loadImg('img/geogl3-512.png');
+  x.fillStyle='#12191d';x.fillRect(0,0,W,H);
+  if(mark){x.save();x.beginPath();x.roundRect(W/2-90,96,180,180,42);x.clip();x.drawImage(mark,W/2-90,96,180,180);x.restore();}
+  x.textAlign='center';x.fillStyle='#e9eff2';
+  x.font="700 64px 'Pretendard',sans-serif";
+  x.fillText('Geogl3',W/2,362);
   /* 모드명 */
   x.fillStyle='#9298a3';x.font="600 42px var(--font-sans),'Pretendard',sans-serif";
   x.font="600 42px 'Pretendard',sans-serif";

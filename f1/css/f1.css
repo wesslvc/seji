@@ -19,6 +19,7 @@ button{cursor:pointer}
 .top{position:sticky;top:0;z-index:30;background:var(--sf);border-bottom:1px solid var(--bd);padding-top:env(safe-area-inset-top,0)}
 .top-in{max-width:1080px;margin:0 auto;padding:0 16px;height:var(--s-bar);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:.55rem;font-weight:800;letter-spacing:-.01em}
+.logo img{border-radius:7px}
 .logo b{color:var(--red2)}
 .home{font-size:.88rem;color:var(--tx2);padding:.3rem .7rem;border-radius:var(--s-r-2);border:1px solid var(--bd)}
 .home:hover{color:var(--tx);background:var(--sf)}
