@@ -7,11 +7,11 @@ const PREEN = 'https://preenpdf.seorisae.com';
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.hostname === 'www.seorisae.com') return Response.redirect('https://seorisae.com' + url.pathname + url.search, 301);
     if (url.pathname === '/install.sh') {
       const r = await fetch(PREEN + '/install.sh');
       return new Response(r.body, { status: r.status, headers: { 'content-type': 'text/x-shellscript; charset=utf-8', 'cache-control': 'no-cache' } });
     }
+    if (url.hostname === 'www.seorisae.com') return Response.redirect('https://seorisae.com' + url.pathname + url.search, 301);
     const res = await env.ASSETS.fetch(req);
     /* 예전 Preen PDF 사이트의 파일을 직접 가리키던 주소 */
     if (res.status === 404 && /^\/(branding|assets)\//.test(url.pathname)) return Response.redirect(PREEN + url.pathname, 302);
