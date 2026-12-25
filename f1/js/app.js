@@ -86,7 +86,7 @@ function renderPane(){
 
 /* ── 달 띠 ── */
 const dock=$('#dock');
-dock.innerHTML='<i class="s-dock-m"></i>'+['한 해',...MON].map((n,i)=>'<button type="button" data-m="'+(i-1)+'">'+n+'</button>').join('');
+dock.innerHTML='<i class="s-dock-m"></i>'+['한 해',...MON].map((n,i)=>'<button type="button" data-m="'+(i-1)+'"'+(i?' data-n="'+i+'"':'')+'>'+n+'</button>').join('');
 function mark(jump){
   const a=$('[data-m="'+Q.m+'"]',dock),k=$('.s-dock-m');all('button',dock).forEach(b=>{b.classList.toggle('on',b===a);b.setAttribute('aria-pressed',b===a);});
   if(jump)k.style.transition='none';k.style.width=a.offsetWidth+'px';k.style.transform='translateX('+a.offsetLeft+'px)';if(jump){void k.offsetWidth;k.style.transition='';}

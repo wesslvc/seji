@@ -148,37 +148,23 @@ const EL_ICON_COLOR=['var(--c8)','var(--c7)','var(--c4)','var(--c5)','var(--c1)'
    원이 중간에 뚝 끊겨 보인다. */
 function abIconPie(rows){
   if(!rows||!rows.length)return '<p class="none">자료 없음</p>';
-  const R=52,CX=60,CY=60,TH=20;
-  const sum=rows.reduce((s,r)=>s+r.v,0);
-  const rest=Math.max(0,100-sum);
-  const all=rest>0.5?rows.concat([{label:'기타',v:rest,icon:null,color:'var(--tx3)'}]):rows;
-  const rad=a=>a*Math.PI/180;
-  let a0=-90, wedges='', icons='';
+  /* 고리는 얇게, 조각 끝은 둥글게 띄우고 가운데에 가장 큰 항목을 적는다.
+     오른쪽 이름표는 줄마다 막대를 깔아 작은 몫도 길이로 견준다. */
+  const R=50,C=2*Math.PI*R,GAP=1.6;
+  const sum=rows.reduce((s,r)=>s+r.v,0),rest=Math.max(0,100-sum);
+  const all=rest>0.5?rows.concat([{label:'그 밖',v:rest,icon:null,color:'var(--tx3)'}]):rows;
+  const top=all.reduce((a,b)=>b.v>a.v?b:a),mx=top.v||1;
+  let at=0,arcs='';
   all.forEach(r=>{
-    const sweep=Math.max(0.5,r.v)/100*360;
-    const a1=a0+sweep;
-    const large=(a1-a0)>180?1:0;
-    const x0=CX+R*Math.cos(rad(a0)),y0=CY+R*Math.sin(rad(a0));
-    const x1=CX+R*Math.cos(rad(a1)),y1=CY+R*Math.sin(rad(a1));
-    const xi1=CX+(R-TH)*Math.cos(rad(a1)),yi1=CY+(R-TH)*Math.sin(rad(a1));
-    const xi0=CX+(R-TH)*Math.cos(rad(a0)),yi0=CY+(R-TH)*Math.sin(rad(a0));
-    wedges+='<path class="pie-w" d="M'+x0.toFixed(2)+' '+y0.toFixed(2)
-      +' A'+R+' '+R+' 0 '+large+' 1 '+x1.toFixed(2)+' '+y1.toFixed(2)
-      +' L'+xi1.toFixed(2)+' '+yi1.toFixed(2)
-      +' A'+(R-TH)+' '+(R-TH)+' 0 '+large+' 0 '+xi0.toFixed(2)+' '+yi0.toFixed(2)+' Z"'
-      +' fill="'+r.color+'"/>';
-    if(r.icon&&(a1-a0)>=16){
-      const am=(a0+a1)/2, rm=R-TH/2;
-      const ix=CX+rm*Math.cos(rad(am)),iy=CY+rm*Math.sin(rad(am));
-      icons+='<g transform="translate('+(ix-6).toFixed(1)+','+(iy-6).toFixed(1)+') scale(0.5)">'
-        +(TR_ICON[r.icon]||'')+'</g>';
-    }
-    a0=a1;
+    const len=r.v/100*C,d=Math.max(.6,len-GAP);
+    arcs+='<circle class="pie-w" cx="60" cy="60" r="'+R+'" style="stroke:'+r.color+'" stroke-dasharray="'+d.toFixed(2)+' '+(C-d).toFixed(2)
+      +'" stroke-dashoffset="'+(-at).toFixed(2)+'" data-tip="'+abEsc(r.label)+'|'+r.v.toFixed(1)+'%"/>';
+    at+=len;
   });
-  const legend=all.map(r=>'<div class="pie-lg-row"><i class="pie-dot" style="background:'+r.color+'"></i>'
-    +(r.icon?'<svg class="pie-lg-ic" viewBox="0 0 24 24" fill="none" stroke="'+r.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(TR_ICON[r.icon]||'')+'</svg>':'<span class="pie-lg-sp"></span>')
-    +'<span class="pie-lg-k">'+abEsc(r.label)+'</span><span class="pie-lg-v">'+r.v.toFixed(1)+'%</span></div>').join('');
-  return '<div class="pie-wrap"><svg viewBox="0 0 120 120" class="pie-svg" aria-hidden="true">'
-    +wedges+'<g class="pie-icons" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+icons+'</g></svg>'
-    +'<div class="pie-legend">'+legend+'</div></div>';
+  const ic=(r,c)=>r.icon?'<svg class="'+c+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(TR_ICON[r.icon]||'')+'</svg>':'<span class="pie-lg-sp"></span>';
+  return '<div class="pie-wrap"><div class="pie-ring"><svg viewBox="0 0 120 120" class="pie-svg" aria-hidden="true"><g transform="rotate(-90 60 60)">'+arcs+'</g></svg>'
+    +'<div class="pie-mid"><b>'+top.v.toFixed(top.v>=10?0:1)+'<small>%</small></b><span>'+abEsc(top.label)+'</span></div></div>'
+    +'<div class="pie-legend">'+all.map(r=>'<div class="pie-lg-row"><i class="pie-lg-b" style="width:'+Math.max(1.2,r.v/mx*100).toFixed(1)+'%;background:'+r.color+'"></i>'
+      +'<span class="pie-lg-c" style="color:'+r.color+'">'+ic(r,'pie-lg-ic')+'</span>'
+      +'<span class="pie-lg-k">'+abEsc(r.label)+'</span><span class="pie-lg-v">'+r.v.toFixed(1)+'%</span></div>').join('')+'</div></div>';
 }

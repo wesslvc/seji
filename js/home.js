@@ -3,22 +3,22 @@
    퀴즈 고르기·난이도·시작은 예전 그대로 app.js(LD_SLIDES·ldToggle·startFromLanding)가 맡는다.
    지도 자료는 js/home-map.js (tools/build-home-map.cjs 로 만듦). */
 const HM_UNITS=[
- {id:'basic',at:[15,22],no:'기초',t:'나라와 위치',d:'나라가 어디에 있는지 알아야 나머지가 읽힙니다. 지도에서 나라를 찾아 이름을 쓰는 것부터 시작하세요.',
+ {id:'basic',n:'위치',at:[15,22],no:'기초',t:'나라와 위치',d:'나라가 어디에 있는지 알아야 나머지가 읽힙니다. 지도에서 나라를 찾아 이름을 쓰는 것부터 시작하세요.',
   layer:'cont',acts:['name','border'],
   refs:[['atlas/#/atlas','국가 아틀라스','나라 하나의 규모·기후·종교·무역·에너지를 한 장에'],['wiki','세지 위키','나라별 특징을 함께 고쳐 쓰는 사전']]},
- {id:'nature',at:[98,16],no:'통합사회1',t:'자연환경과 인간',d:'기후와 지형이 사람 사는 방식을 어떻게 바꾸는지 봅니다. 그래프만 보고 어느 지역인지 짚을 수 있으면 됩니다.',
+ {id:'nature',n:'자연',at:[98,16],no:'통합사회1',t:'자연환경과 인간',d:'기후와 지형이 사람 사는 방식을 어떻게 바꾸는지 봅니다. 그래프만 보고 어느 지역인지 짚을 수 있으면 됩니다.',
   layer:'clim',acts:['climate','river'],
   refs:[['atlas/#/clim','기후 카드','관측소 1,068곳의 기온·강수 그래프'],['atlas/#/ranks','순위 도감','면적·지나는 하천 수 같은 항목의 전체 순위']]},
- {id:'culture',at:[52,24],no:'통합사회1',t:'문화와 다양성',d:'문화권을 나누는 가장 큰 기준이 종교입니다. 원그래프를 보고 어느 나라인지 맞혀 보세요.',
+ {id:'culture',n:'문화',at:[52,24],no:'통합사회1',t:'문화와 다양성',d:'문화권을 나누는 가장 큰 기준이 종교입니다. 원그래프를 보고 어느 나라인지 맞혀 보세요.',
   layer:'rel',acts:['religion'],
   refs:[['atlas/#/stat','통계 테스트','종교별 신자 수 상위 나라 적기'],['atlas/#/cont','대륙·경제 블록','대륙마다 인구와 산업 구성이 얼마나 다른지']]},
- {id:'space',at:[128,26],no:'통합사회1',t:'생활공간과 사회',d:'산업화와 도시화로 생활공간이 바뀝니다. 세계 주요 도시와 우리나라 시·군의 위치를 익힙니다.',
+ {id:'space',n:'도시',at:[128,26],no:'통합사회1',t:'생활공간과 사회',d:'산업화와 도시화로 생활공간이 바뀝니다. 세계 주요 도시와 우리나라 시·군의 위치를 익힙니다.',
   layer:'ur',acts:['city','korea'],
   refs:[['atlas/#/cont','대륙·경제 블록','대륙별 도시 인구와 규모 비교'],['atlas/#/ranks','순위 도감','도시 인구·인구 밀도 순위']]},
- {id:'global',at:[-38,22],no:'통합사회2',t:'세계화와 평화',d:'무엇을 사고파는지 보면 나라 사이 관계가 보입니다. 무역 품목과 국경, 경제 블록을 함께 봅니다.',
+ {id:'global',n:'무역',at:[-38,22],no:'통합사회2',t:'세계화와 평화',d:'무엇을 사고파는지 보면 나라 사이 관계가 보입니다. 무역 품목과 국경, 경제 블록을 함께 봅니다.',
   layer:'bloc',acts:['trade','border'],
   refs:[['atlas/#/cont','대륙·경제 블록','EU·USMCA·ASEAN·MERCOSUR 비교와 본부 위치'],['atlas/#/border','접경국 모두 쓰기','맞닿은 나라를 빠짐없이 적는 연습']]},
- {id:'future',at:[18,4],no:'통합사회2',t:'미래와 지속가능한 삶',d:'인구 문제와 에너지 문제는 나라마다 모양이 다릅니다. 출산율 지도와 에너지 구성을 견줘 보세요.',
+ {id:'future',n:'미래',at:[18,4],no:'통합사회2',t:'미래와 지속가능한 삶',d:'인구 문제와 에너지 문제는 나라마다 모양이 다릅니다. 출산율 지도와 에너지 구성을 견줘 보세요.',
   layer:'tfr',acts:['tenergy'],
   refs:[['atlas/#/stat','통계 테스트','석유·석탄·천연가스와 인구 통계'],['atlas/#/ranks','순위 도감','출산율·노년 인구·자원 매장량 순위']]}
 ];
@@ -36,7 +36,7 @@ const hmUnitOf=act=>HM_UNITS.find(u=>u.id===HM.unit&&u.acts.includes(act))||HM_U
 
 function hmBuild(){
   const nav=document.getElementById('hm-units');
-  nav.insertAdjacentHTML('beforeend',HM_UNITS.map(u=>'<button type="button" role="tab" data-u="'+u.id+'" id="hm-t-'+u.id+'" aria-controls="hm-work" aria-selected="false">'+u.t+'</button>').join(''));
+  nav.insertAdjacentHTML('beforeend',HM_UNITS.map(u=>'<button type="button" role="tab" data-u="'+u.id+'" id="hm-t-'+u.id+'" aria-controls="hm-work" aria-selected="false" data-n="'+u.n+'">'+u.t+'</button>').join(''));
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)hmPick(b.dataset.u,true);});
   nav.addEventListener('keydown',e=>{const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!s)return;const i=(HM_UNITS.findIndex(u=>u.id===HM.unit)+s+HM_UNITS.length)%HM_UNITS.length;hmPick(HM_UNITS[i].id,true);document.getElementById('hm-t-'+HM_UNITS[i].id).focus();});
   hmMap();

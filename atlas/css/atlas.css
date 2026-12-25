@@ -60,9 +60,7 @@
 /* 기준 글자 크기 — 본편과 같은 자리에서 같은 폭으로 키운다. 이게 어긋나면
    토큰이 같아도 두 사이트의 글씨 크기가 다르게 찍힌다. */
 html{-webkit-text-size-adjust:100%}
-html{font-size:17.5px}
-@media (min-width:900px){html{font-size:18px}}
-@media (min-width:1400px){html{font-size:19px}}
+html{font-size:16px}
 body{font-family:var(--font-sans);background:var(--bg);color:var(--tx);
   -webkit-font-smoothing:antialiased;line-height:1.7}
 a{color:inherit;text-decoration:none}

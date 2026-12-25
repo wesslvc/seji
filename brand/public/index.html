@@ -14,14 +14,15 @@
 <link rel="canonical" href="https://seorisae.com/">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
-<link rel="stylesheet" href="/seorisae-ui.css?v=5">
+<link rel="stylesheet" href="/seorisae-ui.css?v=6">
 <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--s-bg)}
-body{color:var(--s-ink);font:400 1rem/1.7 var(--s-font);word-break:keep-all;-webkit-font-smoothing:antialiased}
+body{color:var(--s-ink);font:400 var(--s-body)/1.7 var(--s-font);word-break:keep-all;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 
+.s-dock a img{display:none}
 /* 무대 — 네 물건이 모여 있다가, 고르면 하나가 가운데로 온다 */
 .lamp{position:absolute;left:63%;top:48%;width:min(130vh,86vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(226,230,238,.1),rgba(226,230,238,.03) 60%,transparent)}
 :root[data-theme="light"] .lamp{background:radial-gradient(closest-side,#fff,transparent)}
@@ -29,11 +30,12 @@ button{font:inherit;color:inherit}
 .ob{position:absolute;inset:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:none;transform:translate(calc(var(--x)*1%),calc(var(--y)*1%)) scale(var(--s)) rotate(var(--r,0deg));transition:transform 1.1s var(--s-ease),opacity .7s ease;will-change:transform}
 .ob img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:auto;filter:drop-shadow(0 34px 44px rgba(0,0,0,.45));transition:transform .7s var(--s-ease)}
 :root[data-theme="light"] .ob img{filter:drop-shadow(0 30px 36px rgba(60,56,46,.25))}
-.ob:not(#o-preenpdf) img{border-radius:50%}
+.ob:is(#o-geogl3,#o-metrofinder) img{border-radius:50%}
+#o-playcounters img{filter:none!important}
 #o-metrofinder img{box-shadow:0 0 0 1.5px var(--s-press)}
 .ob:hover img{transform:translateY(-1.6%)}
 .ob:focus-visible{outline:none}.ob:focus-visible img{outline:3px solid var(--s-ink);outline-offset:-6px;border-radius:24px}
-#o-playcounters{--x:-29;--y:-21;--s:.6;z-index:1}
+#o-playcounters{--x:-27;--y:-22;--s:.6;z-index:1}
 #o-geogl3{--x:20;--y:17;--s:.68;z-index:2}
 #o-preenpdf{--x:33;--y:-28;--s:.5;--r:4deg;z-index:3}
 #o-metrofinder{--x:-31;--y:31;--s:.44;z-index:4}
@@ -42,19 +44,20 @@ button{font:inherit;color:inherit}
 .set.one .ob.on{--x:0!important;--y:0!important;--s:1!important;--r:0deg;opacity:1;z-index:5;pointer-events:none}
 .set.one .ob.on img{pointer-events:auto}
 
-.s-pane .ic{display:block;width:84px;height:84px;border-radius:24px;object-fit:contain;margin-bottom:22px}
+.s-pane .ic{display:block;width:72px;height:72px;border-radius:21px;object-fit:contain;margin-bottom:18px}
 .s-pane .ic.ring{box-shadow:0 0 0 1px var(--s-press)}
 .s-pane h1{margin:2px 0 14px;font-size:var(--s-h1);font-weight:650;line-height:1.2;letter-spacing:-.045em}
-.s-pane p+p{margin-top:14px;color:var(--s-ink-3);font-size:1rem}
-.s-pane .s-btn{margin-top:28px}
+.s-pane p+p{margin-top:12px;color:var(--s-ink-3);font-size:.9375rem}
+.s-pane .s-btn{margin-top:24px}
+@media (max-width:900px){.s-pane .s-btn{margin-top:18px;width:100%}}
 .s-pane[hidden]{display:none}
 .l{display:flex;gap:18px;white-space:nowrap}
 .l button{border:0;padding:0;background:none;cursor:pointer}.l button:hover{color:var(--s-ink)}
 @media (max-width:900px){
-  .s-app{overflow-x:clip}.s-head{order:-2}.s-stage{order:-1;height:min(100vw,54vh)}
-  .set{--d:min(84vw,48vh);left:50%;top:50%}.lamp{left:50%}
+  .s-app{overflow-x:clip}.s-head{order:-2}.s-stage{order:-1;height:min(88vw,46vh)}
+  .set{--d:min(76vw,42vh);left:50%;top:50%}.lamp{left:50%}
   .s-pane .ic{display:none}
-  .s-pane{min-height:236px}
+  .s-dock a img{display:block;width:32px;height:32px;border-radius:9px;object-fit:contain}.s-dock a:not(#t-home){font-size:0}.s-dock #t-home{flex:0 0 auto;padding:0 16px}
 }
 @media (prefers-reduced-motion:reduce){.ob,.ob img{transition:none}}
 </style>
@@ -64,7 +67,7 @@ button{font:inherit;color:inherit}
   <figure class="s-stage">
     <i class="lamp"></i>
     <div class="set" id="set">
-      <button class="ob" id="o-playcounters" type="button" aria-label="playcounters 보기"><img src="/img/o-playcounters.webp" alt="순위를 고리로 그린 레코드판" width="1300" height="1300"></button>
+      <button class="ob" id="o-playcounters" type="button" aria-label="playcounters 보기"><img src="/img/o-playcounters.webp?v=2" alt="앨범 표지를 얹은 순위 기둥" width="1200" height="1200"></button>
       <button class="ob" id="o-geogl3" type="button" aria-label="Geogl3 보기"><img src="/img/o-geogl3.webp" alt="나라마다 색을 칠한 지구본" width="1300" height="1300"></button>
       <button class="ob" id="o-preenpdf" type="button" aria-label="Preen PDF 보기"><img src="/img/o-preenpdf.webp" alt="형광펜을 칠한 문서" width="1069" height="1300"></button>
       <button class="ob" id="o-metrofinder" type="button" aria-label="metrofinder 보기"><img src="/img/o-metrofinder.webp" alt="수도권 지하철 노선도" width="1300" height="1300"></button>
@@ -110,10 +113,10 @@ button{font:inherit;color:inherit}
     <nav class="s-dock" id="dock" role="tablist" aria-label="만든 것">
       <i class="s-dock-m"></i>
       <a class="on" id="t-home" role="tab" aria-selected="true" aria-controls="p-home" href="#home">서리새</a>
-      <a id="t-preenpdf" role="tab" aria-selected="false" aria-controls="p-preenpdf" href="#preenpdf">Preen PDF</a>
-      <a id="t-playcounters" role="tab" aria-selected="false" aria-controls="p-playcounters" href="#playcounters">playcounters</a>
-      <a id="t-geogl3" role="tab" aria-selected="false" aria-controls="p-geogl3" href="#geogl3">Geogl3</a>
-      <a id="t-metrofinder" role="tab" aria-selected="false" aria-controls="p-metrofinder" href="#metrofinder">metrofinder</a>
+      <a id="t-preenpdf" role="tab" aria-selected="false" aria-controls="p-preenpdf" href="#preenpdf"><img src="/img/preenpdf.svg" alt="">Preen PDF</a>
+      <a id="t-playcounters" role="tab" aria-selected="false" aria-controls="p-playcounters" href="#playcounters"><img src="/img/playcounters.png" alt="">playcounters</a>
+      <a id="t-geogl3" role="tab" aria-selected="false" aria-controls="p-geogl3" href="#geogl3"><img src="/img/geogl3.svg" alt="">Geogl3</a>
+      <a id="t-metrofinder" role="tab" aria-selected="false" aria-controls="p-metrofinder" href="#metrofinder"><img src="/img/metrofinder.svg" alt="">metrofinder</a>
     </nav>
     <span class="s-ver">SEORISAE UI 1.0</span>
   </footer>

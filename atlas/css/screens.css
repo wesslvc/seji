@@ -147,7 +147,7 @@ h4.sec em{font-style:normal;font-weight:400;color:var(--tx3);font-size:var(--fs-
 
 /* 단추 — 본편 .ld-start(주) 와 .ld-chip(곁) 과 같은 모양 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
-  padding:.7rem 1.5rem;border-radius:var(--r-full);background:var(--btn);color:#fff;
+  padding:.7rem 1.5rem;border-radius:var(--r-full);background:var(--btn);color:var(--s-on-btn);
   font-size:var(--fs-lg);font-weight:700;letter-spacing:.02em;box-shadow:var(--shadow);
   transition:.18s var(--ease)}
 .btn:hover{background:#3b82ea;box-shadow:var(--shadow2)}
@@ -342,7 +342,7 @@ table.cmp td .dash{color:var(--tx3)}
 .ab-x:hover{color:var(--tx)}
 .ab-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:.5rem;
   padding:.72rem 1rem;margin-bottom:.5rem;border-radius:var(--r-full);
-  background:var(--btn);color:#fff;font-size:var(--fs-md);font-weight:700;
+  background:var(--btn);color:var(--s-on-btn);font-size:var(--fs-md);font-weight:700;
   box-shadow:var(--shadow);transition:.18s var(--ease)}
 .ab-btn:hover{background:#3b82ea;box-shadow:var(--shadow2)}
 .ab-btn.light{background:var(--sf2);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
@@ -650,7 +650,7 @@ body{text-rendering:optimizeLegibility;word-break:keep-all}
 /* 대륙·블록 — 위쪽 갈래 전환과 순위 표 */
 .cn-mode{display:inline-flex;gap:.25rem;padding:.25rem;border:1px solid var(--bd2);border-radius:var(--r-full);background:var(--sf)}
 .cn-seg{border:0;background:transparent;color:var(--tx2);font:inherit;font-size:var(--fs-sm);padding:.45rem 1.1rem;border-radius:var(--r-full);cursor:pointer}
-.cn-seg.on{background:var(--btn);color:#fff;font-weight:600}
+.cn-seg.on{background:var(--btn);color:var(--s-on-btn);font-weight:600}
 #s-cont .cn-mode+.chips{margin-top:.8rem}
 .cn-rk td:nth-child(2){color:var(--tx)}
 .cn-rk td:last-child{color:var(--tx2)}
@@ -695,7 +695,7 @@ body{text-rendering:optimizeLegibility;word-break:keep-all}
 .cn-pill{display:inline-flex;align-items:baseline;gap:.1rem;padding:.12rem .55rem;border-radius:var(--r-full);
   background:var(--sf2);color:var(--tx2);font-weight:600;font-size:var(--fs-xs);font-variant-numeric:tabular-nums}
 .cn-pill small{font-weight:400;opacity:.7;margin:0}
-.cn-pill.r1{background:var(--btn);color:#fff}
+.cn-pill.r1{background:var(--btn);color:var(--s-on-btn)}
 .cn-pill.r2{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac)}
 .cn-tb td .cn-pill small{color:inherit;font-size:.85em}
 @media (max-width:620px){

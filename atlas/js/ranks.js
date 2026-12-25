@@ -85,6 +85,7 @@ function abRankView(){
     +(abTerrOn()?'개 나라·속령':'개국')+'</span></div>';
   if(m.note)h+='<p class="rank-note">'+abEsc(m.note)+'</p>';
   h+=abContSummary(m,all,cont);
+  h+=abFlagTops(rows,m);
   if(!rows.length)h+='<p class="none">이 대륙엔 자료가 있는 나라가 없습니다.</p>';
   h+='<div class="rank-scroll"><table class="tbl"><thead><tr>'
     +'<th class="rk">순위</th><th>나라</th><th class="val">'+abEsc(m.unit||'')+'</th>'
@@ -102,6 +103,16 @@ function abRankView(){
   });
   h+='</tbody></table></div>'+abContLegend(rows);
   box.innerHTML=h;
+}
+/* 위에서 일곱 나라 — 국기를 얹은 기둥. 높이는 1위에 견준 값 그대로다.
+   값에 음수가 섞이거나 앞자리끼리 거의 같은 항목은 기둥이 알려 주는 것이 없어 뺀다. */
+function abFlagTops(rows,m){
+  const t=rows.slice(0,7);
+  if(t.length<4||t.some(r=>r.v<=0)||t[t.length-1].v/t[0].v>.93)return '';
+  const mx=t[0].v;
+  return '<div class="ftops" aria-hidden="true">'+t.map(r=>'<a href="#/atlas?'+r.iso+'" class="ft cont-'+(abRegion(r.iso)||'xx')+'" style="--h:'+(r.v/mx).toFixed(4)+'" tabindex="-1">'
+    +'<span class="ft-v">'+abValHtml(r.v,m.unit)+'</span><span class="ft-f">'+abFlag(r.iso,44)+'</span><span class="ft-b"></span>'
+    +'<span class="ft-n">'+abEsc(abName(r.iso))+'</span></a>').join('')+'</div>';
 }
 /* 대륙별 요약 — 더해서 뜻이 있는 항목(인구·면적·생산량)은 합계, 비율·평균·밀도처럼
    더하면 안 되는 항목은 평균을 낸다. 카드를 누르면 그 대륙만 표에 남는다. */

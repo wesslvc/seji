@@ -95,3 +95,22 @@ function abLoad(k,d){try{const s=localStorage.getItem('abyss_'+k);
   return s?JSON.parse(s):d;}catch(e){return d;}}
 function abShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
   [a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* 그래프 말풍선 — data-tip="제목|줄|줄" 이 붙은 자리에 올리거나 누르면 뜬다 */
+(function(){
+  let el=null;
+  const hide=()=>{if(el)el.classList.remove('on');};
+  const show=e=>{
+    const t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return hide();
+    if(!el){el=document.createElement('div');el.className='viz-tip';document.body.appendChild(el);}
+    const p=t.getAttribute('data-tip').split('|');
+    el.textContent='';p.forEach((x,i)=>{const n=document.createElement(i?'span':'b');n.textContent=x;el.appendChild(n);});
+    el.classList.add('on');
+    const w=el.offsetWidth,h=el.offsetHeight;
+    el.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px';
+    el.style.top=(e.clientY-h-16<8?e.clientY+20:e.clientY-h-16)+'px';
+  };
+  document.addEventListener('pointermove',show);
+  document.addEventListener('pointerdown',show);
+  addEventListener('scroll',hide,{passive:true,capture:true});
+})();

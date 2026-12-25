@@ -15,9 +15,15 @@ const fmtN=(v,d=1)=>v==null?'—':Number(v).toLocaleString('ko-KR',{maximumFract
 const fmtUSD=v=>v==null?'—':v>=10000?fmtN(v/10000,2)+'조 달러':fmtN(v,0)+'억 달러';
 /* 칸 안에서는 숫자와 단위를 나눠 쓴다(긴 값이 잘리지 않게) */
 const usdP=v=>v==null?['—','']:v>=10000?[fmtN(v/10000,2),'조 달러']:[fmtN(v,0),'억 달러'];
+/* '6개 대륙 중 1위' 글자를 순위 눈금으로 */
+function cnRankCell(t){
+  if(!t)return '';
+  const m=String(t).match(/^(\d+)(개.*중) (\d+)위$/);
+  return m?abRankHtml(+m[1],+m[3],m[1]+m[2]):'<div class="r">'+abEsc(t)+'</div>';
+}
 const cnCell=(k,v,u,rank,sub)=>'<div class="stat"><div class="k">'+abEsc(k)+'</div><div class="v">'+v
   +(u?'<small class="cn-u">'+abEsc(u)+'</small>':'')+'</div>'
-  +(rank?'<div class="r">'+abEsc(rank)+'</div>':'')+(sub?'<div class="r muted">'+abEsc(sub)+'</div>':'')+'</div>';
+  +cnRankCell(rank)+(sub?'<div class="r muted">'+abEsc(sub)+'</div>':'')+'</div>';
 const cnSec=(id,t,note,src,body)=>'<h4 class="sec" id="'+id+'">'+t+abSecEm(note,src)+'</h4>'+body;
 /* 아이콘 — 지오글 아이콘과 같은 24 격자·선 그림. 없는 것은 수출 품목 아이콘(TR_ICON)에서 빌린다 */
 const CN_IC={
@@ -77,25 +83,27 @@ const cnRankTxt=(rk,what)=>rk&&rk.n>1?rk.n+'개 '+what+' 중 '+rk.r+'위':'';
 const cnPill=rk=>rk&&rk.n>1?'<span class="cn-pill'+(rk.r<3?' r'+rk.r:'')+'">'+rk.r+'위<small>/'+rk.n+'</small></span>':'—';
 const CN_EI={af:['아프리카'],as:['아시아태평양','건조 아시아(중동·CIS)'],eu:['유럽(러시아 포함)'],la:['중남미'],an:['북아메리카(멕시코 포함)'],oc:['아시아태평양']};
 
+let CN_GID=0;
 /* 세로 막대 — 해마다 값. max를 주면 대륙끼리 높이를 견줄 수 있다 */
 function cnCols(pts,max,unit,d){
-  const W=320,H=150,pad=22,bw=(W-pad*2)/pts.length;
+  const W=480,H=170,pad=8,bw=(W-pad*2)/pts.length,g='cg'+(++CN_GID);
   const top=max||Math.max.apply(null,pts.map(p=>p[1]||0))||1;
-  return '<svg class="cn-cols" viewBox="0 0 '+W+' '+(H+34)+'" role="img">'
+  return '<svg class="cn-cols" viewBox="0 0 '+W+' '+(H+42)+'" role="img">'
+    +'<defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></linearGradient>'
+    +'<linearGradient id="'+g+'n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="n0"/><stop offset="1" class="n1"/></linearGradient></defs>'
     +pts.map((p,i)=>{
-      const h=Math.max(2,(p[1]||0)/top*H),x=pad+i*bw+bw*0.18,w=bw*0.64,y=H-h+12;
-      return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"'
-        +(i===pts.length-1?' class="on"':'')+'/>'
-        +'<text class="cv" x="'+(x+w/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'">'+fmtN(p[1],d)+'</text>'
-        +'<text class="cx" x="'+(x+w/2).toFixed(1)+'" y="'+(H+28)+'">'+p[0]+'</text>';
-    }).join('')+'<line x1="'+pad+'" x2="'+(W-pad)+'" y1="'+(H+12)+'" y2="'+(H+12)+'"/></svg>'
+      const h=Math.max(2,(p[1]||0)/top*H),x=pad+i*bw+bw*0.09,w=bw*0.82,y=H-h+20;
+      return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(10,h/2).toFixed(1)+'" style="fill:url(#'+g+(i===pts.length-1?'':'n')+')"/>'
+        +'<text class="cv" x="'+(x+w/2).toFixed(1)+'" y="'+(y-8).toFixed(1)+'">'+fmtN(p[1],d)+'</text>'
+        +'<text class="cx" x="'+(x+w/2).toFixed(1)+'" y="'+(H+38)+'">'+p[0]+'</text>';
+    }).join('')+'</svg>'
     +(unit?'<p class="cn-unit">단위: '+abEsc(unit)+'</p>':'');
 }
 /* 값 막대 — 가장 큰 값에 길이를 맞춘다(비교 화면) */
 function cnBars(rows,max){
   if(!rows.length)return '<p class="none">자료 없음</p>';
   return '<div class="bars">'+rows.map((r,i)=>
-    '<div class="bar-row"'+(r[3]?' data-go="'+r[3]+'"':'')+'><span class="bar-k">'+abEsc(r[0])+'</span><span class="bar-t"><i style="width:'
+    '<div class="bar-row"'+(r[3]?' data-go="'+r[3]+'"':'')+'><span class="bar-k"><i class="bar-d" style="background:'+AB_SERIES[i%AB_SERIES.length]+'"></i>'+abEsc(r[0])+'</span><span class="bar-t"><i style="width:'
     +Math.max(1.5,Math.min(100,(r[1]||0)/max*100)).toFixed(1)+'%;background:'+AB_SERIES[i%AB_SERIES.length]
     +'"></i></span><span class="bar-v">'+abEsc(r[2])+'</span></div>').join('')+'</div>';
 }
@@ -133,7 +141,10 @@ function cnLines(years,series,unit){
   });
   /* 끝 글자가 겹치지 않게 위아래로 13px씩 벌린다 */
   ends.sort((a,b)=>a.y-b.y).forEach((e,i)=>{if(i&&e.y-ends[i-1].y<13)e.y=ends[i-1].y+13;});
-  ends.forEach(e=>g+='<text class="lv" x="'+e.x+'" y="'+e.y.toFixed(1)+'" fill="'+e.s.color+'">'+fmtN(e.s.pts[years[years.length-1]])+' '+abEsc(e.s.short||'')+'</text>');
+  ends.forEach(e=>g+='<text class="lv" x="'+e.x+'" y="'+e.y.toFixed(1)+'">'+fmtN(e.s.pts[years[years.length-1]])+'<tspan class="ln"> '+abEsc(e.s.short||'')+'</tspan></text>');
+  years.forEach((y,i)=>{const w=(W-L-R)/(years.length-1);
+    g+='<rect class="hit" x="'+(X(i)-w/2).toFixed(1)+'" y="'+T+'" width="'+w.toFixed(1)+'" height="'+(H-T-B)+'" data-tip="'+y+'년'
+      +series.map(s=>s.pts[y]==null?'':'|'+abEsc(s.label)+' '+fmtN(s.pts[y])+(unit||'')).join('')+'"/>';});
   return '<svg class="cn-lines" viewBox="0 0 '+W+' '+H+'" role="img">'+g+'</svg>'
     +'<div class="cn-legend sm">'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+abEsc(s.label)+'</span>').join('')+'</div>'
     +(unit?'<p class="cn-unit">단위: '+abEsc(unit)+'</p>':'');
@@ -141,13 +152,13 @@ function cnLines(years,series,unit){
 
 /* 위아래로 갈라지는 막대 — 순이동처럼 음수가 있는 값 */
 function cnNetMig(pts){
-  const W=320,H=170,mid=H/2,max=Math.max.apply(null,pts.map(p=>Math.abs(p[1]||0)))||1,bw=(W-44)/pts.length;
+  const W=480,H=180,mid=H/2,max=Math.max.apply(null,pts.map(p=>Math.abs(p[1]||0)))||1,bw=(W-16)/pts.length;
   return '<svg class="cn-cols cn-div" viewBox="0 0 '+W+' '+(H+20)+'" role="img">'
-    +pts.map((p,i)=>{const v=p[1]||0,h=Math.max(1.5,Math.abs(v)/max*(mid-22)),x=22+i*bw+bw*.2,w=bw*.6,y=v>=0?mid-h:mid;
-      return '<rect class="'+(v>=0?'pos':'neg')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3"/>'
-        +'<text class="cv" x="'+(x+w/2).toFixed(1)+'" y="'+(v>=0?y-5:y+h+12).toFixed(1)+'">'+fmtN(v,0)+'</text>'
+    +pts.map((p,i)=>{const v=p[1]||0,h=Math.max(1.5,Math.abs(v)/max*(mid-22)),x=8+i*bw+bw*.09,w=bw*.82,y=v>=0?mid-h:mid;
+      return '<rect class="'+(v>=0?'pos':'neg')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="'+Math.min(8,h/2).toFixed(1)+'"/>'
+        +'<text class="cv" x="'+(x+w/2).toFixed(1)+'" y="'+(v>=0?y-7:y+h+16).toFixed(1)+'">'+fmtN(v,0)+'</text>'
         +'<text class="cx" x="'+(x+w/2).toFixed(1)+'" y="'+(H+14)+'">'+p[0]+'</text>';}).join('')
-    +'<line x1="18" x2="'+(W-18)+'" y1="'+mid+'" y2="'+mid+'"/></svg>';
+    +'<line x1="8" x2="'+(W-8)+'" y1="'+mid+'" y2="'+mid+'"/></svg>';
 }
 
 /* ═══════════ 초기화·라우팅 ═══════════ */

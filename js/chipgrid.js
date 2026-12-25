@@ -16,7 +16,7 @@
       if(narrow()&&!isList&&box.matches(ROW)){
         box.classList.remove('cg-grid');box.classList.add('cg-row');
         const on=box.querySelector('.on');
-        if(on&&box.scrollWidth>box.clientWidth&&!box.dataset.cgScrolled){box.dataset.cgScrolled=1;box.scrollLeft=Math.max(0,on.getBoundingClientRect().left-box.getBoundingClientRect().left+box.scrollLeft-box.clientWidth/2+on.offsetWidth/2);}
+        if(on&&box.scrollWidth>box.clientWidth&&!box.dataset.cgScrolled){box.dataset.cgScrolled=1;const x=on.getBoundingClientRect().left-box.getBoundingClientRect().left+box.scrollLeft;box.scrollLeft=x+on.offsetWidth<box.clientWidth-40?0:x-box.clientWidth/2+on.offsetWidth/2;}
         return;
       }
       box.classList.remove('cg-row');

@@ -72,11 +72,21 @@ function abStatIc(name){
 /* 값 글자를 숫자와 단위로 나눈다 — 단위는 작게 써서 긴 값이 '…'로 잘리지 않게 하고,
    1,000이 넘는 숫자는 쉼표를 넣고 소수점은 버린다 */
 function abValHtml(v,unit){
-  const s=abFmt(v,unit),m=s.match(/^(-?[\d,.]+)\s*(.*)$/);
+  /* 만 명으로 반올림해 0이 되는 작은 값은 사람 수 그대로 적는다 */
+  const s=unit==='명'&&v>0&&v<1e4?Math.round(v).toLocaleString('ko-KR')+' 명':abFmt(v,unit),m=s.match(/^(-?[\d,.]+)\s*(.*)$/);
   if(!m)return abEsc(s);
   let n=m[1];const x=parseFloat(n.replace(/,/g,''));
   if(n.indexOf(',')<0&&isFinite(x)&&Math.abs(x)>=1000)n=Math.round(x).toLocaleString('ko-KR');
   return abEsc(n)+(m[2]?'<small class="cn-u">'+abEsc(m[2])+'</small>':'');
+}
+/* 순위 눈금 — '198개국 중 29위'를 글자로만 두지 않고 줄 위의 자리로도 보인다.
+   열두 곳 이하면 칸 하나가 한 곳이고, 그보다 많으면 긴 줄 위의 점이다(왼쪽 끝이 1위). */
+function abRankHtml(n,r,what){
+  if(!n||!r)return '';
+  const t='<div class="r"><b>'+r+'위</b> <span>'+abEsc(what||n+'개국 중')+'</span></div>';
+  if(n<2)return t;
+  if(n<=12)return t+'<div class="rkm pips" aria-hidden="true">'+Array.from({length:n},(_,i)=>'<i'+(i===r-1?' class="on"':'')+'></i>').join('')+'</div>';
+  return t+'<div class="rkm" aria-hidden="true"><i style="left:'+((r-1)/(n-1)*100).toFixed(1)+'%"></i></div>';
 }
 function abStatCell(id,iso){
   const m=abMetric(id);if(!m)return '';
@@ -84,7 +94,7 @@ function abStatCell(id,iso){
   if(!r)return '<div class="stat">'+k+'<div class="v">—</div></div>';
   return '<div class="stat">'+k
     +'<div class="v">'+abValHtml(r.v,m.unit)+'</div>'
-    +'<div class="r">'+r.n+'개국 중 '+r.rank+'위</div></div>';
+    +abRankHtml(r.n,r.rank)+'</div>';
 }
 /* 작은 묶음 — 아이콘 + 이름 아래에 칸들. 값 있는 칸이 하나도 없으면 묶음째 뺀다 */
 function abSubGrid(title,ic,ids,iso,always){
@@ -104,7 +114,7 @@ const AB_SERIES=['var(--c1)','var(--c2)','var(--c3)','var(--c4)',
 function abBars(rows,colors){
   if(!rows||!rows.length)return '<p class="none">자료 없음</p>';
   return '<div class="bars">'+rows.map((r,i)=>
-    '<div class="bar-row"><span class="bar-k">'+abEsc(r[0])+'</span>'
+    '<div class="bar-row"><span class="bar-k"><i class="bar-d" style="background:'+((colors&&colors[i])||AB_SERIES[i%AB_SERIES.length])+'"></i>'+abEsc(r[0])+'</span>'
     +'<span class="bar-t"><i style="width:'+Math.max(2,Math.min(100,r[1])).toFixed(1)+'%;background:'
       +((colors&&colors[i])||AB_SERIES[i%AB_SERIES.length])+'"></i></span>'
     +'<span class="bar-v">'+r[1].toFixed(1)+'%</span></div>').join('')+'</div>';
@@ -171,6 +181,7 @@ function abClimateChart(st){
       +'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,y0-y1).toFixed(1)+'"/>';
   });
   const tpts=mean.map((v,i)=>x(i).toFixed(1)+','+yT(v).toFixed(1)).join(' ');
+  /* 달마다 투명한 칸 하나 — 올리면 그 달의 기온과 강수량을 적는다 */
   let tdots='';
   mean.forEach((v,i)=>{tdots+='<circle class="cl-d" cx="'+x(i).toFixed(1)+'" cy="'+yT(v).toFixed(1)+'" r="2.6"/>';});
 
@@ -179,6 +190,7 @@ function abClimateChart(st){
   h+=tgrid+ttick+ptick;
   h+=pbars;
   h+='<polyline class="cl-t" points="'+tpts+'"/>'+tdots;
+  for(let i=0;i<12;i++)h+='<rect class="hit" x="'+(PL+plotW*i/12).toFixed(1)+'" y="'+PT+'" width="'+(plotW/12).toFixed(1)+'" height="'+plotH+'" data-tip="'+(i+1)+'월|평균 기온 '+mean[i].toFixed(1)+'°C|강수량 '+Math.round(st.pr[i]).toLocaleString()+'mm"/>';
   ['1','4','7','10'].forEach(mo=>{const i=+mo-1;
     h+='<text class="cl-x" x="'+x(i).toFixed(1)+'" y="'+(totalH-4)+'">'+mo+'월</text>';});
   h+='</svg>';
@@ -245,13 +257,11 @@ function abAtlasShow(iso){
      연령 구성은 유소년·청장년·노년이 100%를 나눠 갖는 구성비라 막대로 */
   if(wdt&&(wdt.ur!=null||wdt.tfr!=null||wdt.y0!=null)){
     G.soc+='<h4 class="sec" id="at-pop">인구 구조'+abSecEm(null,abSrcOf(['urban','tfr']))+'</h4>';
-    if(wdt.ur!=null||wdt.tfr!=null)
-      G.soc+='<div class="grid g-2">'+['urban','tfr'].map(id=>abStatCell(id,iso)).join('')+'</div>';
     /* 출생·사망·이동·난민 — 값이 있는 항목만 */
-    const popExtra=['cbr','cdr','nmr','migrant','refugeeOrigin','refugeeHost']
+    const popExtra=['urban','tfr','cbr','cdr','nmr','migrant','refugeeOrigin','refugeeHost']
       .filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
     if(popExtra.length)
-      G.soc+='<div class="grid g-3" style="margin-top:.7rem">'+popExtra.map(id=>abStatCell(id,iso)).join('')+'</div>';
+      G.soc+='<div class="grid g-3">'+popExtra.map(id=>abStatCell(id,iso)).join('')+'</div>';
     if(wdt.y0!=null&&wdt.y1!=null&&wdt.y2!=null)
       G.soc+=abBars([['유소년층(0~14세)',wdt.y0],['청장년층(15~64세)',wdt.y1],['노년층(65세 이상)',wdt.y2]],
                 ['var(--c3)','var(--c1)','var(--c8)']);

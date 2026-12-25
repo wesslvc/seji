@@ -44,16 +44,27 @@ function abClimMatch(){
   scored.sort((a,b)=>a[0]-b[0]||(b[1].ex-a[1].ex));
   return scored.map(x=>x[1]);
 }
+/* 목록 칸에 넣는 작은 기후 그래프 — 눈금은 모든 칸이 같다(기온 -45~35°C, 강수 0~400mm이고 넘는 달은 꼭대기에서 멈춘다) */
+function abClimMini(s){
+  const W=120,H=44,y=t=>3+(35-Math.max(-45,Math.min(35,t)))/80*(H-6);
+  let b='',p='';
+  for(let i=0;i<12;i++){
+    const h=Math.max(1,Math.min(400,s.pr[i])/400*H);
+    b+='<rect x="'+(i*10+1.5)+'" y="'+(H-h).toFixed(1)+'" width="7" height="'+h.toFixed(1)+'" rx="1.5"/>';
+    p+=(i?' ':'')+(i*10+5)+','+y((s.lo[i]+s.hi[i])/2).toFixed(1);
+  }
+  return '<svg class="cc-mini" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+b+'<polyline points="'+p+'"/></svg>';
+}
 function abClimList(){
   const rows=abClimMatch(), MAX=90;
   document.getElementById('cc-count').textContent=ABCL.q
     ?rows.length+'곳 찾음'+(rows.length>MAX?' · 앞의 '+MAX+'곳만 보여 줍니다':'')
-    :(ABCL.grp?'':'평가원 출제 지점부터 · ')+'관측소 '+rows.length+'곳'+(rows.length>MAX?' 가운데 '+MAX+'곳':'');
+    :(ABCL.grp?'':'평가원 출제 지점부터 · ')+'관측소 '+rows.length+'곳'+(rows.length>MAX?' 가운데 '+MAX+'곳':'')+' · 막대는 400mm까지';
   document.getElementById('cc-list').innerHTML=rows.length?rows.slice(0,MAX).map(o=>
     '<button class="pick'+(o.id===ABCL.id?' on':'')+'" data-id="'+o.id+'">'+abFlag(o.iso,26)
     +'<span><span class="pick-k">'+abEsc(o.st.ko||o.st.en)+(o.st.kop?'<em class="kop">'+abEsc(o.st.kop)+'</em>':'')+'</span>'
     +'<span class="pick-s">'+abEsc(o.cn)+(o.st.ko&&o.st.en?' · '+abEsc(o.st.en):'')
-    +(o.st.el!=null?' · '+o.st.el.toLocaleString()+'m':'')+'</span></span></button>').join('')
+    +(o.st.el!=null?' · '+o.st.el.toLocaleString()+'m':'')+'</span></span>'+abClimMini(o.st)+'</button>').join('')
     :'<p class="none">찾는 관측소가 없습니다. 영문 지명으로도 찾아 보세요.</p>';
 }
 function abClimShow(id){
