@@ -64,7 +64,7 @@ function hmPick(id,user){
   document.getElementById('hm-no').textContent=u.no;
   document.getElementById('hm-ut').textContent=u.t;
   document.getElementById('hm-ud').textContent=u.d;
-  if(!same){work.classList.remove('in');void work.offsetWidth;work.classList.add('in');if(HM.globe)HM.globe.focus(u.at[0],u.at[1],user?1300:0);}
+  if(!same){work.classList.remove('in');void work.offsetWidth;work.classList.add('in');if(HM.globe){if(HM.globe.level>1)HM.globe.zoom(1);HM.globe.focus(u.at[0],u.at[1],user?1300:0);}}
   if(user&&innerWidth<=900&&root.scrollTop>work.offsetTop)root.scrollTo({top:0,behavior:'smooth'});
   hmPaint(u.layer);
   if(same&&document.getElementById('ld-grid').children.length)return;
@@ -105,9 +105,15 @@ function hmMap(){
   let touched=null;
   HM.globe=Globe(document.getElementById('hm-cv'),{
     fit:(w,h)=>innerWidth<=900?{r:Math.min(w*.43,h*.46),x:w/2,y:h/2}:{r:Math.min(h*.42,w*.258),x:w*.583,y:h*.485},
+    win:(w,h)=>innerWidth<=900?{t:0,b:h,f:26}:null,
+    name:i=>COUNTRIES[i]&&COUNTRIES[i].k,
+    onZoom:hmZoomed,
     onHover:hover,
     onPick:(i,e)=>{if(!i||!COUNTRIES[i]){touched=null;return;}if(e.pointerType==='touch'&&touched!==i){touched=i;return;}location.href='atlas/#/atlas?'+i;}});
 }
+/* 확대 단추 — 배율이 1이면 줄이기를 잠근다 */
+function hmZoomed(v){const b=document.getElementById('hm-zoom');if(!b)return;b.querySelector('[data-z="-"]').disabled=v<=1;b.querySelector('[data-z="+"]').disabled=v>=8;document.getElementById('hm-tip').hidden=true;}
+document.getElementById('hm-zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!HM.globe)return;HM.globe.zoom(HM.globe.level*(b.dataset.z==='+'?1.7:1/1.7));});
 function hmPaint(name){
   const L=HM_LAYERS[name],fig=document.querySelector('.hm-fig');if(!L||!fig)return;
   HM.layer=name;fig.dataset.lay=name;

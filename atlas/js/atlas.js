@@ -475,7 +475,13 @@ let AB_GL=null;
 function abGlobe(id,iso){
   const cv=document.getElementById(id);if(!cv||typeof Globe==='undefined'||cv.dataset.on)return;cv.dataset.on=1;
   if(iso&&AB_GL)AB_GL.stop();
-  const g=Globe(cv,{spin:!iso,fit:(w,h)=>({r:Math.min(w,h)*.43,x:w/2,y:h/2}),onPick:i=>{if(i&&i!==iso&&COUNTRIES[i])location.hash='#/atlas?'+i;}});
+  /* 쪽을 굴리는 휠은 뺏지 않는다. 휠 확대는 Ctrl(트랙패드 두 손가락)과 함께일 때만 */
+  const zb=document.createElement('div');zb.className='g-zoom ab-zoom';zb.setAttribute('role','group');zb.setAttribute('aria-label','지구본 확대');
+  zb.innerHTML='<button type="button" data-z="+" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="-" aria-label="축소" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>';
+  cv.after(zb);
+  const spot=()=>{zb.style.left=cv.offsetLeft+cv.offsetWidth-(innerWidth<=900?50:70)+'px';zb.style.top=cv.offsetTop+cv.offsetHeight-zb.offsetHeight-(innerWidth<=900?6:iso?14:52)+'px';};new ResizeObserver(spot).observe(cv);spot();
+  zb.addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b)g.zoom(g.level*(b.dataset.z==='+'?1.7:1/1.7));});
+  const g=Globe(cv,{spin:!iso,wheel:false,name:i=>COUNTRIES[i]&&COUNTRIES[i].k,onZoom:v=>{zb.querySelector('[data-z="-"]').disabled=v<=1;zb.querySelector('[data-z="+"]').disabled=v>=8;},fit:(w,h)=>({r:Math.min(w,h)*.43,x:w/2,y:h/2}),onPick:i=>{if(i&&i!==iso&&COUNTRIES[i])location.hash='#/atlas?'+i;}});
   if(!iso){g.paint({},null);return;}
   AB_GL=g;const c=g.centerOf(iso),ll=DICT_DATA[iso]&&DICT_DATA[iso].ll,at=c||(ll?[ll[1],ll[0]]:[20,15]);
   g.focus(at[0]-38,at[1]*.6,0);g.paint({[iso]:'#ffd27a'},null);requestAnimationFrame(()=>g.focus(at[0],Math.max(-55,Math.min(60,at[1])),1500));
