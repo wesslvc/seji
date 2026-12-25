@@ -14,12 +14,12 @@
 <link rel="icon" type="image/svg+xml" href="img/geogl3.svg">
 <link rel="apple-touch-icon" href="img/geogl3-192.png">
 <script>(function(){try{var m=localStorage.getItem('g3_theme')||'dark';document.documentElement.dataset.theme=m;}catch(e){}})();</script>
-<link rel="stylesheet" href="css/main.css?v=ts2">
+<link rel="stylesheet" href="css/main.css?v=ts3">
 <link rel="stylesheet" href="css/seorisae-ui.css?v=6">
-<link rel="stylesheet" href="css/tokens.css?v=ts2">
-<link rel="stylesheet" href="css/site.css?v=ts2">
-<link rel="stylesheet" href="css/inner.css?v=ts2">
-<link rel="stylesheet" href="css/mobile.css?v=ts2">
+<link rel="stylesheet" href="css/tokens.css?v=ts3">
+<link rel="stylesheet" href="css/site.css?v=ts3">
+<link rel="stylesheet" href="css/inner.css?v=ts3">
+<link rel="stylesheet" href="css/mobile.css?v=ts3">
 </head>
 <body>
 <div id="landing-overlay" class="u-nature">
@@ -158,7 +158,7 @@
   <button class="btn bp" type="button" id="cq-next-btn" style="display:none" onclick="cqNextBatch()">다음 세트 →</button>
   <div id="cq-cards"></div>
   <div id="cq-l-panel" style="display:none">
-    <div class="bq-q">지도 위 <span class="bq-nb" id="cq-l-target">1번</span> 지점은 <b>어떤 기후</b>일까요?</div>
+    <div class="bq-q">노란 점이 있는 곳은 <b>어떤 기후</b>일까요?</div>
     <div class="cq-l-opts" id="cq-l-opts"></div>
     <div class="bq-foot">
       <div class="bq-fb" id="cq-l-fb"></div>
@@ -265,9 +265,13 @@
 </div>
 <div id="act-tabs">
   <div class="act-tabs-scroll" id="act-tabs-list"></div>
+  <div id="act-hud" aria-hidden="true"></div>
   <div class="act-home" id="qt-badge" title="경과 시간"><span data-ic="clock"></span><span id="qt-time">0:00</span></div>
   <button class="act-home" id="sfx-toggle" onclick="toggleSfx()" title="정답 효과음 끄기"></button>
   <button class="act-home" id="act-home" onclick="endSession()"><span data-ic="back"></span>처음으로</button>
+  <button class="act-home" id="act-more" type="button" aria-label="더 보기" aria-haspopup="menu" aria-expanded="false" aria-controls="act-menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+  <div id="act-menu" role="menu" hidden></div>
+  <div id="act-bar" aria-hidden="true"><i></i></div>
 </div>
 <header class="qh">
   <div class="logo" id="ui-logo">나라 이름 <span>/ Countries</span></div>
@@ -283,7 +287,7 @@
 <div class="pb"><div class="pf" id="ui-pf"></div></div>
 <main>
 <div id="rvc-box">
-  <div class="bq-q">이 하천이 <b>지나는 나라</b>를 지도에서 모두 클릭하세요</div>
+  <div class="bq-q">이 하천이 <b>지나는 나라</b>를 지도에서 모두 누르세요</div>
   <div class="bq-neighbors" style="margin-bottom:.3rem"><span class="bq-nb rbq-target-tag" id="rvc-target">—</span></div>
   <div class="rbq-meta">
     <div class="bq-dots"><div class="bq-dot" id="rvc-d0"></div><div class="bq-dot" id="rvc-d1"></div><div class="bq-dot" id="rvc-d2"></div></div>
@@ -3420,7 +3424,7 @@
     <div class="li"><div class="ld" style="background:var(--c1)"></div>1번 정답</div>
     <div class="li"><div class="ld" style="background:var(--c2)"></div>2번 정답</div>
     <div class="li"><div class="ld" style="background:var(--c3)"></div>3번 정답</div>
-    <div class="li"><div class="ld" style="background:#ea4335"></div>오답 (클릭→정답)</div>
+    <div class="li"><div class="ld" style="background:#ea4335"></div>오답 (누르면 정답)</div>
   </div>
 
   <div class="ui-ov" id="ui-ov">
@@ -3461,7 +3465,7 @@
     </div>
     <div class="est" style="margin-bottom:.6rem"><div class="esv" style="color:var(--wr)" id="ui-er">0</div><div class="esl">오답</div></div>
     <div class="wrong-list" id="ui-wrong-list" style="display:none">
-      <h3>틀린 나라들 <span style="font-size:.8rem;opacity:.7;font-weight:400">(클릭하면 정보)</span></h3>
+      <h3>틀린 나라들 <span style="font-size:.8rem;opacity:.7;font-weight:400">(누르면 정보)</span></h3>
       <div class="wrong-tags" id="ui-wrong-tags"></div>
     </div>
     <div class="wrong-filter" id="map-wf">
@@ -4776,27 +4780,28 @@
 <!-- 접경국 퀴즈 목록 -->
 <!-- 역접경국 퀴즈 목록 -->
 <!-- 접경국 퀴즈 완료 -->
-<script src="js/scope.js?v=ts2"></script>
-<script src="js/rivers-data.js?v=ts2"></script>
+<script src="js/scope.js?v=ts3"></script>
+<script src="js/rivers-data.js?v=ts3"></script>
 <script src="js/data.js?v=20260917d"></script>
-<script src="js/climate-data.js?v=ts2"></script>
+<script src="js/climate-data.js?v=ts3"></script>
 <script src="js/climate-map-data.js?v=20260917d"></script>
 <script src="js/home-map.js?v=1"></script>
 <script src="js/globe.js?v=2"></script>
-<script src="js/home.js?v=ts2"></script>
-<script src="js/app.js?v=ts2"></script>
-<script src="js/climate.js?v=ts2"></script>
+<script src="js/home.js?v=ts3"></script>
+<script src="js/quiz-bar.js?v=ts3"></script>
+<script src="js/app.js?v=ts3"></script>
+<script src="js/climate.js?v=ts3"></script>
 <script src="js/city-data.js?v=3"></script>
-<script src="js/cityquiz.js?v=ts2"></script>
+<script src="js/cityquiz.js?v=ts3"></script>
 <script src="js/pen.js?v=20261224b"></script>
 <script src="js/chipgrid.js?v=in1"></script>
 <script src="js/dict-data.js?v=20260923c"></script>
 <script src="js/flag-colors-data.js?v=20260917d"></script>
 <script src="js/flag-bg-data.js?v=20260917d"></script>
 <script src="js/wiki-style.js?v=20260917d"></script>
-<script src="js/dict.js?v=ts2"></script>
+<script src="js/dict.js?v=ts3"></script>
 <!-- 계정 · 로그인 · 랭킹 (Cloudflare Worker /api) -->
-<script type="module" src="js/account.js?v=ts2"></script>
+<script type="module" src="js/account.js?v=ts3"></script>
 
 </body>
 </html>

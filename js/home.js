@@ -104,7 +104,7 @@ function hmMap(){
   /* 마우스는 누르면 그 나라 자료로, 손가락은 한 번 누르면 이름, 같은 나라를 또 누르면 자료로 */
   let touched=null;
   HM.globe=Globe(document.getElementById('hm-cv'),{
-    fit:(w,h)=>innerWidth<=900?{r:Math.min(w*.43,h*.46),x:w/2,y:h/2}:{r:Math.min(h*.42,w*.258),x:w*.583,y:h*.485},
+    fit:(w,h)=>innerWidth<=900?{r:Math.min(w*.5,h*.56),x:w/2,y:Math.min(w*.5,h*.56)+10}:{r:Math.min(h*.42,w*.258),x:w*.583,y:h*.485},
     win:(w,h)=>innerWidth<=900?{t:0,b:h,f:26}:null,
     name:i=>COUNTRIES[i]&&COUNTRIES[i].k,
     onZoom:hmZoomed,

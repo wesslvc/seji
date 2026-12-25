@@ -41,39 +41,27 @@ function cqSpatialSample(arr,n,minDist){
   return _rnSample(arr,n);
 }
 
-/* ── 기후 그래프 SVG 렌더 (퀴즈 카드용 축약형) ──
-   모든 카드가 같은 축 범위를 써야 그래프만 보고 "여긴 덥다/춥다/비가 많다/적다"를
-   카드끼리 비교해 직관적으로 알 수 있다. 그래서 지점별로 축을 자동 확대하지 않고
-   전형적인 값 범위(온대·건조가 뚜렷이 구분되도록 좁게 잡음)를 고정으로 쓰고,
-   그 범위를 벗어나는 극値(폭염·혹한·폭우 지점)는 그림이 카드 틀 밖으로 삐져나오게
-   그린다. 삐져나오는 길이는 초과량에 정비례(상한 없음) — 살짝 넘긴 지점은 살짝만,
-   체라푼지처럼 압도적인 지점은 실제 초과분만큼 카드 밖으로 계속 뚫고 올라간다.
-   초과된 부분은 반투명하게 그려 뒤(지도)가 비쳐 보이게 한다.
-
-   기온은 최저~최고 범위 막대 대신 월평균 선으로 그린다 — 카드가 150px밖에
-   안 돼서 밴드 두께가 몇 픽셀 안 됐고, 세지 위키·Abyss 국가 아틀라스가
-   이미 선 그래프로 통일돼 있어 여기만 막대로 남겨 둘 이유가 없었다. */
+/* ── 기후 그래프 (퀴즈 카드) — 평가원 자료처럼 그린다 ──
+   모든 카드가 같은 틀, 같은 눈금(기온 −10~30°C, 강수 0~150mm)을 쓴다. 눈금을 넘는 값은
+   자르거나 틀을 늘리지 않고 그대로 뚫고 나간다. 비가 많은 곳은 막대가 기온선을 가로질러
+   카드 밖까지 솟고, 몹시 추운 곳은 기온선이 강수 칸으로 꺼진다. 넘친 길이가 곧 넘친 양이라
+   숫자를 읽지 않고 모양만으로 기후를 짚을 수 있다. 넘친 막대는 옅게 칠해 선이 비쳐 보인다. */
 const CQ_T_LO=-10, CQ_T_HI=30, CQ_T_STEP=10;
 const CQ_P_HI=150, CQ_P_STEP=50;
-const CQ_P_CUT=250; /* 이보다 큰 달 강수량은 막대를 여기서 자르고 값을 적는다 */
+const CQ_G={W:176,H:180,padL:28,padR:6,t0:10,tK:1.95,p0:163,pK:.4};
+/* 막대가 그림 위로 얼마나 솟는지(그림 좌표) */
+function cqChartOver(loc){return Math.max(0,Math.max(...loc.prec)*CQ_G.pK-CQ_G.p0);}
 function cqChartSVG(loc){
-  const W=176, tH=96, pH=66, padL=28, padR=6, padT=8, axis=16;
-  const gapW=(W-padL-padR)/12, barW=gapW*0.66;
-  const tK=(tH-padT*2)/(CQ_T_HI-CQ_T_LO), pK=(pH-padT)/CQ_P_HI;
+  const {W,H,padL,padR,t0,tK,p0,pK}=CQ_G,gapW=(W-padL-padR)/12,barW=gapW*.66;
   const mean=loc.tmin.map((v,i)=>(v+loc.tmax[i])/2);
-  /* 기온이 축을 벗어나면 그만큼만 자리를 늘린다 */
-  const up=Math.ceil(Math.max(0,...mean.map(t=>t-CQ_T_HI))*tK), dn=Math.ceil(Math.max(0,...mean.map(t=>CQ_T_LO-t))*tK);
-  const pTop=Math.min(CQ_P_CUT,Math.max(CQ_P_HI,...loc.prec)), pUp=Math.ceil((pTop-CQ_P_HI)*pK), cut=loc.prec.some(p=>p>CQ_P_CUT)?12:0;
-  const t0=up, p0=t0+tH+dn+8+cut+pUp, H=p0+pH+axis;
-  const tY=t=>t0+padT+(CQ_T_HI-t)*tK, pY=p=>p0+pH-Math.min(p,CQ_P_CUT)*pK, mX=m=>padL+gapW*(m+.5);
-  const f=n=>n.toFixed(1);
+  const tY=t=>t0+(CQ_T_HI-t)*tK,pY=p=>p0-p*pK,mX=m=>padL+gapW*(m+.5),f=n=>n.toFixed(1);
   const grid=(y,v,z)=>'<line class="cq-grid'+(z?' zero':'')+'" x1="'+padL+'" x2="'+(W-padR)+'" y1="'+f(y)+'" y2="'+f(y)+'"/><text class="cq-tick" x="'+(padL-5)+'" y="'+f(y)+'">'+v+'</text>';
   let s='<svg viewBox="0 0 '+W+' '+H+'" class="cq-chart-svg" role="img" aria-label="월평균 기온과 강수량 그래프">';
   for(let t=CQ_T_LO;t<=CQ_T_HI;t+=CQ_T_STEP)s+=grid(tY(t),t<0?'\u2212'+-t:t,t===0);
   for(let p=0;p<=CQ_P_HI;p+=CQ_P_STEP)s+=grid(pY(p),p,p===0);
-  loc.prec.forEach((p,m)=>{const y=pY(p);
-    s+='<rect class="cq-pbar" x="'+f(mX(m)-barW/2)+'" y="'+f(y)+'" width="'+f(barW)+'" height="'+f(p0+pH-y)+'" rx="1.5"/>';
-    if(p>CQ_P_CUT&&p===Math.max(...loc.prec))s+='<text class="cq-cut" x="'+f(Math.min(W-14,Math.max(padL+12,mX(m))))+'" y="'+f(y-5)+'">'+Math.round(p)+'</text>';});
+  loc.prec.forEach((p,m)=>{const x=f(mX(m)-barW/2),w=f(barW),top=pY(CQ_P_HI),y=pY(p);
+    if(p>CQ_P_HI)s+='<path class="cq-pbar of" d="M'+x+' '+f(top)+'V'+f(y+2)+'q0 -2 2 -2h'+f(barW-4)+'q2 0 2 2V'+f(top)+'z"/><rect class="cq-pbar" x="'+x+'" y="'+f(top)+'" width="'+w+'" height="'+f(p0-top)+'"/>';
+    else s+='<rect class="cq-pbar" x="'+x+'" y="'+f(y)+'" width="'+w+'" height="'+f(p0-y)+'" rx="1.5"/>';});
   s+='<polyline class="cq-tline" points="'+mean.map((t,m)=>f(mX(m))+','+f(tY(t))).join(' ')+'"/>';
   mean.forEach((t,m)=>{s+='<circle class="cq-tdot" cx="'+f(mX(m))+'" cy="'+f(tY(t))+'" r="2.1"/>';});
   [0,3,6,9].forEach(m=>{s+='<text class="cq-mon" x="'+f(mX(m))+'" y="'+(H-4)+'">'+(m+1)+'월</text>';});
@@ -210,6 +198,7 @@ function cqEnter(){
 }
 function cqUpdateModeUI(){
   const isL=CQ.diff==='L';
+  document.getElementById('cq-box').classList.toggle('graphs',!isL);
   const cards=document.getElementById('cq-cards');if(cards)cards.style.display=isL?'none':'';
   const lp=document.getElementById('cq-l-panel');if(lp)lp.style.display=isL?'':'none';
   const dots=document.getElementById('cq-chance-dots');if(dots)dots.style.display=isL?'none':'flex';
@@ -244,7 +233,7 @@ function cqCatLabel(cat){return {temperate:'온대',mix:'온·냉·한대 혼합
 function cqUpdateProgress(){
   const t=document.getElementById('cq-round-title');
   const total=CQ.plan.length*10;
-  if(t)t.textContent=CQ.attempted+' / '+total+'지점 · '+cqCatLabel(CQ.cur?CQ.cur.cat:'');
+  if(t)t.textContent=CQ.attempted+' / '+total+'지점'+(CQ.diff==='L'?'':' · '+cqCatLabel(CQ.cur?CQ.cur.cat:''));
   const pf=document.getElementById('cq-pf');
   if(pf)pf.style.width=(total?CQ.attempted/total*100:0)+'%';
   const cor=document.getElementById('cq-cor');if(cor)cor.textContent=CQ.cor;
@@ -271,7 +260,7 @@ function cqRenderCards(){
   wrap.innerHTML='';
   CQ.cur.locs.forEach((loc,gi)=>{
     const card=document.createElement('div');
-    card.className='cq-card';card.dataset.gi=gi;
+    card.className='cq-card';card.dataset.gi=gi;card.style.setProperty('--ov',Math.round(cqChartOver(loc))+'px');
     const m=CQ.cur.matched[gi];
     const lbl=m?(cqLocLabel(loc)+(m.ok?' <b>+'+cqPer()+'점</b>':' <span class="wr">0점</span>')):'?';
     card.innerHTML=cqChartSVG(loc)+'<div class="cq-card-lbl">'+lbl+'</div>';
@@ -413,8 +402,6 @@ function cqLFitToCurrent(){
 function cqLShowActive(){
   if(!CQ.cur)return;
   const gi=CQ.cur.activeGi;
-  const t=document.getElementById('cq-l-target');
-  if(t)t.textContent=(gi+1)+'번 지점';
   const box=document.getElementById('cq-l-opts');
   if(!box.children.length){
     box.innerHTML=Object.keys(TS.clim).map(n=>'<button type="button" class="ld-chip" data-n="'+n+'">'+n+'</button>').join('');

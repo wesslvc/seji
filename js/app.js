@@ -156,7 +156,7 @@ function setMode(mob){
 /* 출제 범위는 js/scope.js */
 const LD_LV=['L','M'],LD_LV3=['L','M','H'];
 const LD_SLIDES=[
- {act:'name',sh:'지도를 보고 나라 이름 쓰기 · '+TS.c.size+'개국',ic:'globe',tt:'나라 이름 맞히기',ds:'지도에서 나라를 클릭하고 이름을 맞혀요. 3번 안에 맞히면 색이 칠해져요.',pts:'국가당 1점'},
+ {act:'name',sh:'지도 보고 이름 쓰기 · '+TS.c.size+'개국',ic:'globe',tt:'나라 이름 맞히기',ds:'지도에서 나라를 클릭하고 이름을 맞혀요. 3번 안에 맞히면 색이 칠해져요.',pts:'1점'},
  {act:'climate',sh:'기후 그래프와 지점 잇기',ic:'climate',tt:'기후 맞히기',ds:'열대 우림부터 고산까지 열 가지 기후를 다뤄요.',pts:'2 · 4점',diff:'cldiff',levels:LD_LV,
   dd:{L:'하 · 지도 위 지점의 기후 이름 고르기 (2점)',M:'중 · 기후 그래프 10개와 지점 10개 잇기 (4점)'}},
  {act:'river',sh:'문명과 물 분쟁에 나오는 하천 '+RIVERS.length+'개',ic:'wave',tt:'하천 맞히기',ds:'나일강, 메콩강처럼 문명의 발상지이거나 여러 나라가 함께 쓰는 하천을 다뤄요.',pts:'3 · 5점',diff:'vdiff',levels:LD_LV,
@@ -164,7 +164,7 @@ const LD_SLIDES=[
  {act:'religion',sh:'종교 원그래프로 나라 맞히기',ic:'book',tt:'종교 구성',ds:'원그래프를 보고 나라별 종교 구성을 맞혀요.',pts:'1 · 2 · 3점',diff:'rdiff',levels:LD_LV3,
   dd:{L:'하 · 한 종교가 70% 넘는 나라만 (1점)',M:'중 · 주요 나라 전부 (2점)',H:'상 · 힌트 없음 (3점)'}},
  {act:'city',sh:'특징을 읽고 도시 찾기 · '+TS.city.size+'곳',ic:'pin',tt:'세계 도시 맞히기',
-  ds:'도시의 특징이 먼저 나오면 지도에서 그 도시의 점을 찾아 누르고, 이어서 이름을 써요(위치 1점 + 이름 2점). 끝난 도시는 지도에 이름이 적혀요.',pts:'도시당 3점'},
+  ds:'도시의 특징이 먼저 나오면 지도에서 그 도시의 점을 찾아 누르고, 이어서 이름을 써요(위치 1점 + 이름 2점). 끝난 도시는 지도에 이름이 적혀요.',pts:'3점'},
  {act:'korea',sh:'우리나라 시·도 17곳의 위치',ic:'pin',tt:'우리나라 시·도',ds:'특별시·광역시·도의 위치를 지도에서 맞혀요. 수도권과 지방 도시권을 읽는 바탕이 돼요.',pts:'1점'},
  {act:'trade',sh:'수출·수입 품목으로 나라 맞히기',ic:'trade',tt:'무역 구조',ds:'수출·수입 품목 그림을 보고 어느 나라인지 맞혀요.',pts:'2~9점',diff:'tdiff',levels:LD_LV3,tkind:true},
  {act:'tenergy',sh:'에너지 구성으로 나라 맞히기',ic:'power',tt:'에너지 구성',ds:'석유·석탄·천연가스·원자력·신재생의 비율을 보고 나라를 맞혀요.',pts:'2 · 4 · 6점',diff:'ediff',levels:LD_LV3,esub:true,
@@ -1239,7 +1239,7 @@ function refreshCircActive(){
 }
 const colors={};
 function paint(){
-  const bright={c1:'#1a73e8',c2:'#188038',c3:'#f9ab00',cr:'#d93025'};
+  const bright={c1:'#5b8def',c2:'#3fa96b',c3:'#f1bd5a',cr:'#ec7565'};
   const groups={};
   for(const[iso,cls]of Object.entries(colors)){
     if(cls==='blink')continue;
@@ -1263,7 +1263,7 @@ function startJsBlink(iso){
   if(!els.length)return;
   let phase=true;
   function tick(){
-    const c=phase?'#8ab4f8':'#1a73e8';
+    const c=phase?'#8ab4f8':'#5b8def';
     els.forEach(el=>el.style.setProperty('fill',c,'important'));
     phase=!phase;
     _blinkTimers[iso]=setTimeout(tick,250);
@@ -1666,6 +1666,9 @@ function fitWorld(fill){
   const W=mw.clientWidth,H=mw.clientHeight-(box.classList.contains('on')?dockPad(box):0);
   let s=Math.min(W/SW,H/SH),cx=SW/2;
   if(fill&&isMobile&&H>W){s=Math.min(H/SH*.94,W/SW*2.4);cx=SW*.56;}
+  /* 폰의 하천 통과국 — 전체를 폭에 맞추면 나라가 너무 작아 아메리카와 유라시아·아프리카 가운데 한쪽을 채운다 */
+  else if(isMobile&&H>W){const am=RV.cur&&/^[ns]a$/.test(isoCont(RV.cur.c[0]));
+    s=Math.min(H/(SH*.86),W/(SW*(am?.4:.56)));_s=s;_x=W/2-SW*(am?.23:.62)*s;_y=H/2-SH*.43*s;applyT();return;}
   _s=s;_x=W/2-cx*s;_y=(H-SH*s)/2;applyT();
 }
 function applyT(){
@@ -2045,7 +2048,7 @@ function startKBlink(kid){
   const els=kEls(kid);if(!els.length)return;
   let ph=true;
   function tick(){
-    const c=ph?'#8ab4f8':'#1a73e8';
+    const c=ph?'#8ab4f8':'#5b8def';
     els.forEach(el=>el.style.setProperty('fill',c,'important'));
     ph=!ph;_kBlinkTimers[kid]=setTimeout(tick,250);
   }
@@ -2310,7 +2313,7 @@ function bindKoreaEvents(){
     const el=e.target.closest('[data-kid]');
     if(!el){tip.style.display='none';return;}
     const kid=el.dataset.kid,s=KR.status[kid];
-    tip.textContent=s?'✓ '+KR.units[kid].n:'? 클릭하여 맞춰보기';
+    tip.textContent=s?'✓ '+KR.units[kid].n:'? 눌러서 맞히기';
     tip.style.display='block';
   });
   svg.addEventListener('mousemove',e=>{tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-24)+'px';});
@@ -2453,7 +2456,7 @@ function initMap(){
     if(mapMode==='name'){
       /* 나라 이름 맞히기는 이름 자체가 정답이라 맞히기 전엔 안 보여준다 */
       const s=S.status[iso];
-      tip.textContent=s==='cr'?'클릭하면 정답':s?COUNTRIES[iso].k:'클릭하여 맞히기';
+      tip.textContent=s==='cr'?'누르면 정답':s?COUNTRIES[iso].k:'눌러서 맞히기';
     }else{
       /* 접경국·접경국 쓰기·하천은 '이 나라가 어디냐'가 아니라 나라 사이의 관계를
          묻는 퀴즈라 이름을 바로 띄워도 정답이 새지 않는다 */
@@ -3453,7 +3456,7 @@ function tqDrawLines(){
     const a=ld.getBoundingClientRect(), b=rd.getBoundingClientRect();
     const x1=a.left+a.width/2-wr.left, y1=a.top+a.height/2-wr.top;
     const x2=b.left+b.width/2-wr.left, y2=b.top+b.height/2-wr.top;
-    let col='#1a73e8';
+    let col='#5b8def';
     if(TQ.revealed) col=(l===r)?'#188038':'#b03838';
     else if(TQ.lockedCorrect&&TQ.lockedCorrect.has(l)) col='#188038'; /* 잠긴 정답: 초록 */
     const ln=document.createElementNS('http://www.w3.org/2000/svg','path');

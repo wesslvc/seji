@@ -63,7 +63,7 @@ function abClimList(){
   document.getElementById('cc-list').innerHTML=rows.length?rows.slice(0,MAX).map(o=>
     '<button class="pick'+(o.id===ABCL.id?' on':'')+'" data-id="'+o.id+'">'+abFlag(o.iso,26)
     +'<span><span class="pick-k">'+abEsc(o.st.ko||o.st.en)+(o.st.cl?'<em class="kop">'+abEsc(o.st.cl)+'</em>':'')+'</span>'
-    +'<span class="pick-s">'+abEsc(o.cn)+(o.st.ko&&o.st.en?' · '+abEsc(o.st.en):'')
+    +'<span class="pick-s">'+(o.st.cl?'<span class="kp">'+abEsc(o.st.cl)+' · </span>':'')+abEsc(o.cn)+(o.st.ko&&o.st.en?'<span class="en"> · '+abEsc(o.st.en)+'</span>':'')
     +(o.st.el>=1500?' · 해발 '+o.st.el.toLocaleString()+'m':'')+'</span></span>'+abClimMini(o.st)+'</button>').join('')
     :'<p class="none">찾는 관측소가 없습니다. 영문 지명으로도 찾아 보세요.</p>';
 }

@@ -194,7 +194,6 @@ header .stats .stat+.hicon{margin-left:4px}
 .cq-chart-svg text{font-family:var(--font-sans);font-variant-numeric:tabular-nums}
 .cq-tick{font-size:11px;fill:var(--tx2)}
 .cq-mon{font-size:11px;fill:var(--tx2);text-anchor:middle}
-.cq-cut{font-size:11px;font-weight:700;fill:var(--tx);text-anchor:middle}
 .cq-grid{stroke:var(--bd);stroke-width:1}.cq-grid.zero{stroke:var(--bd2);stroke-width:1.4}
 .cq-pbar{fill:#5b93d6}.cq-tline{stroke:#d5473d;stroke-width:2}.cq-tdot{fill:#d5473d}
 .cq-pin-c{fill:var(--tx);stroke:var(--bg);stroke-width:2}
@@ -312,7 +311,7 @@ body.in-session main,#kr-map,#rv-map{background:var(--sea)}
   body.in-session:not(.bq-nomap) :is(#cq-box,#ctq-box,#rvc-box).on{position:absolute;inset:auto auto 24px 24px;transform:none;width:calc(var(--qpanel) - 24px);max-height:calc(100% - 40px);padding:26px 28px 28px;border:0;border-radius:var(--s-r-3);background:var(--s-rise);box-shadow:none!important;backdrop-filter:none;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;animation:s-in .6s var(--s-ease);text-align:left}
   body.in-session:has(#cq-box.on,#ctq-box.on) :is(#cq-box,#ctq-box).on{position:fixed;max-height:calc(100vh - var(--qbar) - 40px)}
   #cq-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;margin:0;padding:0;flex:none}
-  .cq-card{width:auto;border:0;background:var(--s-soft);padding:14px 12px 12px}
+  .cq-card{width:auto;border:0;background:var(--s-soft);padding:14px 12px 12px;align-self:end;margin-top:max(0px,var(--ov,0px) - 8px)}
   .cq-card:hover{background:var(--s-press)}
   .cq-card.sel{box-shadow:0 0 0 2px var(--s-ink)}
   #cq-chance-dots{position:static;justify-content:flex-start}
