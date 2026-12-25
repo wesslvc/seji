@@ -62,12 +62,12 @@ function qtStop(){clearInterval(QT.intervalId);QT.intervalId=0;}
    방지) — 여기서는 버튼 아이콘 동기화와 전환만 담당 */
 function applyTheme(mode){
   document.documentElement.dataset.theme=mode;
-  try{localStorage.setItem('seji_theme',mode);}catch(e){}
+  try{localStorage.setItem('g3_theme',mode);}catch(e){}
   const btn=document.getElementById('theme-toggle');
   if(btn)btn.textContent=mode==='light'?'어두운 화면':'밝은 화면';
 }
 function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');}
-applyTheme(document.documentElement.dataset.theme||'light'); /* 버튼 아이콘을 head 인라인 스크립트가 정한 테마와 동기화 */
+applyTheme(document.documentElement.dataset.theme||'dark'); /* 버튼 아이콘을 head 인라인 스크립트가 정한 테마와 동기화 */
 
 /* ── 정답 효과음 (Web Audio로 합성 — 외부 음원 파일 불필요) ── */
 const SFX_KEY='seji_sfx';

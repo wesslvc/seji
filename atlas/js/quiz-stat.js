@@ -105,7 +105,7 @@ function abStatInit(){
     +'<button class="chip on" data-c="">전체 '+pool.length+'</button>'
     +cats.map(c=>'<button class="chip" data-c="'+abEsc(c)+'">'+abEsc(c)+' '
       +pool.filter(s=>s.cat===c).length+'</button>').join('')
-    +'</div><div class="btnrow"><button class="btn" id="st-start">시작하기</button></div>'
+    +'</div><div class="btnrow"><button class="btn" id="st-start" data-pri>시작하기</button></div>'
     +'<div id="st-last"></div></div>';
   if(hasJudge){
     abJudgeSetup(document.getElementById('st-judge-box'));

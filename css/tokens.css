@@ -2,14 +2,13 @@
    main.css / atlas.css·screens.css 뒤에 불러오므로 같은 이름을 덮어쓴다. 첫 화면·머리띠는 site.css.
      · 색: '1) 원자료'   · 모서리: --r-*   · 그림자: --sh-*   · 움직임: '5) 움직임' */
 
-/* 1) 원자료 — 바탕·글자·선은 SEORISAE UI(css/seorisae-ui.css), 강조색만 Geogl3 의 청록 */
+/* 1) 원자료 — 바탕·글자·선은 SEORISAE UI(css/seorisae-ui.css), 강조도 색 없이 흰색으로 */
 :root{
-  --accent:#2b8a96;--accent-fg:#fff;--accent-text:#74cbd4;
+  --accent:var(--s-ink);--accent-fg:var(--s-bg);--accent-text:var(--s-ink);
   --z-bg:var(--s-bg);--z-surface:var(--s-bg);--z-surface2:var(--s-soft);
   --z-border:var(--s-line);--z-border2:var(--s-line-2);--z-default:var(--s-soft);
   --z-fg:var(--s-ink);--z-muted:var(--s-ink-2);--z-faint:var(--s-ink-3);
 }
-:root[data-theme="light"]{--accent:#0e6a76;--accent-text:#0e6370}
 
 /* 2) 뜻 이름 — 화면이 실제로 읽는 이름표 */
 :root{

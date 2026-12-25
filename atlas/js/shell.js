@@ -52,7 +52,7 @@ const AB_ON_ENTER={};
 /* ── 밝기 전환 — 본편과 같은 방식·같은 단추(왼쪽 위 고정 원) ── */
 function abApplyTheme(mode){
   document.documentElement.dataset.theme=mode;
-  try{localStorage.setItem('seji_theme',mode);}catch(e){} /* 밝기는 모든 화면이 같은 값을 쓴다 */
+  try{localStorage.setItem('g3_theme',mode);}catch(e){} /* 밝기는 모든 화면이 같은 값을 쓴다 */
   const btn=document.getElementById('theme-toggle');
   if(btn){
     btn.innerHTML='<span data-ic="'+(mode==='light'?'moon':'sun')+'"></span>';

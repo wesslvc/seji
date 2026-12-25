@@ -1,76 +1,82 @@
-/* SEORISAE UI 1.0 — 서리새 사이트가 같이 쓰는 디자인 언어 "패널과 판".
+/* SEORISAE UI 1.0 — 서리새 사이트가 같이 쓰는 디자인 언어 "무대와 기둥".
    seorisae.com, Preen PDF, playcounters, Geogl3, metrofinder 가 이 파일을 그대로 복사해 쓴다.
-   밝기: html[data-theme] 이 있으면 그 값을, 없으면 기기 설정을 따른다.
+   기본은 어두운 화면이다. html[data-theme="light"] 일 때만 밝아진다.
 
-   1. 왼쪽은 패널, 오른쪽은 판. 패널에서 고르면 판에 실제 화면(지도·문서·차트·노선도)이 바뀐다.
-      판은 화면 끝까지 채우고, 제품마다 하나뿐인 색(--s-field)을 깐다.
-   2. 상자를 그리지 않는다. 줄로 나누거나 면으로 묶거나 둘 중 하나만. 면에는 테두리가 없다.
-   3. 흰 바탕에 검은 글자. 누르는 단추는 검정, 색은 고른 것과 자료에만 쓴다.
-   4. 큰 글자는 문구가 아니라 이름과 숫자. 크기는 다섯 단계, 가장 작아도 14px, 대비 4.5 이상.
-   5. 모서리는 단추 10, 면 16. 그림자는 떠 있는 것에만.
-   6. 패널 맨 아래에 "SEORISAE UI 1.0". */
+   1. 화면 전체가 무대다. 지도·문서·차트가 끝에서 끝까지 놓이고, 상자나 액자에 넣지 않는다.
+   2. 고르는 것은 모두 바닥에 기둥으로 선다. 고른 기둥만 솟아오르고, 그 안에서 바로 시작한다.
+   3. 검정 위에 흰 글자. 색은 자료에만 쓰고, 고른 것은 흰색으로 가린다.
+   4. 큰 글자는 이름과 숫자. 가장 작아도 14px, 대비 4.5 이상.
+   5. 나누는 것은 얇은 줄 하나. 면은 솟아오른 것에만 깐다.
+   6. 바닥 줄 오른쪽 끝에 "SEORISAE UI 1.0". */
 :root{
-  --s-bg:#fff;--s-surface:#fff;--s-soft:#f3f3f0;--s-press:#e9e9e5;--s-line:#e4e4e0;--s-line-2:#c4c4be;
-  --s-ink:#141516;--s-ink-2:#4a4c4e;--s-ink-3:#66686a;
-  --s-btn:#141516;--s-on-btn:#fff;
-  --s-accent:#141516;--s-on-accent:#fff;--s-accent-ink:#141516;
-  --s-field:#141516;--s-on-field:#fff;
-  --s-pop:0 1px 2px rgba(20,21,22,.06),0 16px 40px -12px rgba(20,21,22,.22);
+  color-scheme:dark;
+  --s-bg:#0a0a0b;--s-surface:#17181a;--s-rise:#1a1b1d;--s-soft:#1c1d1f;--s-press:#2a2b2e;--s-line:#26272a;--s-line-2:#4a4b4f;
+  --s-ink:#f6f5f2;--s-ink-2:#b9b8b5;--s-ink-3:#908f8c;
+  --s-btn:#f6f5f2;--s-on-btn:#0a0a0b;
+  --s-accent:#f6f5f2;--s-on-accent:#0a0a0b;--s-accent-ink:#f6f5f2;
+  --s-pop:0 24px 64px -12px rgba(0,0,0,.8);
   --s-r-1:10px;--s-r-2:16px;--s-r-3:16px;
-  --s-tiny:.875rem;--s-small:.9375rem;--s-body:1rem;--s-h2:1.375rem;--s-h1:2rem;
+  --s-tiny:.875rem;--s-small:.9375rem;--s-body:1rem;--s-h2:1.25rem;--s-h1:clamp(2.25rem,4.2vw,3.75rem);
   --s-font:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  --s-panel:clamp(380px,31vw,480px);--s-pad:32px;--s-bar:72px;
+  --s-pad:32px;--s-bar:72px;--s-floor:44px;--s-col:104px;
+  --s-ease:cubic-bezier(.22,.8,.24,1);
 }
-:root[data-theme="dark"]{
-  --s-bg:#111213;--s-surface:#1a1b1d;--s-soft:#1f2022;--s-press:#2a2b2e;--s-line:#2b2c2f;--s-line-2:#4e5054;
-  --s-ink:#f2f2f0;--s-ink-2:#bebfbf;--s-ink-3:#9a9b9c;
-  --s-btn:#f2f2f0;--s-on-btn:#141516;
-  --s-accent:#f2f2f0;--s-on-accent:#141516;--s-accent-ink:#f2f2f0;
-  --s-pop:0 0 0 1px rgba(255,255,255,.07),0 18px 44px -12px rgba(0,0,0,.7);
+:root[data-theme="light"]{
+  color-scheme:light;
+  --s-bg:#f4f3f0;--s-surface:#fff;--s-rise:#fff;--s-soft:#e9e8e4;--s-press:#dddcd7;--s-line:#d9d8d3;--s-line-2:#aeada8;
+  --s-ink:#0f1011;--s-ink-2:#46474a;--s-ink-3:#626366;
+  --s-btn:#0f1011;--s-on-btn:#fff;
+  --s-accent:#0f1011;--s-on-accent:#fff;--s-accent-ink:#0f1011;
+  --s-pop:0 24px 64px -16px rgba(15,16,17,.28);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme]){
-  --s-bg:#111213;--s-surface:#1a1b1d;--s-soft:#1f2022;--s-press:#2a2b2e;--s-line:#2b2c2f;--s-line-2:#4e5054;
-  --s-ink:#f2f2f0;--s-ink-2:#bebfbf;--s-ink-3:#9a9b9c;
-  --s-btn:#f2f2f0;--s-on-btn:#141516;
-  --s-accent:#f2f2f0;--s-on-accent:#141516;--s-accent-ink:#f2f2f0;
-  --s-pop:0 0 0 1px rgba(255,255,255,.07),0 18px 44px -12px rgba(0,0,0,.7);
-}}
 
-/* ── 틀 ── 자식은 .s-head, .s-panel, .s-field 셋. 좁은 화면에서는 위에서 아래로 쌓인다 */
-.s-app{display:grid;grid-template:var(--s-bar) minmax(0,1fr)/var(--s-panel) minmax(0,1fr);height:100vh;height:100dvh;background:var(--s-bg);color:var(--s-ink)}
-.s-head{grid-area:1/1;display:flex;align-items:center;gap:12px;padding:0 var(--s-pad)}
-.s-panel{grid-area:2/1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:0 var(--s-pad)}
-.s-field{grid-area:1/2/3/3;position:relative;overflow:hidden;background:var(--s-field);color:var(--s-on-field)}
-.s-logo{display:flex;align-items:center;gap:11px;color:var(--s-ink);font-size:1.125rem;font-weight:600;letter-spacing:-.015em;text-decoration:none;white-space:nowrap}
-.s-logo img{width:36px;height:36px;border-radius:9px;display:block}
+/* ── 틀 ── 머리줄 · 무대 · 기둥 · 바닥 줄 */
+.s-app{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;background:var(--s-bg);color:var(--s-ink)}
+.s-head{position:relative;z-index:3;flex:none;display:flex;align-items:center;gap:32px;height:var(--s-bar);padding:0 var(--s-pad)}
+.s-logo{display:flex;align-items:center;gap:12px;color:var(--s-ink);font-size:1.125rem;font-weight:600;letter-spacing:-.015em;text-decoration:none;white-space:nowrap}
+.s-logo img{width:34px;height:34px;border-radius:9px;display:block}
+.s-nav{display:flex;gap:28px;margin-left:auto}
+.s-nav a{color:var(--s-ink-3);font-size:1rem;font-weight:500;text-decoration:none;padding:8px 0;transition:color .16s ease}
+.s-nav a:hover,.s-nav a.on{color:var(--s-ink)}
+.s-stage{position:absolute;inset:0;margin:0;overflow:hidden}
 
-/* ── 고르는 줄 ── 큰 이름 + 오른쪽 작은 설명. 고른 줄만 진하다 */
-.s-rows{list-style:none;margin:0;padding:0}
-.s-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%;padding:15px 0;border:0;border-top:1px solid var(--s-line);background:none;color:var(--s-ink-3);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:color .16s ease}
-.s-row b{font-size:var(--s-h2);font-weight:500;line-height:1.35;letter-spacing:-.025em}
-.s-row small{font-size:var(--s-tiny);color:var(--s-ink-3);white-space:nowrap}
-.s-row:hover{color:var(--s-ink)}
-.s-row.on{color:var(--s-ink)}.s-row.on b{font-weight:600}
-.s-row:focus-visible{outline:2px solid var(--s-ink);outline-offset:-2px;border-radius:4px}
+/* ── 기둥 ── 고른 기둥(.on)만 넓어지고 솟아오른다 */
+.s-cols{position:relative;z-index:2;display:flex;align-items:flex-end;height:var(--s-col);margin-top:auto;padding:0 calc(var(--s-pad) - 20px);border-bottom:1px solid var(--s-line)}
+.s-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:var(--s-col);border-radius:var(--s-r-2) var(--s-r-2) 0 0;transition:flex-grow .5s var(--s-ease),background-color .3s ease}
+.s-col.on{flex-grow:1.9;background:var(--s-rise)}
+.s-col-h{display:block;width:100%;min-height:var(--s-col);padding:18px 20px 16px;border:0;background:none;color:var(--s-ink-3);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:color .16s ease}
+.s-col-h small{display:block;font-size:var(--s-tiny);line-height:1.5;color:var(--s-ink-3)}
+.s-col-h b{display:block;margin-top:2px;font-size:var(--s-h2);font-weight:500;line-height:1.35;letter-spacing:-.025em;text-wrap:balance;word-break:keep-all}
+.s-col-h:hover,.s-col.on .s-col-h{color:var(--s-ink)}
+.s-col.on .s-col-h{min-height:0;padding-bottom:6px;cursor:default}
+.s-col.on .s-col-h b{font-size:1.5rem;font-weight:600}
+.s-col-b{padding:0 20px 18px;animation:s-rise .5s var(--s-ease)}
+@keyframes s-rise{from{opacity:0;transform:translateY(28px)}}
+.s-col-h:focus-visible{outline:2px solid var(--s-ink);outline-offset:-4px;border-radius:var(--s-r-2)}
 
 /* ── 단추 ── */
-.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 24px;border:0;border-radius:var(--s-r-1);background:var(--s-btn);color:var(--s-on-btn);font:600 1rem/1.2 var(--s-font);letter-spacing:-.01em;text-decoration:none;cursor:pointer;transition:opacity .16s ease}
+.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 24px;border:0;border-radius:var(--s-r-1);background:var(--s-btn);color:var(--s-on-btn);font:600 1rem/1.2 var(--s-font);letter-spacing:-.01em;text-decoration:none;cursor:pointer;transition:opacity .16s ease}
 .s-btn:hover{opacity:.84}
-.s-btn.quiet{background:var(--s-soft);color:var(--s-ink)}.s-btn.quiet:hover{background:var(--s-press);opacity:1}
+.s-btn.quiet{background:var(--s-press);color:var(--s-ink)}
 .s-btn:focus-visible{outline:2px solid var(--s-ink);outline-offset:3px}
 
-/* ── 맨 아래 줄 ── */
-.s-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;margin-top:auto;padding:28px 0 26px;color:var(--s-ink-3);font-size:var(--s-tiny);line-height:1.6}
+/* ── 바닥 줄 ── */
+.s-foot{position:relative;z-index:2;flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 20px;min-height:var(--s-floor);padding:0 var(--s-pad);color:var(--s-ink-3);font-size:var(--s-tiny);line-height:1.6}
 .s-foot p{margin:0}
-.s-foot a{color:inherit;text-decoration:none}.s-foot a:hover{color:var(--s-ink);text-decoration:underline;text-underline-offset:3px}
+.s-foot a{color:inherit;text-decoration:none}.s-foot a:hover{color:var(--s-ink)}
 .s-ver{font-size:var(--s-tiny);font-weight:500;color:var(--s-ink-3);white-space:nowrap}
 
+/* 좁은 화면 — 무대가 위에, 기둥은 눕혀서 줄이 된다 */
 @media (max-width:900px){
-  :root{--s-pad:20px;--s-bar:60px;--s-h2:1.25rem;--s-h1:1.625rem}
-  .s-app{display:flex;flex-direction:column;height:auto;min-height:100vh;min-height:100dvh}
-  .s-head{height:var(--s-bar);flex:none}
-  .s-field{flex:none;order:1}
-  .s-panel{order:2;flex:1 0 auto;overflow:visible}
-  .s-logo img{width:32px;height:32px;border-radius:8px}
+  :root{--s-pad:20px;--s-bar:60px;--s-floor:64px}
+  .s-app{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+  .s-logo img{width:30px;height:30px;border-radius:8px}
+  .s-stage{position:relative;inset:auto;flex:none}
+  .s-cols{display:block;height:auto;margin-top:0;padding:0;border-bottom:0;border-top:1px solid var(--s-line)}
+  .s-col{min-height:0;border-radius:0;border-bottom:1px solid var(--s-line)}
+  .s-col-h{display:flex;flex-direction:row-reverse;align-items:baseline;justify-content:space-between;gap:16px;min-height:0;padding:17px var(--s-pad)}
+  .s-col-h b{margin:0}
+  .s-col.on .s-col-h b{font-size:1.375rem}
+  .s-col-b{padding:0 var(--s-pad) 20px}
 }
-@media (prefers-reduced-motion:reduce){.s-row,.s-btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.s-col,.s-col-h,.s-btn{transition:none}.s-col-b{animation:none}}

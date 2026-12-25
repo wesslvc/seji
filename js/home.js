@@ -1,5 +1,5 @@
 /* ══════════ 첫 화면 — 통합사회 지리 단원별 ══════════
-   위에서 단원을 고르면 왼쪽에 설명·퀴즈·자료가 차례로, 오른쪽에 그 단원의 주제도가 나온다.
+   바닥의 기둥에서 단원을 고르면 기둥이 솟아 설명·퀴즈·자료가 나오고, 뒤 무대에 그 단원의 주제도가 깔린다.
    퀴즈 고르기·난이도·시작은 예전 그대로 app.js(LD_SLIDES·ldToggle·startFromLanding)가 맡는다.
    지도 자료는 js/home-map.js (tools/build-home-map.cjs 로 만듦). */
 const HM_UNITS=[
@@ -36,7 +36,7 @@ const hmUnitOf=act=>HM_UNITS.find(u=>u.id===HM.unit&&u.acts.includes(act))||HM_U
 
 function hmBuild(){
   const nav=document.getElementById('hm-units');
-  nav.insertAdjacentHTML('afterbegin',HM_UNITS.map(u=>'<button type="button" class="s-row hm-u" data-u="'+u.id+'" id="hm-t-'+u.id+'" aria-controls="hm-work" aria-expanded="false"><b>'+u.t+'</b><small>'+u.no+'</small></button>').join(''));
+  nav.insertAdjacentHTML('afterbegin',HM_UNITS.map(u=>'<div class="s-col hm-u" data-c="'+u.id+'"><button type="button" class="s-col-h" data-u="'+u.id+'" id="hm-t-'+u.id+'" aria-controls="hm-work" aria-expanded="false"><small>'+u.no+'</small><b>'+u.t+'</b></button></div>').join(''));
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)hmPick(b.dataset.u,true);});
   hmMap();
   let last=null;try{last=localStorage.getItem('g3_unit');}catch(e){}
@@ -47,9 +47,9 @@ function hmPick(id,user){
   const same=HM.unit===id;HM.unit=id;try{localStorage.setItem('g3_unit',id);}catch(e){}
   const root=document.getElementById('landing-overlay');
   root.className=root.className.replace(/\bu-\w+/g,'').trim()+' u-'+id;
-  /* 고른 단원 줄 바로 아래에 설명·퀴즈·자료를 펼친다 */
+  /* 고른 단원의 기둥이 솟고, 그 안에 설명·퀴즈·자료가 들어간다 */
   const work=document.getElementById('hm-work');
-  document.querySelectorAll('.hm-u').forEach(b=>{const on=b.dataset.u===id;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);if(on)b.after(work);});
+  document.querySelectorAll('.hm-u').forEach(b=>{const on=b.dataset.c===id;b.classList.toggle('on',on);b.firstChild.setAttribute('aria-expanded',on);if(on&&work.parentNode!==b)b.append(work);});
   work.setAttribute('aria-labelledby','hm-t-'+id);
   document.getElementById('hm-ud').textContent=u.d;
   if(user&&innerWidth<=900)requestAnimationFrame(()=>document.getElementById('hm-t-'+id).scrollIntoView({block:'start',behavior:'smooth'}));
@@ -65,8 +65,8 @@ function hmPick(id,user){
     b.addEventListener('click',()=>ldToggle(a));g.appendChild(b);});
   injectIcons(g);
   document.getElementById('hm-refs').innerHTML=u.refs.map(r=>r[0]==='wiki'
-    ?'<button type="button" class="hm-r" onclick="wdOpen()"><b>'+r[1]+'</b><small>'+r[2]+'</small></button>'
-    :'<a class="hm-r" href="'+r[0]+'"><b>'+r[1]+'</b><small>'+r[2]+'</small></a>').join('');
+    ?'<button type="button" class="hm-r" title="'+r[2]+'" onclick="wdOpen()">'+r[1]+'</button>'
+    :'<a class="hm-r" title="'+r[2]+'" href="'+r[0]+'">'+r[1]+'</a>').join('');
   const keep=[...LD.sel][0];
   if(keep&&!u.acts.includes(keep))LD.sel.clear();
   hmSync();
@@ -83,7 +83,7 @@ function hmSync(){
 function hmMap(){
   const box=document.getElementById('hm-map');if(!box||typeof HOME_MAP==='undefined')return;
   HM_LAYERS.bloc.lb=['유럽 연합(EU)','동남아시아 국가 연합(ASEAN)','남미 공동 시장(MERCOSUR)','미국·멕시코·캐나다 협정(USMCA)'];
-  let h='<svg viewBox="22 14 966 432" preserveAspectRatio="xMidYMid meet" role="img" aria-label="세계 주제도"><g class="lands">';
+  let h='<svg viewBox="22 14 966 366" preserveAspectRatio="xMidYMid meet" role="img" aria-label="세계 주제도"><g class="lands">';
   for(const[k,d]of Object.entries(HOME_MAP.shapes))h+=k!=='_'&&COUNTRIES[k]?'<path data-i="'+k+'" d="'+d+'"/>':'<path class="no" d="'+d+'"/>';
   h+='</g><g class="dots">';
   const p=['','','','',''];const D=HOME_MAP.dots;for(let i=0;i<D.length;i+=3)p[D[i+2]]+='M'+D[i]+' '+D[i+1]+'h0';
