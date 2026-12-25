@@ -9,21 +9,24 @@
 <meta property="og:description" content="단원을 고르면 지도가 바뀝니다. 통합사회 지리 퀴즈와 나라별 자료.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://geogl3.seorisae.com/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css" rel="stylesheet" crossorigin>
 <link rel="icon" type="image/svg+xml" href="img/geogl3.svg">
 <link rel="apple-touch-icon" href="img/geogl3-192.png">
 <script>(function(){try{var m=localStorage.getItem('g3_theme')||'dark';document.documentElement.dataset.theme=m;}catch(e){}})();</script>
 <link rel="stylesheet" href="css/main.css?v=20261224b">
-<link rel="stylesheet" href="css/seorisae-ui.css?v=4">
-<link rel="stylesheet" href="css/tokens.css?v=43">
-<link rel="stylesheet" href="css/site.css?v=6">
+<link rel="stylesheet" href="css/seorisae-ui.css?v=5">
+<link rel="stylesheet" href="css/tokens.css?v=44">
+<link rel="stylesheet" href="css/site.css?v=7">
 </head>
 <body>
 <div id="landing-overlay" class="u-nature">
   <div class="s-app">
     <h1 class="sr">Geogl3 통합사회 지리</h1>
+    <figure class="s-stage hm-fig" data-lay="clim">
+      <div id="hm-map" class="hm-map"><canvas id="hm-cv" aria-label="주제도를 입힌 지구본. 끌면 돌아갑니다"></canvas><div id="hm-tip" hidden></div></div>
+      <figcaption><div id="hm-leg"></div><p id="hm-src"></p></figcaption>
+    </figure>
     <header class="s-head g-head"><a class="s-logo" href="./" aria-current="page"><img src="img/geogl3.svg" alt="">Geogl3</a>
       <nav class="s-nav" aria-label="주 메뉴">
         <a class="on" href="./">퀴즈</a>
@@ -32,27 +35,24 @@
         <a href="atlas/#/review">오답노트</a>
       </nav>
     </header>
-    <figure class="s-stage hm-fig">
-      <figcaption><div id="hm-leg"></div><p id="hm-src"></p></figcaption>
-      <div id="hm-map" class="hm-map"></div>
-    </figure>
-    <main class="s-cols" id="hm-units">
-      <section class="s-col-b hm-work" id="hm-work">
-        <p class="hm-ud" id="hm-ud"></p>
-        <div id="hm-quiz">
-          <div class="hm-list" id="ld-grid"></div>
-          <div class="hm-launch" id="ld-launch" hidden>
-            <div id="ld-detail"></div>
-            <div class="ld-warn" id="ld-warn" role="status"></div>
-            <div class="hm-go"><button id="ld-start" class="ld-start s-btn"><span id="ld-start-label">시작하기</span></button>
-              <button type="button" id="ld-open-opt">출제 범위 바꾸기</button></div>
-          </div>
+    <main class="s-pane hm-work" id="hm-work" role="tabpanel">
+      <small id="hm-no"></small>
+      <h2 id="hm-ut"></h2>
+      <p class="hm-ud" id="hm-ud"></p>
+      <div id="hm-quiz">
+        <div class="hm-list" id="ld-grid"></div>
+        <div class="hm-launch" id="ld-launch" hidden>
+          <div id="ld-detail"></div>
+          <div class="ld-warn" id="ld-warn" role="status"></div>
+          <div class="hm-go"><button id="ld-start" class="ld-start s-btn"><span id="ld-start-label">시작하기</span></button>
+            <button type="button" id="ld-open-opt">출제 범위</button></div>
         </div>
-        <div class="hm-refs" id="hm-refs"></div>
-      </section>
+      </div>
+      <div class="hm-refs" id="hm-refs"></div>
     </main>
     <footer class="s-foot">
-      <span class="g-tools"><button id="fb-toggle" type="button" onclick="fbOpen()">의견 보내기</button><button id="theme-toggle" type="button" onclick="toggleTheme()">화면 밝기</button><a href="https://seorisae.com">서리새</a></span>
+      <span class="g-tools"><button id="fb-toggle" type="button" onclick="fbOpen()">의견</button><button id="theme-toggle" type="button" onclick="toggleTheme()">화면 밝기</button><a href="https://seorisae.com">서리새</a></span>
+      <nav class="s-dock" id="hm-units" role="tablist" aria-label="단원"><i class="s-dock-m"></i></nav>
       <span class="s-ver">SEORISAE UI 1.0</span>
     </footer>
   </div>
@@ -4900,7 +4900,8 @@
 <script src="js/climate-data.js?v=20261105b"></script>
 <script src="js/climate-map-data.js?v=20260917d"></script>
 <script src="js/home-map.js?v=1"></script>
-<script src="js/home.js?v=20261225d"></script>
+<script src="js/globe.js?v=1"></script>
+<script src="js/home.js?v=20261225e"></script>
 <script src="js/app.js?v=20261225d"></script>
 <script src="js/climate.js?v=20261225b"></script>
 <script src="js/city-data.js?v=3"></script>

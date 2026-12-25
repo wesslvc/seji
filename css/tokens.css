@@ -22,7 +22,7 @@
   --ring:var(--s-ink);
   --wr:#e08b83;--gd:#d9b268;
   /* 3) 모양 — 반경·그림자·글자체 */
-  --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:18px;--r-full:10px;
+  --r-xs:8px;--r-sm:14px;--r-md:20px;--r-lg:24px;--r-full:99px;
   --sh-sm:none;
   --sh-md:var(--s-pop);
   --shadow:var(--sh-sm);--shadow2:var(--sh-md);

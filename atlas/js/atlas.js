@@ -37,6 +37,7 @@ function abAtlasInit(){
 AB_ON_ENTER['/atlas']=function(key){
   const iso=(key.split('?')[1]||'').trim();
   const pick=document.getElementById('atlas-pick'), view=document.getElementById('atlas-view');
+  requestAnimationFrame(()=>abGlobe('at-globe0'));
   if(iso&&DICT_DATA[iso]){pick.hidden=true;view.hidden=false;abAtlasShow(iso);}
   else{pick.hidden=false;view.hidden=true;view.innerHTML='';}
 };
@@ -413,7 +414,7 @@ function abAtlasShow(iso){
 
   let h='';
   h+='<a class="back" href="#/atlas">← 나라 고르기</a>';
-  h+='<div class="ct-head"><div class="ct-id">'
+  h+='<div class="ct-head ct-ga"><canvas id="at-globe" aria-hidden="true"></canvas><div class="ct-id">'
     +abFlag(iso,72,'big')
     +'<div><div class="ct-rg">'+abEsc(d.rg||CONT_NAME[abCont(iso)]||'')+'</div>'
     +'<h3>'+abEsc(abName(iso))+(abIsTerr(iso)?' <em class="terr">속령</em>':'')
@@ -434,6 +435,7 @@ function abAtlasShow(iso){
 
   const view=document.getElementById('atlas-view');
   view.innerHTML=h;
+  requestAnimationFrame(()=>abGlobe('at-globe',iso));
   view.querySelectorAll('.at-jump a').forEach(a=>{
     a.addEventListener('click',e=>{e.preventDefault();abScrollTo(a.getAttribute('href').slice(1));});
   });
@@ -456,4 +458,15 @@ function abAtlasShow(iso){
       draw(+b.dataset.i);
     });
   }
+}
+
+/* ── 지구본 (../js/globe.js) ── */
+let AB_GL=null;
+function abGlobe(id,iso){
+  const cv=document.getElementById(id);if(!cv||typeof Globe==='undefined'||cv.dataset.on)return;cv.dataset.on=1;
+  if(iso&&AB_GL)AB_GL.stop();
+  const g=Globe(cv,{spin:!iso,fit:(w,h)=>({r:Math.min(w,h)*.43,x:w/2,y:h/2}),onPick:i=>{if(i&&i!==iso&&COUNTRIES[i])location.hash='#/atlas?'+i;}});
+  if(!iso){g.paint({},null);return;}
+  AB_GL=g;const c=g.centerOf(iso),ll=DICT_DATA[iso]&&DICT_DATA[iso].ll,at=c||(ll?[ll[1],ll[0]]:[20,15]);
+  g.focus(at[0]-38,at[1]*.6,0);g.paint({[iso]:'#ffd27a'},null);requestAnimationFrame(()=>g.focus(at[0],Math.max(-55,Math.min(60,at[1])),1500));
 }
