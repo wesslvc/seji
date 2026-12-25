@@ -1,32 +1,64 @@
 <!doctype html>
-<html lang="ko" data-theme="dark">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Geogl3 F1 — 서킷 기후 그래프</title>
-<meta name="description" content="FIA Grade 1 서킷 45곳(F1 개최지 포함)의 월별 기온·강수 기후 그래프. 몇 월 기온이 몇 도 이상·이하인 곳만 모아 보고, 카드 이미지로 내려받습니다.">
-<meta name="theme-color" content="#1a2328">
-<meta property="og:title" content="Geogl3 F1 — 서킷 기후 그래프">
-<meta property="og:description" content="몇 월에 몇 도 이상인 서킷만 모아 보는 F1 기후 그래프">
+<title>Geogl3 F1 — 서킷 기후</title>
+<meta name="description" content="F1 서킷 45곳의 월별 기온과 강수량. 몇 월에 몇 도 이상인 서킷만 모아 보고, 이미지로 내려받습니다.">
+<meta name="theme-color" content="#101113">
+<meta property="og:title" content="Geogl3 F1 — 서킷 기후">
+<meta property="og:description" content="F1 서킷 45곳의 월별 기온과 강수량">
 <link rel="icon" type="image/svg+xml" href="/img/geogl3.svg">
-<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="/css/seorisae-ui.css?v=2">
-<link rel="stylesheet" href="/f1/css/f1.css?v=8">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<link rel="stylesheet" href="/css/seorisae-ui.css?v=5">
+<link rel="stylesheet" href="/f1/css/f1.css?v=9">
+<script>try{var t=localStorage.getItem('g3_theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){}</script>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <a class="logo" href="#/" aria-label="Geogl3 F1 처음으로"><img src="/img/geogl3.svg" alt="" width="26" height="26">Geogl3 <b>F1</b></a>
-    <a class="home" href="/">Geogl3 홈</a>
-  </div>
-</header>
-<main id="view"></main>
-<footer class="foot">
-  <p>기후값은 서킷 가까이 관측소의 월별 평년값입니다 — 서킷 자리의 실제 날씨와 다를 수 있고, 관측소와의 거리·고도를 카드마다 적어 두었습니다.</p>
-  <p>자료: Geogl3 기후 자료(Köppen-Geiger 1991–2020) · NOAA GHCN-Daily 1991–2020 · 우승 기록 <a href="https://github.com/f1db/f1db" rel="noreferrer">F1DB</a>(CC BY 4.0) · 트랙 윤곽 <a href="https://github.com/bacinger/f1-circuits" rel="noreferrer">bacinger/f1-circuits</a>(MIT, OpenStreetMap 기반) · 서킷 목록은 FIA Grade 1 등급 서킷 기준</p>
-  <div class="s-foot"><a href="https://seorisae.com">서리새</a><span class="s-ver">SEORISAE UI 1.0</span></div>
-</footer>
+<div class="s-app">
+  <figure class="s-stage" id="stage">
+    <canvas id="ring" role="img"></canvas>
+    <figcaption>바깥 고리는 그 달의 최저에서 최고 기온, 안쪽 막대는 강수량</figcaption>
+  </figure>
+
+  <header class="s-head">
+    <a class="s-logo" href="#/"><img src="/img/geogl3.svg" alt="">Geogl3 F1</a>
+    <nav class="s-nav" aria-label="Geogl3"><a href="/">홈</a><a href="/atlas/">자료실</a></nav>
+  </header>
+
+  <main>
+    <section class="s-pane" id="pane" aria-live="polite"></section>
+    <section class="list" aria-label="서킷 목록">
+      <div class="seg" id="kindof" role="group" aria-label="서킷 묶음"></div>
+      <div class="tools">
+        <button class="tool" id="fb" type="button" aria-expanded="false" aria-controls="fp">기온으로 거르기</button>
+        <label class="tool sel"><span class="vh">순서</span><select id="so"><option value="cal">개최 순</option><option value="hot">더운 순</option><option value="cold">추운 순</option><option value="wet">비 많은 순</option></select></label>
+      </div>
+      <div class="fp" id="fp" hidden></div>
+      <div class="rows" id="rows"></div>
+    </section>
+  </main>
+
+  <footer class="s-foot">
+    <span class="l"><button type="button" id="src">자료 출처</button><button type="button" id="th"></button></span>
+    <nav class="s-dock" id="dock" aria-label="달"></nav>
+    <span class="s-ver">SEORISAE UI 1.0</span>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <h2 id="dlg-t">자료 출처</h2>
+  <p>기온과 강수량은 서킷에서 가장 가까운 관측소의 1991–2020년 월별 평년값입니다. 서킷 자리의 실제 날씨와는 다를 수 있습니다.</p>
+  <dl>
+    <dt>기후</dt><dd>Geogl3 기후 자료(Köppen-Geiger 1991–2020), NOAA GHCN-Daily</dd>
+    <dt>우승 기록</dt><dd><a href="https://github.com/f1db/f1db" rel="noreferrer">F1DB</a> (CC BY 4.0)</dd>
+    <dt>트랙 윤곽</dt><dd><a href="https://github.com/bacinger/f1-circuits" rel="noreferrer">bacinger/f1-circuits</a> (MIT, OpenStreetMap 기반 근사)</dd>
+    <dt>서킷 목록</dt><dd>FIA Grade 1 등급</dd>
+  </dl>
+  <form method="dialog"><button class="s-btn quiet">닫기</button></form>
+</dialog>
 <script src="/f1/js/data.js?v=3"></script>
-<script src="/f1/js/app.js?v=10"></script>
+<script src="/f1/js/app.js?v=11"></script>
 </body>
 </html>
