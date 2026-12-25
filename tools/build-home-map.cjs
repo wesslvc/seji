@@ -5,7 +5,7 @@
    ▸ 기후 관측소 점은 로빈슨 도법 식을 섬나라 위치에 맞춰(최소제곱) 같은 지도 위에 찍는다. */
 const fs=require('fs'),vm=require('vm');const {chromium}=require('playwright');
 const c=vm.createContext({});
-for(const f of ['atlas/js/data.js','atlas/js/dict-data.js','atlas/js/terr-data.js','atlas/js/world-data.js','atlas/js/bloc-data.js','js/climate-data.js','js/data.js'])
+for(const f of ['atlas/js/data.js','atlas/js/dict-data.js','atlas/js/terr-data.js','atlas/js/world-data.js','atlas/js/bloc-data.js','atlas/js/religion-count.js','js/climate-data.js','js/data.js'])
   try{vm.runInContext(fs.readFileSync(f,'utf8').replace(/^(const|let) /gm,'var '),c);}catch(e){console.error(f,e.message);}
 const SC=1000/2754;
 (async()=>{
@@ -52,15 +52,19 @@ const SC=1000/2754;
   console.log('보정 오차(원본 2754폭 기준 px): x',best.e.toFixed(1),'y',ey.toFixed(1),'중심경도',best.l0.toFixed(1),'기준',cal.length+'곳');
   const xy=(lat,lon)=>{let l=lon-best.l0;if(l<-180)l+=360;if(l>180)l-=360;const r=rob(lat);return[+((best.k*r[0]*l+best.o)*SC).toFixed(1),+((fy[0]*r[1]+fy[1])*SC).toFixed(1)];};
   const G={A:0,B:1,C:2,D:3,E:4};
-  const dots=c.CLIMATE.map(r=>{const g=G[(r[12]||r[7]||'')[0]];if(g==null)return null;const[x,y]=xy(r[5],r[6]);return[x,y,g];}).filter(Boolean).flat();
+  let dots=c.CLIMATE.map(r=>{const g=G[(r[12]||r[7]||'')[0]];if(g==null)return null;const[x,y]=xy(r[5],r[6]);return[x,y,g];}).filter(Boolean).flat();
+  /* 퀴즈용 기후 자료는 추려 냈다. 이미 찍어 둔 관측소 점이 더 많으면 그것을 그대로 쓴다 */
+  {const t=fs.readFileSync('js/home-map.js','utf8'),old=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)).dots;if(old.length>dots.length)dots=old;}
   const isos=Object.keys(shapes).filter(i=>i!=='_'&&c.COUNTRIES[i]);
-  const REL={Christians:0,Muslims:1,Buddhists:2,Hindus:3,Jews:4,Other_religions:4};
-  const pick=f=>{const o={};isos.forEach(i=>{const v=f(i);if(v!=null&&v>=0)o[i]=v;});return o;};
-  const W=c.WORLD_DATA;const step=(v,cut)=>v==null?null:cut.filter(x=>v>=x).length;
+  /* 종교를 가진 사람 가운데 비율이 큰 순서로 셋까지 [번호, %]. 4는 유대교와 그 밖의 종교 */
+  const rel=i=>{const a=c.RELIG_COUNT_2020[i];if(!a)return null;const r=a.slice(0,6),s=r.reduce((x,y)=>x+(y||0),0),m={};r.forEach((v,k)=>{if(v)m[Math.min(k,4)]=(m[Math.min(k,4)]||0)+v;});
+    return Object.entries(m).map(([k,v])=>[+k,+(v/s*100).toFixed(1)]).sort((x,y)=>y[1]-x[1]).slice(0,3);};
+  const pick=f=>{const o={};isos.forEach(i=>{const v=f(i);if(v!=null)o[i]=v;});return o;};
+  const W=c.WORLD_DATA;
   const data={
-    rel:pick(i=>c.RELIGION_DATA[i]?REL[c.RELIGION_DATA[i].r1]:null),
-    ur:pick(i=>W[i]?step(W[i].ur,[40,55,70,85]):null),
-    tfr:pick(i=>W[i]?step(W[i].tfr,[1.3,2.1,3,4.5]):null),
+    rel:pick(rel),
+    ur:pick(i=>W[i]?+W[i].ur.toFixed(1):null),
+    tfr:pick(i=>W[i]?+W[i].tfr.toFixed(2):null),
     bloc:pick(i=>{const k=c.BLOC_DATA.findIndex(b=>b.members.includes(i));return k<0?null:k;}),
   };
   const js='/* tools/build-home-map.cjs 가 만든 파일 — 손으로 고치지 않는다 */\nconst HOME_MAP='+JSON.stringify({blocs:c.BLOC_DATA.map(b=>b.short||b.name),shapes,dots,data})+';\n';

@@ -117,12 +117,12 @@
 
   #ui-tip,#kr-tip{display:none!important}
   /* 나라·시도 이름 적는 칸 — 자판에 가리지 않게 위에 뜬다 */
-  .ui-ov .modal{border:0;border-radius:26px;background:var(--s-rise);backdrop-filter:none;box-shadow:var(--s-pop);width:calc(100vw - 24px);max-width:none;margin-top:10px}
-  .ui-ov .mb{padding:18px!important;gap:0}
-  .ui-ov .mb .dots{justify-content:flex-start;margin:0 0 12px 4px}
-  .ui-ov .mb input[type=text]{height:52px;padding:0 20px;border:0;border-radius:99px;background:var(--s-press);font-size:1rem;margin:0}
-  .ui-ov .mb .br{margin:10px 0 0;gap:8px}.ui-ov .mb .br .btn{height:48px;flex:1}.ui-ov .mb .btn.bs{background:var(--s-press)}
-  .ui-ov .mb .fb{min-height:0;margin:0}.ui-ov .mb .fb:not(:empty){margin-top:12px}
+  :is(.ui-ov,#kr-ov) .modal{border:0;border-radius:26px;background:var(--s-rise);backdrop-filter:none;box-shadow:var(--s-pop);width:calc(100vw - 24px);max-width:none;margin-top:10px}
+  :is(.ui-ov,#kr-ov) .mb{padding:18px!important;gap:0}
+  :is(.ui-ov,#kr-ov) .mb .dots{justify-content:flex-start;margin:0 0 12px 4px}
+  :is(.ui-ov,#kr-ov) .mb input[type=text]{height:52px;padding:0 20px;border:0;border-radius:99px;background:var(--s-press);font-size:1rem;margin:0}
+  :is(.ui-ov,#kr-ov) .mb .br{margin:10px 0 0;gap:8px}:is(.ui-ov,#kr-ov) .mb .br .btn{height:48px;flex:1}:is(.ui-ov,#kr-ov) .mb .btn.bs{background:var(--s-press)}
+  :is(.ui-ov,#kr-ov) .mb .fb{min-height:0;margin:0}:is(.ui-ov,#kr-ov) .mb .fb:not(:empty){margin-top:12px}
   .rbq-found-tag.rbq-found-tag{border:0;border-radius:99px!important;padding:6px 14px;font-size:.875rem;background:color-mix(in srgb,#72d797 16%,transparent)}
   #rvc-found:not(:empty){margin-top:12px!important;gap:6px;display:flex;flex-wrap:wrap}
   .rv-note{border:0!important;border-radius:20px!important;background:var(--s-rise)!important;padding:16px 18px!important}
@@ -219,3 +219,19 @@
   #wd-back-btn{font-size:.9375rem;gap:6px;height:44px}
 }
 @media (max-width:380px){.tq-map.pie{gap:7px;padding-right:11px}.tq-pie{height:min(66%,44px)}.tq-lg-row{gap:4px;letter-spacing:-.03em}}
+
+@media (max-width:900px){
+  #kr-gi#kr-gi{height:52px;padding:0 20px!important;border:0!important;border-radius:99px!important;background:var(--s-press)!important;font-size:1rem!important;margin:0!important}
+  #ui-map .cq-pin.active:not(.ct-pin) .cq-pin-c{r:10.5px}
+  #ui-map .ct-pin:is(.ok,.ng) .cq-pin-c{r:4px}
+  #ui-map .cq-pin-t.side{font-size:12.5px}
+  #ui-mob-bar,#kr-mob-bar{border:0!important;backdrop-filter:none!important;background:linear-gradient(transparent,var(--s-bg) 40%)!important;padding-top:1.4rem!important;pointer-events:none}
+  :is(#ui-mob-bar,#kr-mob-bar) button{pointer-events:auto;height:52px}
+  .bq-foot .btn{flex:none;justify-content:center}
+  /* 짝짓기 힌트 — 안내 줄 오른쪽 끝에 접어 둔다 */
+  .tq-hint{text-align:left}
+  .tq-hint-pop{left:auto!important;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px)!important;bottom:auto!important;border:0;border-radius:20px;background:var(--s-press);box-shadow:var(--s-pop);width:min(320px,calc(100vw - 32px))}
+  .tq-hint-pop-h{background:none;padding:10px 16px;font-size:.875rem}
+  .tq-hint-pop.collapsed{width:auto;box-shadow:none;border-radius:99px}.tq-hint-pop.collapsed .tq-hint-pop-h{padding:7px 14px;font-size:.875rem;opacity:1}
+  .tq-hint-pop-body{padding:0 16px 14px;font-size:.9375rem}
+}

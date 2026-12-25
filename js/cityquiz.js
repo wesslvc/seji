@@ -232,6 +232,7 @@ function ctqToName(){
   CTQ.stage='name';CTQ.tries=CTQ_TRIES;
   const pin=ctqPin(l.id);
   if(pin){pin.classList.add('active');pin.parentNode.appendChild(pin);}
+  CTQ.view=[_x,_y,_s]; /* 이름까지 쓰고 나면 보던 자리로 돌아온다 */
   ctqFocusOn(l);
   ctqShowStage();ctqUpdateHead();ctqSave();
 }
@@ -279,14 +280,16 @@ function ctqResolve(ok){
   const pin=ctqPin(l.id);
   if(pin){
     pin.classList.remove('active','open');pin.classList.add(ok?'ok':'ng');
-    pin.insertAdjacentHTML('beforeend','<text class="cq-pin-t side" x="7" y="0">'+l.ko+'</text>');
+    pin.insertAdjacentHTML('beforeend','<text class="cq-pin-t side" x="9" y="0">'+l.ko+'</text>');
+    document.querySelectorAll('.ct-pin.now').forEach(e=>e.classList.remove('now'));pin.classList.add('now');cqPinsRender();
   }
   ctqUpdateHead();
   setTimeout(()=>{
     if(SESSION.cur!=='city')return;
     CTQ.busy=false;CTQ.stage='find';CTQ.locOk=false;CTQ.tries=CTQ_TRIES;CTQ.missed=[];
     if(!ctqCur()){ctqEnd();return;}
-    ctqShowStage();
+    if(CTQ.view){const[x,y,s]=CTQ.view;CTQ.view=null;animateTo(x,y,s,420);}
+    ctqFb('');ctqShowStage();
   },ok?900:1500);
 }
 

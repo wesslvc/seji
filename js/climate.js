@@ -269,13 +269,13 @@ function cqRenderCards(){
   });
   cqRefreshCardStates();
 }
-/* 아직 못 맞춘 카드는 앞으로, 이미 맞춘/틀린(확정된) 카드는 뒤로 보낸다 */
-function cqReorderCards(){
-  const wrap=document.getElementById('cq-cards');if(!wrap||!CQ.cur)return;
-  const cards=[...wrap.children];
-  const unresolved=cards.filter(c=>!CQ.cur.resolvedSet.has(+c.dataset.gi));
-  const resolved=cards.filter(c=>CQ.cur.resolvedSet.has(+c.dataset.gi));
-  [...unresolved,...resolved].forEach(c=>wrap.appendChild(c));
+/* 카드 자리는 끝까지 바꾸지 않는다. 화면에 남은 문제가 하나도 안 보일 때만 다음 문제로 밀어 준다 */
+function cqShowNextCard(gi){
+  const wrap=document.getElementById('cq-cards');if(!wrap||!CQ.cur||wrap.scrollWidth<=wrap.clientWidth+4)return;
+  const w=wrap.getBoundingClientRect(),left=[...wrap.children].filter(c=>!CQ.cur.resolvedSet.has(+c.dataset.gi));
+  if(!left.length||left.some(c=>{const r=c.getBoundingClientRect();return r.left>=w.left-4&&r.right<=w.right+4;}))return;
+  const to=left.find(c=>+c.dataset.gi>gi)||left[0];
+  wrap.scrollTo({left:wrap.scrollLeft+to.getBoundingClientRect().left-w.left-16,behavior:'smooth'});
 }
 function cqSelectCard(gi){
   if(!CQ.cur||CQ.cur.resolvedSet.has(gi))return;
@@ -351,11 +351,11 @@ function cqResolveGraph(gi,ok,li){
   if(pinEl){
     pinEl.classList.add(ok?'ok':'ng');
     const t=pinEl.querySelector('text');
-    if(t){t.textContent=cqCityName(loc);t.classList.add('side');t.setAttribute('x','13');}
+    if(t){t.textContent=cqCityName(loc);t.classList.add('side');}
   }
   const fb=document.getElementById('cq-fb');
   if(fb){fb.textContent=ok?'정답! '+cqLocLabel(loc):'정답은 '+cqLocLabel(loc);fb.className='bq-fb '+(ok?'ok':'ng');}
-  cqRefreshCardStates();cqRefreshPinStates();cqReorderCards();cqUpdateProgress();cqSaveState();
+  cqRefreshCardStates();cqRefreshPinStates();cqPinsRender();cqShowNextCard(gi);cqUpdateProgress();cqSaveState();
   if(CQ.cur.resolvedSet.size>=CQ.cur.locs.length){
     if(CQ.cur.revealed)cqShowNextBtn(); /* 전체 공개된 세트은 직접 "다음"을 눌러야 진행 */
     else setTimeout(cqAdvanceBatch,600);
@@ -516,6 +516,28 @@ function cqPinsRender(){
     }
   }
   P.forEach(p=>p.g.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')'));
+  cqPinLabels(P);
+}
+/* 이름표 자리 — 오른쪽·왼쪽·위·아래 가운데 다른 점과 이름표를 안 가리는 곳에 둔다.
+   도시처럼 점이 많아 빈 곳이 없으면 감춘다(확대하면 자리가 나서 다시 나온다) */
+function cqPinLabels(P){
+  const mw=document.getElementById('ui-map'),W=mw.clientWidth,city=P[0]&&P[0].g.classList.contains('ct-pin');
+  const box=P.map(p=>{const r=p.g.querySelector('.side')?6:city?5:12;return[p.x-r,p.y-r,p.x+r,p.y+r];}),put=[];
+  const over=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i],t=p.g.querySelector('.side');if(!t||p.x<-80||p.x>W+80)continue;
+    const w=t._w||(t._w=t.getComputedTextLength());if(!w){t._w=0;continue;}
+    let best=null;
+    for(const[an,dx,dy]of[['start',9,0],['end',-9,0],['middle',0,-15],['middle',0,16]]){
+      const x0=p.x+dx-(an==='end'?w:an==='middle'?w/2:0),b=[x0-2,p.y+dy-8,x0+w+2,p.y+dy+8];
+      let c=(b[0]<4||b[2]>W-4)?400:0;box.forEach((q,j)=>{if(j!==i)c+=over(b,q);});put.forEach(q=>{c+=over(b,q)*2;});
+      if(!best||c<best.c-1)best={c,an,dx,dy,b};
+      if(!c)break;
+    }
+    const hide=city&&best.c>60&&!p.g.classList.contains('now');
+    t.style.textAnchor=best.an;t.setAttribute('x',best.dx);t.setAttribute('y',best.dy);t.style.opacity=hide?0:1;
+    if(!hide)put.push(best.b);
+  }
 }
 function cqFitToPins(){
   if(!CQ.cur)return;

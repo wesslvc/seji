@@ -871,15 +871,26 @@ function rvcResolve(){
   const ok=found===total;
   RV.status[r.id]={p:pts,ok};
   RV.pts+=pts;if(ok)RV.cor++;else{RV.wr++;playWrongSound();}
-  RV.queue.shift();rvSave();rvStats();
+  RV.queue.shift();rvSave();rvStats();rvStats2();
   /* 놓친 나라 빨강으로 공개 — 지도로 학습 */
   [...RV.c_remaining].forEach(i=>{colors[i]='cr';});
   RV.c_remaining=new Set();paint();
-  try{centerCountry(r.c[0]);}catch(e){}
   const fb=document.getElementById('rvc-fb');
-  if(fb){fb.innerHTML='<b>'+r.ko+'</b> — 초록 = 통과국'+(ok?'':' · 빨강 = 놓친 나라')+' | +'+pts+'점';fb.className='bq-fb '+(ok?'ok':'ng');}
+  if(fb){fb.textContent=(ok?'모두 찾았어요':'빨간 곳이 놓친 나라예요')+' · +'+pts+'점';fb.className='bq-fb '+(ok?'ok':'ng');}
   const sk=document.getElementById('rvc-skip');if(sk)sk.style.display='none';
   const nb=document.getElementById('rvc-next');if(nb)nb.style.display='inline-flex';
+  rvcFitAll(r.c);
+}
+/* 지나는 나라가 모두 들어오게 맞춘다 */
+function rvcFitAll(isos){
+  const mw=document.getElementById('ui-map'),W=mw.clientWidth,H=Math.max(mw.clientHeight-dockPad(document.getElementById('rvc-box')),80);
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;
+  /* 나라마다 가장 큰 땅만 본다 — 알래스카·하와이까지 넣으면 지도가 세계 전체로 줄어든다 */
+  isos.forEach(i=>{let m=null;els4iso(i).forEach(el=>{(el.tagName==='path'?[el]:[...el.querySelectorAll('path')]).forEach(e=>{try{const q=e.getBBox();if(!m||q.width*q.height>m.width*m.height)m=q;}catch(x){}});});
+    if(m&&m.width){a=Math.min(a,m.x);b=Math.min(b,m.y);c=Math.max(c,m.x+m.width);d=Math.max(d,m.y+m.height);}});
+  if(a>c)return;
+  const s=Math.min(W/((c-a)*1.2+30),H/((d-b)*1.2+30),14);
+  animateTo(W/2-(a+c)/2*s,H/2-(b+d)/2*s,s,500);
 }
 /* ── 종료/리셋 ── */
 function rvEnd(){
@@ -1239,7 +1250,7 @@ function refreshCircActive(){
   if(!document.getElementById('world-svg'))return;
   CIRCLE_ISOS.forEach(iso=>{
     const on=circIsActive(iso);
-    document.querySelectorAll('#world-svg .landxx.'+iso).forEach(el=>el.classList.toggle('circ-glow',on));
+    document.querySelectorAll('#world-svg .landxx.'+iso).forEach(el=>el.classList.toggle('circ-glow',on&&!S.status[iso]));
     document.querySelectorAll('#world-svg circle.circlexx.'+iso).forEach(el=>el.classList.toggle('circ-off',!on));
   });
 }
@@ -1256,9 +1267,12 @@ function paint(){
   for(const[cls,isos]of Object.entries(groups)){
     const sels=isos.map(selCSS).join(',');
     css+=sels+'{fill:'+COLOR_MAP[cls]+'!important;stroke:#161e2b;stroke-width:.5}';
+    /* 아주 작은 나라는 칠만으로는 안 보인다 — 같은 색 테두리로 조금 키운다 */
+    const tiny=isos.filter(i=>CIRCLE_ISOS.has(i));
+    if(tiny.length)css+=tiny.map(selCSS).join(',')+'{stroke:'+COLOR_MAP[cls]+'!important;stroke-width:2.4px!important;vector-effect:non-scaling-stroke}';
     css+=isos.map(i=>selCSS(i)+':hover').join(',')+'{fill:'+bright[cls]+'!important}';
   }
-  dyn.textContent=css;
+  dyn.textContent=css;refreshCircActive();
 }
 /* JS 블링크: CSS @keyframes fill은 !important fill에 지므로
    inline style setProperty('fill',…,'important')로 직접 덮어씀 */
@@ -1364,8 +1378,8 @@ function submit(){
   if(check(val,iso)){
     const cls=['c1','c2','c3'][w];
     clearBlink(iso);
-    setColor(iso,cls);
     S.status[iso]=cls;S.correct++;
+    setColor(iso,cls);
     gi.value='';
     {
       const fbEl=document.getElementById('ui-fb');
@@ -1383,8 +1397,9 @@ function submit(){
       for(let i=0;i<3;i++)document.getElementById('ui-d'+i).className='dot'+((i<w+1)?' ng':'');
     }else{
       clearBlink(iso);
-      setColor(iso,'cr');
       S.status[iso]='cr';S.revealed++;
+      setColor(iso,'cr');
+      document.getElementById('ui-d2').className='dot ng';
       document.getElementById('ui-an').innerHTML=(typeof wdFlagImg==='function'?wdFlagImg(iso,18)+' ':'')+COUNTRIES[iso].k+' ('+COUNTRIES[iso].e+')';
       document.getElementById('ui-ab').style.display='block';
       gi.value='';
@@ -2193,6 +2208,7 @@ function krSubmit(){
     }else{
       clearKBlink(kid);
       setKColor(kid,'cr');
+      document.getElementById('kr-d2').className='dot ng';
       KR.status[kid]='cr';KR.revealed++;
       const u=KR.units[kid];
       document.getElementById('kr-an').textContent=u.p===u.n?u.n:u.n+' ('+u.p+')';
@@ -2846,10 +2862,10 @@ const CHAP_TIP_M={
 };
 /* 종교·에너지 모드 힌트 팝업 — 1위 항목 기준 카테고리 힌트 */
 const RELIG_CHAP_TIP={
-  0:'✝️ 기독교 다수국 — 유럽·아메리카·사하라 이남 아프리카에 주로 분포해요',
-  1:'☪️ 이슬람 다수국 — 중동·북아프리카·중앙아시아·동남아시아에 주로 분포해요',
-  2:'☸️ 불교 다수국 — 동남아시아·동아시아에 주로 분포해요',
-  3:'🕉️ 힌두교 다수국 — 인도 아대륙 및 주변국이에요',
+  0:'기독교 다수국 — 유럽·아메리카·사하라 이남 아프리카에 주로 분포해요',
+  1:'이슬람 다수국 — 중동·북아프리카·중앙아시아·동남아시아에 주로 분포해요',
+  2:'불교 다수국 — 동남아시아·동아시아에 주로 분포해요',
+  3:'힌두교 다수국 — 인도 아대륙 및 주변국이에요',
   4:'✡️ 유대교 다수국 — 이스라엘이 대표적이에요',
   5:'🌿 기타(민간)신앙 다수국 — 동아시아 민간신앙이나 아프리카 토착신앙 혼합국이에요'
 };
@@ -3232,7 +3248,7 @@ function tqStartRetry(isos){
   tqNextRound(); tqRender();
 }
 function tqNextRound(){
-  TQ.matches={}; TQ.selLeft=null; TQ.selRight=null; TQ.tries=0; TQ.revealed=false; TQ.feedback=0; TQ.lockedCorrect=new Set(); TQ._hintCollapsed=false;
+  TQ.matches={}; TQ.selLeft=null; TQ.selRight=null; TQ.tries=0; TQ.revealed=false; TQ.feedback=0; TQ.lockedCorrect=new Set(); TQ._hintCollapsed=isMobile; /* 폰에서는 접어 두고 누르면 펼친다 */
   if(TQ.mode==='r'||TQ.mode==='e'){
     TQ.round=(TQ.rbuilt&&TQ.rbuilt.length)?TQ.rbuilt.shift():[];
   }else if(!TQ.queue.length){

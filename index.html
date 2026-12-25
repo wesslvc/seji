@@ -14,12 +14,12 @@
 <link rel="icon" type="image/svg+xml" href="img/geogl3.svg">
 <link rel="apple-touch-icon" href="img/geogl3-192.png">
 <script>(function(){try{var m=localStorage.getItem('g3_theme')||'dark';document.documentElement.dataset.theme=m;}catch(e){}})();</script>
-<link rel="stylesheet" href="css/main.css?v=ts4">
+<link rel="stylesheet" href="css/main.css?v=ts5">
 <link rel="stylesheet" href="css/seorisae-ui.css?v=6">
-<link rel="stylesheet" href="css/tokens.css?v=ts4">
-<link rel="stylesheet" href="css/site.css?v=ts4">
-<link rel="stylesheet" href="css/inner.css?v=ts4">
-<link rel="stylesheet" href="css/mobile.css?v=ts4">
+<link rel="stylesheet" href="css/tokens.css?v=ts5">
+<link rel="stylesheet" href="css/site.css?v=ts5">
+<link rel="stylesheet" href="css/inner.css?v=ts5">
+<link rel="stylesheet" href="css/mobile.css?v=ts5">
 </head>
 <body>
 <div id="landing-overlay" class="u-nature">
@@ -3445,7 +3445,7 @@
 <div id="ui-next" style="display:none"></div>
 <!-- Mobile bottom bar -->
 <div id="ui-mob-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:190;padding:.6rem .85rem calc(.6rem + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--sf) 94%,transparent);border-top:1px solid var(--bd);backdrop-filter:blur(12px)">
-  <button onclick="goRandom()" style="width:100%;padding:.7rem 1rem;background:var(--btn);border:none;border-radius:999px;color:var(--s-on-btn);font-size:.95rem;font-weight:700;font-family:'Pretendard','Noto Sans KR',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;letter-spacing:.04em">
+  <button onclick="goRandom()" style="width:100%;padding:.7rem 1rem;background:var(--btn);border:none;border-radius:999px;color:var(--s-on-btn);font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;letter-spacing:.04em">
     <span>다음 국가</span><span id="mob-rem-cnt" style="opacity:.65;font-size:.871rem;font-weight:400"></span><span style="font-size:1.1rem">→</span>
   </button>
 </div>
@@ -3543,7 +3543,7 @@
   <div class="modal">
     <div class="mb">
       <div class="dots"><div class="dot" id="kr-d0"></div><div class="dot" id="kr-d1"></div><div class="dot" id="kr-d2"></div></div>
-      <input type="text" id="kr-gi" placeholder="지역 이름을 입력하세요... (예: 수원시, 서울)" autocomplete="off" style="width:100%;padding:.6rem .85rem;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-size:.95rem;font-family:'Pretendard','Noto Sans KR',sans-serif;outline:none;margin-bottom:.6rem"/>
+      <input type="text" id="kr-gi" placeholder="시·도 이름을 입력하세요" autocomplete="off" style="width:100%;padding:.6rem .85rem;background:var(--sf2);border:1px solid var(--bd);border-radius:12px;color:var(--tx);font-size:.95rem;font-family:inherit;outline:none;margin-bottom:.6rem"/>
       <div class="br">
         <button class="btn bp" id="kr-bsub">확인</button>
         <button class="btn bs" id="kr-bskip">닫기</button>
@@ -3554,7 +3554,7 @@
   </div>
 </div>
 <div id="kr-mob-bar">
-  <button onclick="krRandom()" style="width:100%;padding:.7rem 1rem;background:var(--btn);border:none;border-radius:999px;color:var(--s-on-btn);font-size:.95rem;font-weight:700;font-family:'Pretendard','Noto Sans KR',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem">
+  <button onclick="krRandom()" style="width:100%;padding:.7rem 1rem;background:var(--btn);border:none;border-radius:999px;color:var(--s-on-btn);font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem">
     <span>다음 지역</span><span id="kr-mob-rem" style="opacity:.65;font-size:.871rem;font-weight:400"></span><span style="font-size:1.1rem">→</span>
   </button>
 </div>
@@ -4780,28 +4780,28 @@
 <!-- 접경국 퀴즈 목록 -->
 <!-- 역접경국 퀴즈 목록 -->
 <!-- 접경국 퀴즈 완료 -->
-<script src="js/scope.js?v=ts4"></script>
-<script src="js/rivers-data.js?v=ts4"></script>
+<script src="js/scope.js?v=ts5"></script>
+<script src="js/rivers-data.js?v=ts5"></script>
 <script src="js/data.js?v=20260917d"></script>
-<script src="js/climate-data.js?v=ts4"></script>
+<script src="js/climate-data.js?v=ts5"></script>
 <script src="js/climate-map-data.js?v=20260917d"></script>
 <script src="js/home-map.js?v=1"></script>
 <script src="js/globe.js?v=2"></script>
-<script src="js/home.js?v=ts4"></script>
-<script src="js/quiz-bar.js?v=ts4"></script>
-<script src="js/app.js?v=ts4"></script>
-<script src="js/climate.js?v=ts4"></script>
+<script src="js/home.js?v=ts5"></script>
+<script src="js/quiz-bar.js?v=ts5"></script>
+<script src="js/app.js?v=ts5"></script>
+<script src="js/climate.js?v=ts5"></script>
 <script src="js/city-data.js?v=3"></script>
-<script src="js/cityquiz.js?v=ts4"></script>
+<script src="js/cityquiz.js?v=ts5"></script>
 <script src="js/pen.js?v=20261224b"></script>
 <script src="js/chipgrid.js?v=in1"></script>
 <script src="js/dict-data.js?v=20260923c"></script>
 <script src="js/flag-colors-data.js?v=20260917d"></script>
 <script src="js/flag-bg-data.js?v=20260917d"></script>
 <script src="js/wiki-style.js?v=20260917d"></script>
-<script src="js/dict.js?v=ts4"></script>
+<script src="js/dict.js?v=ts5"></script>
 <!-- 계정 · 로그인 · 랭킹 (Cloudflare Worker /api) -->
-<script type="module" src="js/account.js?v=ts4"></script>
+<script type="module" src="js/account.js?v=ts5"></script>
 
 </body>
 </html>

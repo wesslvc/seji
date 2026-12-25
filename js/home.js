@@ -26,10 +26,11 @@ const HM_UNITS=[
 const HM_LAYERS={
  cont:{cap:'대륙',src:'',lb:['아프리카','아시아','유럽','북아메리카','남아메리카','오세아니아'],val:i=>{try{return ['af','as','eu','na','sa','oc'].indexOf(isoCont(i));}catch(e){return -1;}}},
  clim:{cap:'관측소별 기후 구분',src:'Beck 외, 1991–2020년 값. 관측소 1,068곳',lb:['열대','건조','온대','냉대','한대'],dots:true},
- rel:{cap:'신자가 가장 많은 종교',src:'Pew Research Center, 2020년',lb:['기독교','이슬람교','불교','힌두교','그 밖의 종교'],d:'rel'},
- ur:{cap:'도시화율',src:'UN World Urbanization Prospects 2025',lb:['40% 미만','40–55%','55–70%','70–85%','85% 이상'],d:'ur'},
+ /* rel — 1위가 2위의 두 배가 넘으면 그 종교 색 하나를 비율만큼 진하게, 아니면 비슷한 종교들을 비율대로 빗금으로 */
+ rel:{cap:'신자가 가장 많은 종교',src:'종교를 가진 사람 가운데 비율입니다. Pew Research Center, 2020년',lb:['기독교','이슬람교','불교','힌두교','그 밖의 종교'],d:'rel',mix:true},
+ ur:{cap:'도시화율',src:'UN World Urbanization Prospects 2025',d:'ur',at:[15,38,62,82,100],tick:[20,40,60,80,100],u:'%'},
  bloc:{cap:'지역 경제 블록',src:'',lb:null,d:'bloc'},
- tfr:{cap:'합계출산율',src:'UN World Population Prospects 2024, 2025년 값',lb:['1.3명 미만','1.3–2.1명','2.1–3명','3–4.5명','4.5명 이상'],d:'tfr'}
+ tfr:{cap:'합계출산율',src:'UN World Population Prospects 2024, 2025년 값',d:'tfr',at:[.8,1.5,2.1,3.6,6],tick:[1,2.1,4,6],u:'명'}
 };
 const HM={unit:null,vals:{}};
 const hmUnitOf=act=>HM_UNITS.find(u=>u.id===HM.unit&&u.acts.includes(act))||HM_UNITS.find(u=>u.acts.includes(act));
@@ -98,7 +99,7 @@ function hmMap(){
   HM_LAYERS.bloc.lb=['유럽 연합(EU)','ASEAN','MERCOSUR','USMCA'];
   const tip=document.getElementById('hm-tip');let cur=null;
   const hover=(i,e)=>{if(!i||!COUNTRIES[i]){cur=null;tip.hidden=true;return;}
-    if(cur!==i){cur=i;const L=HM_LAYERS[HM.layer],v=HM.vals[i];tip.innerHTML='<b>'+COUNTRIES[i].k+'</b>'+(v!=null&&!L.dots?'<span>'+L.lb[v]+'</span>':'')+(e.pointerType==='touch'?'<i>한 번 더 누르면 자료</i>':'');tip.hidden=false;}
+    if(cur!==i){cur=i;const L=HM_LAYERS[HM.layer],v=HM.vals[i];tip.innerHTML='<b>'+COUNTRIES[i].k+'</b>'+(v!=null&&!L.dots?'<span>'+(L.mix?v.filter(q=>q[1]>=1).slice(0,2).map(q=>L.lb[q[0]]+' '+Math.round(q[1])+'%').join(' · '):L.at?v+L.u:L.lb[v])+'</span>':'')+(e.pointerType==='touch'?'<i>한 번 더 누르면 자료</i>':'');tip.hidden=false;}
     const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,w=tip.offsetWidth;
     tip.style.left=Math.max(8,Math.min(r.width-w-8,x-w/2))+'px';tip.style.top=(y>70?y-tip.offsetHeight-16:y+22)+'px';};
   /* 마우스는 누르면 그 나라 자료로, 손가락은 한 번 누르면 이름, 같은 나라를 또 누르면 자료로 */
@@ -114,14 +115,30 @@ function hmMap(){
 /* 확대 단추 — 배율이 1이면 줄이기를 잠근다 */
 function hmZoomed(v){const b=document.getElementById('hm-zoom');if(!b)return;b.querySelector('[data-z="-"]').disabled=v<=1;b.querySelector('[data-z="+"]').disabled=v>=8;document.getElementById('hm-tip').hidden=true;}
 document.getElementById('hm-zoom').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b||!HM.globe)return;HM.globe.zoom(HM.globe.level*(b.dataset.z==='+'?1.7:1/1.7));});
+/* 색 섞기 · 비율을 진하기로 · 값을 이어진 색띠로 */
+const hmRgb=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16));};
+const hmMix=(a,b,t)=>{const p=hmRgb(a),q=hmRgb(b);return'#'+p.map((v,i)=>Math.round(v+(q[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const hmDeep=p=>.34+.66*Math.pow(Math.max(0,Math.min(1,(p-45)/55)),1.15);
+const hmRamp=(L,K,v)=>{let i=0;while(i<3&&v>L.at[i+1])i++;return hmMix(K[i],K[i+1],Math.max(0,Math.min(1,(v-L.at[i])/(L.at[i+1]-L.at[i]))));};
 function hmPaint(name){
   const L=HM_LAYERS[name],fig=document.querySelector('.hm-fig');if(!L||!fig)return;
   HM.layer=name;fig.dataset.lay=name;
   const vals=L.d&&HOME_MAP.data[L.d],used=new Set(),map={};HM.vals={};
   const st=getComputedStyle(fig),K=[0,1,2,3,4,5].map(k=>st.getPropertyValue('--k'+k).trim());
-  if(!L.dots)for(const i in HOME_MAP.shapes){if(i==='_'||!COUNTRIES[i])continue;const v=L.val?L.val(i):vals?vals[i]:null;if(v==null||v<0)continue;HM.vals[i]=+v;map[i]=K[v];used.add(+v);}
+  const land=st.getPropertyValue('--g-land').trim();
+  if(!L.dots)for(const i in HOME_MAP.shapes){if(i==='_'||!COUNTRIES[i])continue;const v=L.val?L.val(i):vals?vals[i]:null;if(v==null||v<0)continue;HM.vals[i]=v;
+    if(L.mix){const n=v.filter(q=>q[1]*2>v[0][1]);v.forEach(q=>{if(q===v[0]||n.includes(q))used.add(q[0]);});
+      map[i]=n.length>1?n.map(q=>[K[q[0]],q[1]]):hmMix(land,K[v[0][0]],hmDeep(v[0][1]));}
+    else if(L.at)map[i]=hmRamp(L,K,v);
+    else{map[i]=K[v];used.add(+v);}}
   if(HM.globe)HM.globe.paint(map,L.dots?K.slice(0,5):null);
-  document.getElementById('hm-leg').innerHTML='<b>'+L.cap+'</b><ul>'+L.lb.map((t,k)=>L.dots||used.has(k)?'<li><i style="background:'+K[k]+'"></i>'+t+'</li>':'').join('')+'</ul>';
+  const bar=(css,ts)=>'<div class="hm-bar"><i style="background:linear-gradient(90deg,'+css+')"></i>'+ts.map(([p,t])=>'<span style="left:'+p+'%">'+t+'</span>').join('')+'</div>';
+  let leg='<b>'+L.cap+'</b>';
+  if(L.at){const a=L.at[0],w=L.at[4]-a;leg+=bar(L.at.map((v,k)=>K[k]+' '+((v-a)/w*100).toFixed(1)+'%').join(),L.tick.map(v=>[((v-a)/w*100).toFixed(1),v+L.u]));}
+  else leg+='<ul>'+L.lb.map((t,k)=>L.dots||used.has(k)?'<li><i style="background:'+K[k]+'"></i>'+t+'</li>':'').join('')
+    +(L.mix?'<li class="hm-hatch"><i style="background:repeating-linear-gradient(135deg,'+K[0]+' 0 4px,'+K[1]+' 4px 8px)"></i>비슷한 두 종교</li>':'')+'</ul>'
+    +(L.mix?bar(hmMix(land,K[0],hmDeep(50))+','+K[0],[[0,'50%'],[100,'100%']]):'');
+  document.getElementById('hm-leg').innerHTML=leg;
   document.getElementById('hm-src').textContent=L.src||'';
 }
 document.getElementById('landing-overlay').addEventListener('scroll',e=>document.body.style.setProperty('--hs',e.target.scrollTop),{passive:true});

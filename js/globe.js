@@ -2,7 +2,7 @@
    js/home-map.js 의 납작한 세계지도(로빈슨 도법)를 경위도로 되돌려 공 위에 그린다.
    첫 화면(주제도)과 자료실의 나라 머리(한 나라만 밝게)가 같이 쓴다.
      const g=Globe(canvas,{data,fit,onPick,onHover});
-     g.paint({iso:색},[점 색…]|null)   색을 부드럽게 바꾼다
+     g.paint({iso:색},[점 색…]|null)   색을 부드럽게 바꾼다. 색 자리에 [[색,몫],…]을 주면 그 비율의 빗금
      g.focus(경도,위도)                 그 자리로 돌린다
      g.zoom(배율)                       1~8배. 휠·두 손가락·+- 글쇠와 같은 일을 한다
    확대해도 지구본의 둥근 테두리는 그대로 있고 그 안의 지도만 커진다. 그래서 옆의 글을 덮지 않는다.
@@ -46,6 +46,11 @@ function Globe(cv,opt){
   const size=()=>{const r=cv.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1);if(!r.width)return;W=r.width;H=r.height;cv.width=W*k;cv.height=H*k;ctx.setTransform(k,0,0,k,0,0);
     const f=opt.fit(W,H);R=f.r;cx=f.x;cy=f.y;win=opt.win?opt.win(W,H):null;dirty=true;};
   const FULL=8,rad=()=>R*z,cl_=(a,b,v)=>Math.max(a,Math.min(b,v)),capLat=()=>{const k=Math.min(1,(z-1)/1.5);lat=cl_(-65-20*k,75+10*k,lat);};
+  /* 빗금 — 한 줄 폭을 비율대로 나눈 띠를 45도로 눕힌다. 나라 가운데에 붙여 지구본과 같이 돈다 */
+  const strip=new Map();
+  const hatch=(q,x,y,w)=>{const k=q.map(v=>v[0]+v[1]).join();let c=strip.get(k);
+    if(!c){c=document.createElement('canvas');c.width=64;c.height=2;const g=c.getContext('2d'),s=q.reduce((a,v)=>a+v[1],0);let a=0;q.forEach(([h,p])=>{const b=a+p/s*64;g.fillStyle=h;g.fillRect(Math.round(a),0,Math.round(b)-Math.round(a),2);a=b;});strip.set(k,c);}
+    const p=ctx.createPattern(c,'repeat');p.setTransform(new DOMMatrix().translate(x,y).rotate(-45).scale(w/64));return p;};
   function draw(now){
     ctx.clearRect(0,0,W,H);
     const inT=Math.min(1,(now-shownAt)/900),e0=still?1:1-Math.pow(1-inT,3),r=R*z*(.94+.06*e0),zq=Math.sqrt(z),q0=win?r:r/z;ctx.globalAlpha=e0;
@@ -68,7 +73,9 @@ function Globe(cv,opt){
         if(!vis)continue;any=true;ctx.moveTo(q[0],q[1]);for(let i=2;i<q.length;i+=2)ctx.lineTo(q[i],q[i+1]);ctx.closePath();}
       if(!any)continue;
       if(n.iso&&n.iso===hov){top=c;ctx.fillStyle='rgb('+c.map(v=>Math.round(v+(255-v)*.45))+')';}else ctx.fillStyle='rgb('+c+')';
-      ctx.fill();ctx.stroke();}
+      ctx.fill();
+      if(n.pat||n.pf)for(const[q,o]of[[n.pf,1-ez],[n.pat,ez]])if(q&&o>0){const p=n.lab,Z=p[0]*sl+p[2]*cl;ctx.save();ctx.globalAlpha=e0*o;ctx.fillStyle=hatch(q,cx+(p[0]*cl-p[2]*sl)*r,cy-(p[1]*cp-Z*sp)*r,Math.max(5,Math.min(9,n.half*r*.5))*Math.min(2,zq));ctx.fill();if(n.iso===hov){ctx.globalAlpha=e0*.3;ctx.fillStyle='#fff';ctx.fill();}ctx.restore();}
+      ctx.stroke();}
     dotA+=(dotTo-dotA)*(still?1:.12);if(Math.abs(dotTo-dotA)<.01)dotA=dotTo;else dirty=true;
     if(dotA>0&&dotC){const s=Math.max(1.5,R/150)*zq;for(let k=0;k<dotC.length;k++){ctx.fillStyle=dotC[k];
       for(let b=0;b<2;b++){ctx.globalAlpha=dotA*(b?1:.45);ctx.beginPath();for(const[p,c]of dots){if(c!==k)continue;const Z=p[0]*sl+p[2]*cl,z=p[1]*sp+Z*cp;if(b?z<.3:z<.05||z>=.3)continue;
@@ -141,7 +148,7 @@ function Globe(cv,opt){
   new ResizeObserver(size).observe(cv);new MutationObserver(()=>setTimeout(theme,0)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   theme();size();requestAnimationFrame(tick);
   return{
-    paint(map,dc){for(const n of land){n.from=n.c;const v=n.iso&&map[n.iso];n.to=v?hex(v):null;}fadeAt=performance.now();if(dc)dotC=dc;dotTo=dc?1:0;dirty=true;},
+    paint(map,dc){for(const n of land){n.from=n.c;n.pf=n.pat;let v=n.iso&&map[n.iso];n.pat=Array.isArray(v)?v:null;if(n.pat){const s=v.reduce((a,q)=>a+q[1],0),c=v.map(q=>hex(q[0]));n.to=[0,1,2].map(i=>c.reduce((a,q,j)=>a+q[i]*v[j][1]/s,0));}else n.to=v?hex(v):null;}fadeAt=performance.now();if(dc)dotC=dc;dotTo=dc?1:0;dirty=true;},
     focus(a,b,d){const t=lon+(((a-lon)%360+540)%360-180);if(still||d===0){lon=t;lat=b;dirty=true;return;}vx=0;fly={t:performance.now(),d:d||1300,a:lon,b:t,c:lat,e:b};},
     centerOf(iso){const n=land.find(q=>q.iso===iso);return n&&n.at;},
     zoom(v){zoomAt(v,cx,cy);},get level(){return zt;},
