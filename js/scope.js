@@ -3,11 +3,11 @@
    조금 넓게 잡은 목록이다. 퀴즈·위키·자료 화면이 모두 여기서 범위를 읽는다.
    나라나 도시를 넣고 빼려면 이 파일만 고치면 된다. */
 const TS={
-  /* 나라 이름·종교 */
-  c:new Set(('kr kp jp cn mn th vn la kh mm my sg id ph np in pk bd lk mv af ir iq sa ae qa kw ye sy il ps jo lb tr kz uz '
-    +'gb ie fr de nl be ch at it va es pt gr dk no se fi is pl cz hu ro bg rs hr ua by ru '
-    +'eg ly tn dz ma sd ss et so ke tz ug rw cd ng ne ml gh ci sn cm ao zm zw bw na za mg '
-    +'us ca mx gt cu ht pa co ve ec pe bo cl ar br py uy au nz pg fj ki tv ws').split(' ')),
+  /* 주요국 — 나라 이름(주요국만)·종교·아틀라스 목록. 나라 이름 퀴즈는 198개국·속령까지도 고를 수 있다(tsNameKeep) */
+  c:new Set(('kr kp jp cn mn th vn la kh mm my sg id ph np in pk bd lk mv af ir iq sa ae qa kw ye sy il ps jo lb tr kz uz tw om bh az ge '
+    +'gb ie fr de nl be ch at it va es pt gr dk no se fi is pl cz hu ro bg rs hr ua by ru sk lu '
+    +'eg ly tn dz ma sd ss et so ke tz ug rw cd ng ne ml gh ci sn cm ao zm zw bw na za mg td mz cg '
+    +'us ca mx gt cr cu jm ht pa co ve ec pe bo cl ar br py uy au nz pg fj ki tv ws').split(' ')),
   /* 수출 구조·에너지 — 특징이 뚜렷하거나 경제 규모가 커서 자료로 자주 나오는 나라 */
   eco:new Set(('kr jp cn mn th vn my sg id ph in pk bd ir iq sa ae qa kw il tr kz gb fr de nl ch it es no se is pl ua ru '
     +'eg dz ma et ke cd ng gh ci zm za us ca mx co ve ec pe bo cl ar br py au nz').split(' ')),
@@ -33,6 +33,8 @@ const TS={
     '고산':'키토 라파스 쿠스코 보고타 멕시코시티 아디스아바바 라싸'
   }
 };
+/* 나라 이름 퀴즈의 범위 — 필터키에 w198 이나 terr 가 없으면 주요국만 */
+const tsNameKeep=parts=>parts.includes('w198')||parts.includes('terr')?()=>true:i=>TS.c.has(i);
 /* 관측소 자료 한 줄 → 교과서 기후 이름. 쾨펜 기호는 화면에 쓰지 않는다 */
 const TS_CLIM_OF=(()=>{const m={};for(const k in TS.clim)TS.clim[k].split(' ').forEach(n=>{m[n]=k;});return m;})();
 function tsClim(kop,name,lat,lon){

@@ -156,7 +156,7 @@ function setMode(mob){
 /* 출제 범위는 js/scope.js */
 const LD_LV=['L','M'],LD_LV3=['L','M','H'];
 const LD_SLIDES=[
- {act:'name',sh:'지도 보고 이름 쓰기 · '+TS.c.size+'개국',ic:'globe',tt:'나라 이름 맞히기',ds:'지도에서 나라를 클릭하고 이름을 맞혀요. 3번 안에 맞히면 색이 칠해져요.',pts:'1점'},
+ {act:'name',sh:'지도를 보고 나라 이름 쓰기',ic:'globe',tt:'나라 이름 맞히기',ds:'지도에서 나라를 누르고 이름을 맞혀요. 3번 안에 맞히면 색이 칠해져요.',pts:'1점',nset:true},
  {act:'climate',sh:'기후 그래프와 지점 잇기',ic:'climate',tt:'기후 맞히기',ds:'열대 우림부터 고산까지 열 가지 기후를 다뤄요.',pts:'2 · 4점',diff:'cldiff',levels:LD_LV,
   dd:{L:'하 · 지도 위 지점의 기후 이름 고르기 (2점)',M:'중 · 기후 그래프 10개와 지점 10개 잇기 (4점)'}},
  {act:'river',sh:'문명과 물 분쟁에 나오는 하천 '+RIVERS.length+'개',ic:'wave',tt:'하천 맞히기',ds:'나일강, 메콩강처럼 문명의 발상지이거나 여러 나라가 함께 쓰는 하천을 다뤄요.',pts:'3 · 5점',diff:'vdiff',levels:LD_LV,
@@ -175,13 +175,16 @@ const TRADE_DD={
  m:{L:'하 · 무역 규모가 큰 30개 나라 (3점)',M:'중 · 주요 나라 '+TS.eco.size+'곳 (6점)',H:'상 · 힌트 없음 (9점)'}
 };
 
-const LD={sel:new Set(),rdiff:'M',ediff:'M',tdiff:'M',vdiff:'M',cldiff:'M',esub:'all',tkind:'x'};
+const LD={sel:new Set(),rdiff:'M',ediff:'M',tdiff:'M',vdiff:'M',cldiff:'M',esub:'all',tkind:'x',nset:'main'};
+/* 나라 이름 범위 — [단추, 설명, 필터키에 붙는 말] */
+const LD_NSET={main:['주요국만',()=>'교과에 자주 나오는 '+TS.c.size+'개국',''],w198:['198개국',()=>'전 세계 모든 나라','_w198'],
+  terr:['전부',()=>'198개국과 홍콩 같은 속령 '+TERRITORIES.size+'곳','_terr']};
 const LD_ESUB_LABEL={all:'전체',ff:'화석 연료',re:'신재생'};
 const LD_SAVE_KEY='g3_ld_v1';
 function ldSave(){
   try{
     localStorage.setItem(LD_SAVE_KEY,JSON.stringify({
-      sel:[...LD.sel],rdiff:LD.rdiff,ediff:LD.ediff,tdiff:LD.tdiff,vdiff:LD.vdiff,cldiff:LD.cldiff,esub:LD.esub,tkind:LD.tkind,
+      sel:[...LD.sel],rdiff:LD.rdiff,ediff:LD.ediff,tdiff:LD.tdiff,vdiff:LD.vdiff,cldiff:LD.cldiff,esub:LD.esub,tkind:LD.tkind,nset:LD.nset,
       conts:[...document.querySelectorAll('.ld-cont-cb')].filter(c=>c.checked).map(c=>c.value),
       portion:+((document.getElementById('ld-portion')||{}).value||5)
     }));
@@ -194,6 +197,7 @@ function ldRestore(){
   ['vdiff','cldiff'].forEach(k=>{if(LD_LV.includes(d[k]))LD[k]=d[k];});
   if(LD_ESUB_LABEL[d.esub])LD.esub=d.esub;
   if(d.tkind==='x'||d.tkind==='m')LD.tkind=d.tkind;
+  if(LD_NSET[d.nset])LD.nset=d.nset;
   return d;
 }
 function ldRenderDetail(){
@@ -201,7 +205,7 @@ function ldRenderDetail(){
   const act=[...LD.sel][0];
   const sl=LD_SLIDES.find(x=>x.act===act);
   if(!sl){box.classList.remove('on');box.innerHTML='';return;}
-  const pick=(on,vals,key)=>'<div class="ld-dt-row" data-pick="'+key+'"><span class="ld-dt-lb">유형</span>'
+  const pick=(on,vals,key,lb)=>'<div class="ld-dt-row" data-pick="'+key+'"><span class="ld-dt-lb">'+(lb||'유형')+'</span>'
     +vals.map(([v,lb])=>'<button type="button" class="ld-chip'+(on===v?' on':'')+'" data-v="'+v+'">'+lb+'</button>').join('')+'</div>';
   const dd=sl.tkind?TRADE_DD[LD.tkind]:sl.dd;
   let rows='';
@@ -211,6 +215,7 @@ function ldRenderDetail(){
       +sl.levels.map(d=>'<button type="button" class="ld-chip'+(LD[sl.diff]===d?' on':'')+'" data-d="'+d+'">'+({L:'하',M:'중',H:'상'})[d]+'</button>').join('')+'</div>'
       +'<div class="ld-chip-desc" data-dd>'+(dd[LD[sl.diff]]||'')+'</div>';
   }
+  if(sl.nset)rows+=pick(LD.nset,Object.entries(LD_NSET).map(([k,v])=>[k,v[0]]),'nset','범위')+'<div class="ld-chip-desc">'+LD_NSET[LD.nset][1]()+'</div>';
   if(sl.esub)rows+=pick(LD.esub,Object.entries(LD_ESUB_LABEL),'esub');
   box.innerHTML='<div class="ld-dt"><p class="ld-dt-ds">'+sl.ds+'</p>'+rows+'</div>';
   box.classList.add('on');
@@ -309,6 +314,7 @@ function startFromLanding(){
   const psl=document.getElementById('ld-portion');
   const por=psl?(PORTION_VALUES[+psl.value]||1):1;
   if(por<1)key+='_p'+Math.round(por*1000);
+  if(acts.includes('name'))key+=LD_NSET[LD.nset][2];
   if(acts.includes('river'))key+='_v'+(LD.vdiff||'M');
   if(acts.includes('texp')||acts.includes('timp'))key+='_d'+(LD.tdiff||'M');
   if(acts.includes('climate'))key+='_cl'+(LD.cldiff||'M');
@@ -1162,7 +1168,7 @@ function initActiveSet(key){
     base=Object.keys(COUNTRIES);
     if(!wantTerr)base=base.filter(i=>!TERRITORIES.has(i));
   }
-  base=base.filter(i=>TS.c.has(i));
+  base=base.filter(tsNameKeep(parts));
   base=_applyPortion(base,key,1);
   S.activeSet=new Set(base);
   S.total=S.activeSet.size;
@@ -1183,7 +1189,7 @@ function loadGame(){
   try{
     const raw=localStorage.getItem(S.saveKey);if(!raw)return false;
     const d=JSON.parse(raw);
-    if(Array.isArray(d.active)&&d.active.length){S.activeSet=new Set(d.active.filter(i=>TS.c.has(i)));S.total=S.activeSet.size;} /* 랜덤 출제 집합 복원 */
+    if(Array.isArray(d.active)&&d.active.length){S.activeSet=new Set(d.active.filter(tsNameKeep(S.saveKey.split('_'))));S.total=S.activeSet.size;} /* 랜덤 출제 집합 복원 */
     let cor=0,rev=0;
     for(const[k,v]of Object.entries(d.status||{})){
       if(!S.activeSet||!S.activeSet.has(k))continue;
@@ -2614,7 +2620,7 @@ function _countSetForFilter(filterKey){
     base=Object.keys(COUNTRIES);
     if(!wantTerr)base=base.filter(i=>!TERRITORIES.has(i));
   }
-  base=base.filter(i=>TS.c.has(i));
+  base=base.filter(tsNameKeep(parts));
   return new Set(base);
 }
 function listSaves(){

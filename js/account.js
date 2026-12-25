@@ -44,7 +44,8 @@ function scopeLabel(scope) {
   const tags = [];
   if (parts.includes('big')) tags.push('소국 제외');
   if (parts.includes('noisle')) tags.push('섬 제외');
-  if (parts.includes('terr')) tags.push('자치령 포함');
+  if (parts.includes('w198')) tags.push('198개국');
+  if (parts.includes('terr')) tags.push('속령 포함');
   const pm = scope.match(/(?:^|_)p(\d+)(?=_|$)/);
   if (pm) tags.push((parseInt(pm[1]) / 10) + '% 출제');
   const dm = scope.match(/_d([HML])(?=_|$)/);
