@@ -945,3 +945,9 @@ h4.sec+.at-sub{margin-top:.2rem}
 #cc-list .pick-k{display:flex;flex-wrap:wrap;align-items:center;gap:0 .4rem}
 #cc-list .pick-k em{margin-left:0}
 #cc-list .pick-s{overflow-wrap:anywhere}
+
+/* 해야 할 일 버튼은 하얗게, 맞다·아니다처럼 둘 중 고르는 버튼은 조용하게 */
+:root .btn:not(.ghost):not(.ok):not(.no):not(:disabled){background:var(--s-btn);color:var(--s-on-btn)}
+:root .btn:not(.ghost):not(.ok):not(.no):not(:disabled):hover{background:color-mix(in oklab,var(--s-btn) 84%,var(--s-bg))}
+:root .st-ox-btns .btn:not(.ghost):not(.ok):not(.no):not(:disabled){background:var(--s-soft);color:var(--s-ink)}
+:root .st-ox-btns .btn:not(.ghost):not(.ok):not(.no):not(:disabled):hover{background:var(--s-press)}
