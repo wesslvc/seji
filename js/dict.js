@@ -1225,7 +1225,7 @@ function wdEnsureRankModal(){
   m.className='acct-ov';m.id='wd-rank-modal';
   m.innerHTML='<div class="acct-card" style="position:relative;width:min(440px,92vw);max-height:82vh;overflow-y:auto">'
     +'<button class="acct-x" type="button" id="wd-rank-close">✕</button>'
-    +'<h2>🏆 기여 랭킹</h2>'
+    +'<h2>기여 랭킹</h2>'
     +'<div class="sub">승인된 수정에서 바뀐 글자 수 기준이에요.</div>'
     +'<div id="wd-rank-list"></div></div>';
   document.body.appendChild(m);

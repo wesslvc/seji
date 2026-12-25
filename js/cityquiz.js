@@ -113,7 +113,7 @@ function ctqFb(t,cls){const fb=document.getElementById('ctq-fb');if(fb){fb.textC
 function ctqFitAll(){
   const mw=document.getElementById('ui-map');if(!mw||!CTQ.order.length)return;
   const dock=document.getElementById('ctq-box');
-  const availH=Math.max(mw.clientHeight-(dock?dock.clientHeight:0),80);
+  const availH=Math.max(mw.clientHeight-dockPad(dock),80);
   const pts=CTQ.order.map(id=>cqLonLatToMain(CT_LOC[id].lon,CT_LOC[id].lat));
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
@@ -129,7 +129,7 @@ function ctqFitAll(){
 function ctqFocusOn(l){
   const mw=document.getElementById('ui-map');if(!mw)return;
   const dock=document.getElementById('ctq-box');
-  const availH=Math.max(mw.clientHeight-(dock?dock.clientHeight:0),80);
+  const availH=Math.max(mw.clientHeight-dockPad(dock),80);
   const [mx,my]=cqLonLatToMain(l.lon,l.lat);
   const want=Math.min(mw.clientWidth,availH)/(isMobile?380:560);
   const sc=Math.min(Math.max(_s,want),9);

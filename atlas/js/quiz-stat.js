@@ -14,7 +14,7 @@
         생산, 인도의 힌두교, 중국의 석탄처럼 그래프에서 덩어리로 보이는 나라). 이것도 순서는
         묻지 않는다. 선두가 촘촘히 붙은 통계(쌀 수입 등)는 ②가 없다.
    순위 비교 O/X는 뺐다 — 붙어 있는 두 나라의 순서는 판본·연도마다 뒤집혀 외울 가치가 없다.
-   대신 N위와 N+1위가 3% 안으로 붙어 있으면 ⚡경계 접전으로 표시하고 N+1위를 적어도 맞게 친다 —
+   대신 N위와 N+1위가 3% 안으로 붙어 있으면 경계 접전으로 표시하고 N+1위를 적어도 맞게 친다 —
    자료에 따라 상위권에 들고 빠지는 자리라, 시험에서도 정답 근거로 쓰이기 어렵다.
 
    한 번 채점하면 끝이고, 판이 끝난 뒤 '틀린 것만 다시'로 골라 낼 수 있고 오답에도 모인다.
@@ -40,7 +40,7 @@ const AB_ST_MAP={rel_chr:'rel0',rel_isl:'rel1',rel_hin:'rel3',rel_bud:'rel2',
   min_iron:'iron_ore',min_gold:'gold',min_silver:'silver',min_copper:'copper',min_cobalt:'cobalt',
   min_manganese:'manganese',min_chromium:'chromium',min_bauxite:'bauxite',min_diamond:'diamond',min_tin:'tin',
   crp_cof:'coffee',crp_ctn:'cotton',crp_cas:'cassava',crp_cca:'cocoa',crp_tea:'tea',crp_rub:'rubber',crp_pal:'palmOil',crp_suc:'sugarcane',crp_oli:'olive',crp_grp:'grape',crp_dat:'dates'};
-/* ⚡경계 접전 — N위와 N+1위의 값 차이가 이 비율보다 작으면, 자료 판본(FAO 수정치)이나 기준
+/* 경계 접전 — N위와 N+1위의 값 차이가 이 비율보다 작으면, 자료 판본(FAO 수정치)이나 기준
    연도만 바뀌어도 상위권에 들고 빠지는 나라가 바뀐다. 채점은 그대로 하되 표시해 둔다. */
 const AB_ST_CLOSE=0.03, AB_ST_LEAD=1.5;
 function abStGap(a,b){const hi=Math.max(Math.abs(a),Math.abs(b));return hi?Math.abs(a-b)/hi:0;}
@@ -100,7 +100,7 @@ function abStatInit(){
     +'<p class="rank-note">분야를 고르면 그 분야의 통계만 나옵니다. <b>상위권에 드는 나라</b>를 보기 없이 직접 적습니다. 순서는 상관없습니다 — '
     +'쌀·밀·옥수수·소·돼지·양·석유·석탄·천연가스의 생산·수출은 10개국, 수입과 종교는 5개국, 나머지는 3개국입니다.</p>'
     +'<p class="rank-note set-note">선두가 뒤를 1.5배 넘게 앞서는 통계는 이어서 <b>압도적 선두</b>(그래프에서 덩어리로 보이는 나라)를 적습니다. 몇 나라인지는 알려 주지 않고, '
-    +'놓친 나라는 선두까지 답한 뒤에 엽니다. 상위권 경계가 3% 안으로 붙은 통계(<b>⚡경계 접전</b>)는 판본에 따라 들고 빠지는 자리라 N+1위를 적어도 맞게 칩니다.</p>'
+    +'놓친 나라는 선두까지 답한 뒤에 엽니다. 상위권 경계가 3% 안으로 붙은 통계(<b>경계 접전</b>)는 판본에 따라 들고 빠지는 자리라 N+1위를 적어도 맞게 칩니다.</p>'
     +'<div class="chips" id="st-cats">'
     +'<button class="chip on" data-c="">전체 '+pool.length+'</button>'
     +cats.map(c=>'<button class="chip" data-c="'+abEsc(c)+'">'+abEsc(c)+' '
@@ -269,7 +269,7 @@ function abStatPaint(){
       if(!ABST.graded)return '<button type="button" class="tag del" data-iso="'+iso+'">'+abFlag(iso,16)+abEsc(abName(iso))+' ✕</button>';
       const ok=abStOk(s,iso),r=s.rankOf[iso];
       return '<span class="tag '+(ok?'ok':'no')+'">'+abFlag(iso,16)+abEsc(abName(iso))
-        +(ok?(abStInTop(s,iso)?'':' <em>⚡'+(s.n+1)+'위 인정</em>'):' <em>'+(r?r+'위':'순위 밖')+'</em>')+'</span>';
+        +(ok?(abStInTop(s,iso)?'':' <em>'+(s.n+1)+'위 인정</em>'):' <em>'+(r?r+'위':'순위 밖')+'</em>')+'</span>';
     }).join('');
   }else{
     h=ABST.lpick.map(iso=>ABST.lockIn
@@ -359,7 +359,7 @@ function abStatRevealAll(s){
       '<span class="st-tg '+(miss.indexOf(t[0])>=0?'no':'ok')+'"><small>'+(i+1)+'</small>'+abFlag(t[0],16)+abEsc(abName(t[0]))
       +'<i>'+(t[1]/s.sum*100).toFixed(1)+'%</i>'+(i<s.lead?'<b>선두</b>':'')+'</span>').join('')+'</div>'
     +(s.lead?abStatLeadText(s):'<p class="st-lead-x">압도적 선두는 없습니다 — 1~3위가 바로 다음 나라의 1.5배를 넘지 않습니다.</p>')
-    +(s.edge!=null?'<p class="st-edge">⚡경계 접전 — '+s.n+'위 '+abEsc(abName(s.top[s.n-1][0]))+'와(과) '+(s.n+1)+'위 '
+    +(s.edge!=null?'<p class="st-edge">경계 접전 — '+s.n+'위 '+abEsc(abName(s.top[s.n-1][0]))+'와(과) '+(s.n+1)+'위 '
         +abEsc(abName(s.rank[s.n][0]))+'의 차이가 '+s.edge+'%뿐이라, 자료 판본·연도에 따라 상위권에 들고 빠집니다. 둘 중 어느 쪽을 적어도 맞게 칩니다.</p>':'')
     +(s.note?'<p class="st-note">'+abEsc(s.note)+'</p>':'')
     +'<div class="btnrow"><button class="btn" id="st-next">'+(last?'결과 보기':'다음 통계')+'</button></div>';
@@ -401,7 +401,7 @@ function abStatFinish(){
       +'<ol>'+s.top.map((r,i)=>'<li'+((missAt[s.id]||{})[r[0]]?' class="miss"':'')+'>'
         +abEsc(abName(r[0]))+' <i>'+(r[1]/s.sum*100).toFixed(1)+'%</i>'
         +(i<s.lead?' <em class="st-close">선두</em>':'')+'</li>').join('')+'</ol>'
-      +(s.edge!=null?'<p class="st-note">⚡경계 접전 — '+s.n+'위와 '+(s.n+1)+'위('+abEsc(abName(s.rank[s.n][0]))+') 차이 '+s.edge+'%</p>':'')
+      +(s.edge!=null?'<p class="st-note">경계 접전 — '+s.n+'위와 '+(s.n+1)+'위('+abEsc(abName(s.rank[s.n][0]))+') 차이 '+s.edge+'%</p>':'')
       +(s.note?'<p class="st-note">'+abEsc(s.note)+'</p>':'')+'</div>').join('')+'</div>';
   }
   h+='<div class="btnrow">'

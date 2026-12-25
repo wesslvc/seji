@@ -439,7 +439,7 @@ function cqLFitToCurrent(){
   if(!CQ.cur)return;
   const mw=document.getElementById('ui-map');if(!mw)return;
   const dock=document.getElementById('cq-box');
-  const botPad=dock?dock.clientHeight:0;
+  const botPad=dockPad(dock);
   const availH=Math.max(mw.clientHeight-botPad,80);
   const loc=CQ.cur.locs[CQ.cur.activeGi];
   const [mx,my]=cqLonLatToMain(loc.lon,loc.lat);
@@ -592,7 +592,7 @@ function cqFitToPins(){
   if(!CQ.cur)return;
   const mw=document.getElementById('ui-map');if(!mw)return;
   const dock=document.getElementById('cq-box');
-  const botPad=dock?dock.clientHeight:0; /* 하단 그래프 카드 독에 핀이 가려지지 않게 여유 확보 */
+  const botPad=dockPad(dock); /* 하단 그래프 카드 독에 핀이 가려지지 않게 여유 확보 */
   const availH=Math.max(mw.clientHeight-botPad,80);
   const pts=CQ.cur.locs.map(l=>cqLonLatToMain(l.lon,l.lat));
   let minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0]));

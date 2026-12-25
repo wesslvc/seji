@@ -1,36 +1,76 @@
-/* SEORISAE UI 1.0 — 서리새 사이트가 같이 쓰는 바탕 규칙.
-   Preen PDF, playcounters, Geogl3, metrofinder, seorisae.com 이 이 파일을 그대로 복사해 쓴다.
+/* SEORISAE UI 1.0 — 서리새 사이트가 같이 쓰는 디자인 언어 "패널과 판".
+   seorisae.com, Preen PDF, playcounters, Geogl3, metrofinder 가 이 파일을 그대로 복사해 쓴다.
    밝기: html[data-theme] 이 있으면 그 값을, 없으면 기기 설정을 따른다.
-   규칙
-     · 가장 작은 글자도 14px, 본문 대비 4.5 이상. 한 화면에서 가장 큰 글자는 지금 해야 할 일
-     · 첫 화면은 큰 문구가 아니라 바로 쓸 수 있는 것으로 시작한다. 제목은 가장 커도 --s-h1
-     · 면은 흰 카드 + 옅은 바탕. 테두리는 한 줄, 그림자는 떠 있는 것(메뉴·창)에만
-     · 강조색은 사이트마다 하나(--s-accent). 나머지는 모두 여기 값을 쓴다
-     · 맨 아래에 .s-foot 과 "SEORISAE UI 1.0" 을 둔다 */
+
+   1. 왼쪽은 패널, 오른쪽은 판. 패널에서 고르면 판에 실제 화면(지도·문서·차트·노선도)이 바뀐다.
+      판은 화면 끝까지 채우고, 제품마다 하나뿐인 색(--s-field)을 깐다.
+   2. 상자를 그리지 않는다. 줄로 나누거나 면으로 묶거나 둘 중 하나만. 면에는 테두리가 없다.
+   3. 흰 바탕에 검은 글자. 누르는 단추는 검정, 색은 고른 것과 자료에만 쓴다.
+   4. 큰 글자는 문구가 아니라 이름과 숫자. 크기는 다섯 단계, 가장 작아도 14px, 대비 4.5 이상.
+   5. 모서리는 단추 10, 면 16. 그림자는 떠 있는 것에만.
+   6. 패널 맨 아래에 "SEORISAE UI 1.0". */
 :root{
-  --s-bg:#f4f7f8;--s-surface:#fff;--s-soft:#e9eff2;--s-line:#dde5e9;--s-line-2:#bccad2;
-  --s-ink:#1f2b33;--s-ink-2:#465761;--s-ink-3:#5b6b76;
-  --s-accent:#4a6678;--s-on-accent:#fff;--s-accent-ink:#3f5a6b;
-  --s-pop:0 12px 32px -12px rgba(31,43,51,.24);
-  --s-r-1:8px;--s-r-2:12px;--s-r-3:18px;
-  --s-h1:1.5rem;--s-h2:1.2rem;--s-body:1rem;--s-small:.92rem;--s-tiny:.88rem;
-  --s-font:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  --s-bar:58px;
+  --s-bg:#fff;--s-surface:#fff;--s-soft:#f3f3f0;--s-press:#e9e9e5;--s-line:#e4e4e0;--s-line-2:#c4c4be;
+  --s-ink:#141516;--s-ink-2:#4a4c4e;--s-ink-3:#66686a;
+  --s-btn:#141516;--s-on-btn:#fff;
+  --s-accent:#141516;--s-on-accent:#fff;--s-accent-ink:#141516;
+  --s-field:#141516;--s-on-field:#fff;
+  --s-pop:0 1px 2px rgba(20,21,22,.06),0 16px 40px -12px rgba(20,21,22,.22);
+  --s-r-1:10px;--s-r-2:16px;--s-r-3:16px;
+  --s-tiny:.875rem;--s-small:.9375rem;--s-body:1rem;--s-h2:1.375rem;--s-h1:2rem;
+  --s-font:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --s-panel:clamp(380px,31vw,480px);--s-pad:32px;--s-bar:72px;
 }
 :root[data-theme="dark"]{
-  --s-bg:#12191d;--s-surface:#1a2328;--s-soft:#243036;--s-line:#2a373e;--s-line-2:#485a64;
-  --s-ink:#e9eff2;--s-ink-2:#b9c6cd;--s-ink-3:#9fafb8;
-  --s-accent:#8fb0c2;--s-on-accent:#10181c;--s-accent-ink:#a6c3d2;
-  --s-pop:0 14px 36px -12px rgba(0,0,0,.6);
+  --s-bg:#111213;--s-surface:#1a1b1d;--s-soft:#1f2022;--s-press:#2a2b2e;--s-line:#2b2c2f;--s-line-2:#4e5054;
+  --s-ink:#f2f2f0;--s-ink-2:#bebfbf;--s-ink-3:#9a9b9c;
+  --s-btn:#f2f2f0;--s-on-btn:#141516;
+  --s-accent:#f2f2f0;--s-on-accent:#141516;--s-accent-ink:#f2f2f0;
+  --s-pop:0 0 0 1px rgba(255,255,255,.07),0 18px 44px -12px rgba(0,0,0,.7);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme]){
-  --s-bg:#12191d;--s-surface:#1a2328;--s-soft:#243036;--s-line:#2a373e;--s-line-2:#485a64;
-  --s-ink:#e9eff2;--s-ink-2:#b9c6cd;--s-ink-3:#9fafb8;
-  --s-accent:#8fb0c2;--s-on-accent:#10181c;--s-accent-ink:#a6c3d2;
-  --s-pop:0 14px 36px -12px rgba(0,0,0,.6);
+  --s-bg:#111213;--s-surface:#1a1b1d;--s-soft:#1f2022;--s-press:#2a2b2e;--s-line:#2b2c2f;--s-line-2:#4e5054;
+  --s-ink:#f2f2f0;--s-ink-2:#bebfbf;--s-ink-3:#9a9b9c;
+  --s-btn:#f2f2f0;--s-on-btn:#141516;
+  --s-accent:#f2f2f0;--s-on-accent:#141516;--s-accent-ink:#f2f2f0;
+  --s-pop:0 0 0 1px rgba(255,255,255,.07),0 18px 44px -12px rgba(0,0,0,.7);
 }}
-/* 맨 아래 줄 */
-.s-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:22px 0 30px;color:var(--s-ink-3);font-size:var(--s-small);line-height:1.6}
+
+/* ── 틀 ── 자식은 .s-head, .s-panel, .s-field 셋. 좁은 화면에서는 위에서 아래로 쌓인다 */
+.s-app{display:grid;grid-template:var(--s-bar) minmax(0,1fr)/var(--s-panel) minmax(0,1fr);height:100vh;height:100dvh;background:var(--s-bg);color:var(--s-ink)}
+.s-head{grid-area:1/1;display:flex;align-items:center;gap:12px;padding:0 var(--s-pad)}
+.s-panel{grid-area:2/1;display:flex;flex-direction:column;min-height:0;overflow-y:auto;padding:0 var(--s-pad)}
+.s-field{grid-area:1/2/3/3;position:relative;overflow:hidden;background:var(--s-field);color:var(--s-on-field)}
+.s-logo{display:flex;align-items:center;gap:11px;color:var(--s-ink);font-size:1.125rem;font-weight:600;letter-spacing:-.015em;text-decoration:none;white-space:nowrap}
+.s-logo img{width:36px;height:36px;border-radius:9px;display:block}
+
+/* ── 고르는 줄 ── 큰 이름 + 오른쪽 작은 설명. 고른 줄만 진하다 */
+.s-rows{list-style:none;margin:0;padding:0}
+.s-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;width:100%;padding:15px 0;border:0;border-top:1px solid var(--s-line);background:none;color:var(--s-ink-3);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:color .16s ease}
+.s-row b{font-size:var(--s-h2);font-weight:500;line-height:1.35;letter-spacing:-.025em}
+.s-row small{font-size:var(--s-tiny);color:var(--s-ink-3);white-space:nowrap}
+.s-row:hover{color:var(--s-ink)}
+.s-row.on{color:var(--s-ink)}.s-row.on b{font-weight:600}
+.s-row:focus-visible{outline:2px solid var(--s-ink);outline-offset:-2px;border-radius:4px}
+
+/* ── 단추 ── */
+.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 24px;border:0;border-radius:var(--s-r-1);background:var(--s-btn);color:var(--s-on-btn);font:600 1rem/1.2 var(--s-font);letter-spacing:-.01em;text-decoration:none;cursor:pointer;transition:opacity .16s ease}
+.s-btn:hover{opacity:.84}
+.s-btn.quiet{background:var(--s-soft);color:var(--s-ink)}.s-btn.quiet:hover{background:var(--s-press);opacity:1}
+.s-btn:focus-visible{outline:2px solid var(--s-ink);outline-offset:3px}
+
+/* ── 맨 아래 줄 ── */
+.s-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;margin-top:auto;padding:28px 0 26px;color:var(--s-ink-3);font-size:var(--s-tiny);line-height:1.6}
 .s-foot p{margin:0}
 .s-foot a{color:inherit;text-decoration:none}.s-foot a:hover{color:var(--s-ink);text-decoration:underline;text-underline-offset:3px}
-.s-ver{font-size:var(--s-tiny);font-weight:600;letter-spacing:.04em;color:var(--s-ink-3)}
+.s-ver{font-size:var(--s-tiny);font-weight:500;color:var(--s-ink-3);white-space:nowrap}
+
+@media (max-width:900px){
+  :root{--s-pad:20px;--s-bar:60px;--s-h2:1.25rem;--s-h1:1.625rem}
+  .s-app{display:flex;flex-direction:column;height:auto;min-height:100vh;min-height:100dvh}
+  .s-head{height:var(--s-bar);flex:none}
+  .s-field{flex:none;order:1}
+  .s-panel{order:2;flex:1 0 auto;overflow:visible}
+  .s-logo img{width:32px;height:32px;border-radius:8px}
+}
+@media (prefers-reduced-motion:reduce){.s-row,.s-btn{transition:none}}

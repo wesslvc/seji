@@ -30,7 +30,7 @@
 .ct-cap .cap-alt{display:block;font-size:.829rem;font-weight:400;color:var(--tx3);margin-top:.1rem}
 @media (max-width:620px){.ct-cap{text-align:left;direction:ltr;grid-template-columns:auto auto;justify-content:start}}
 .ct-fact{margin:1.3rem 0 0;color:var(--tx);max-width:46rem;font-size:var(--fs-lg);line-height:1.85;
-  padding-left:1rem;border-left:2px solid var(--bd2)}
+  }
 .ct-note{font-size:var(--fs-xs);color:var(--tx3);margin:.8rem 0 0}
 
 h4.sec{font-size:var(--fs-lg);letter-spacing:-.01em;color:var(--tx);

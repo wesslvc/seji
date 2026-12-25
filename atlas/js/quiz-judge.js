@@ -9,7 +9,7 @@
 
    '만약'을 대비하는 원칙 — 순위가 해마다, 판본마다 바뀌어도 답이 흔들리지 않게 낸다.
      · 보기의 비교는 값 차이가 넉넉한(AB_JG_SAFE 이상) 것만 쓴다. 쌀 생산 인도·중국처럼
-       0.6% 차이로 붙은 자리는 묻지 않고, 채점 뒤에 ⚡접전으로 따로 짚어 준다.
+       0.6% 차이로 붙은 자리는 묻지 않고, 채점 뒤에 접전으로 따로 짚어 준다.
      · 작물·자원의 성질(국제 이동량, 내한·내건성, 바이오 에탄올 등)은 교과서 서술을 따른
        고정 사실(AB_JG_FACTS)로 묻고, 양을 견주는 보기는 원자료에서 그때그때 계산한다.
 
@@ -19,7 +19,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 const AB_JG_SAFE=0.05;          /* 두 값을 견주는 보기 — 상대 차이 5% 이상만 */
 const AB_JG_SAFE_PT=8;          /* 대륙 비중 보기 — 8%p 이상 차이만 */
-const AB_JG_CLOSE=0.03;         /* ⚡접전 — 이웃 순위 차이 3% 미만 */
+const AB_JG_CLOSE=0.03;         /* 접전 — 이웃 순위 차이 3% 미만 */
 const AB_JG_PER_RUN=8;
 const AB_JG_LABEL=['(가)','(나)','(다)','(라)','(마)'];
 
@@ -315,7 +315,7 @@ function abJudgeSetup(box){
     +'통계 이름도 <b>나라 이름도 전부 가립니다</b>(같은 나라는 같은 글자). 비율의 크기와 글자가 겹치는 모양만으로 ① (가)~(다)가 무엇인지 ② 글자마다 어느 나라인지(보기 없이 직접 적기) ③ &lt;보기&gt; ㄱ~ㄹ 중 옳은 것을 '
     +'모두 맞혀야 한 문항을 완벽하게 푼 것입니다.</p>'
     +'<p class="rank-note set-note">순위가 해마다 바뀌어도 흔들리지 않게 냅니다 — 보기의 비교는 차이가 넉넉한 것만 쓰고(값 5% · 대륙 비중 8%p 이상), '
-    +'판본에 따라 뒤집히는 ⚡접전 자리는 채점 뒤에 따로 짚어 줍니다.</p>'
+    +'판본에 따라 뒤집히는 접전 자리는 채점 뒤에 따로 짚어 줍니다.</p>'
     +'<div class="chips" id="jg-fams"><button class="chip on" data-f="">전체</button>'
     +fams.map(f=>'<button class="chip" data-f="'+abEsc(f)+'">'+abEsc(f)+'</button>').join('')+'</div>'
     +'<div class="btnrow"><button class="btn" id="jg-start">시작하기 · '+AB_JG_PER_RUN+'문항</button></div>'
@@ -468,7 +468,7 @@ function abJudgeGrade(){
   abJgScore(false);
   abJudgePaint();
 }
-/* 채점 뒤 해설 — 막대마다 5위까지, ⚡접전, 판별 단서(이 통계에만 있는 상위국) */
+/* 채점 뒤 해설 — 막대마다 5위까지, 접전, 판별 단서(이 통계에만 있는 상위국) */
 function abJgExplain(q){
   const top5=q.bars.map(b=>b.s.r.slice(0,5).map(x=>x.iso));
   let h='<div class="jg-exp"><h4>해설</h4>';
@@ -483,7 +483,7 @@ function abJgExplain(q){
       +'<ol>'+r.map(x=>'<li>'+abFlag(x.iso,14)+abEsc(abName(x.iso))+(q.letter[x.iso]?' <em>= '+q.letter[x.iso]+'</em>':'')
         +' <i>'+(x.v/s.sum*100).toFixed(1)+'%</i></li>').join('')+'</ol>'
       +(clue.length?'<p>판별 단서 — 다른 두 통계 5위 안에 없는 나라: <b>'+abEsc(clue.join(', '))+'</b></p>':'')
-      +(close.length?'<p class="jg-close">⚡접전 '+abEsc(close.join(' · '))+' — 자료 판본·연도에 따라 순서가 뒤집힐 수 있어, 이 순서 자체는 정답 근거로 쓰이지 않습니다.</p>':'')
+      +(close.length?'<p class="jg-close">접전 '+abEsc(close.join(' · '))+' — 자료 판본·연도에 따라 순서가 뒤집힐 수 있어, 이 순서 자체는 정답 근거로 쓰이지 않습니다.</p>':'')
       +'</div>';
   });
   if(q.bars.some(b=>b.s.r.length<40))h+='<p class="jg-foot">*일부 통계(천연가스·석탄 무역, 일부 광물)는 자료에 실린 나라만 더한 값이 분모라 비율이 실제보다 조금 크게 나옵니다.</p>';

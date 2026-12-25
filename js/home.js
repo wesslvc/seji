@@ -36,12 +36,8 @@ const hmUnitOf=act=>HM_UNITS.find(u=>u.id===HM.unit&&u.acts.includes(act))||HM_U
 
 function hmBuild(){
   const nav=document.getElementById('hm-units');
-  nav.innerHTML=HM_UNITS.map(u=>'<button type="button" role="tab" class="hm-u u-'+u.id+'" data-u="'+u.id+'" id="hm-t-'+u.id+'" aria-controls="hm-work" aria-selected="false"><small>'+u.no+'</small><b>'+u.t+'</b></button>').join('');
+  nav.insertAdjacentHTML('afterbegin',HM_UNITS.map(u=>'<button type="button" class="s-row hm-u" data-u="'+u.id+'" id="hm-t-'+u.id+'" aria-controls="hm-work" aria-expanded="false"><b>'+u.t+'</b><small>'+u.no+'</small></button>').join(''));
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)hmPick(b.dataset.u,true);});
-  nav.addEventListener('keydown',e=>{
-    const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();
-    const n=HM_UNITS.length,i=(HM_UNITS.findIndex(u=>u.id===HM.unit)+d+n)%n;hmPick(HM_UNITS[i].id,true);document.getElementById('hm-t-'+HM_UNITS[i].id).focus();
-  });
   hmMap();
   let last=null;try{last=localStorage.getItem('g3_unit');}catch(e){}
   hmPick(HM_UNITS.some(u=>u.id===last)?last:'nature');
@@ -51,10 +47,12 @@ function hmPick(id,user){
   const same=HM.unit===id;HM.unit=id;try{localStorage.setItem('g3_unit',id);}catch(e){}
   const root=document.getElementById('landing-overlay');
   root.className=root.className.replace(/\bu-\w+/g,'').trim()+' u-'+id;
-  document.querySelectorAll('.hm-u').forEach(b=>{const on=b.dataset.u===id;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;
-    if(on&&b.parentNode.scrollWidth>b.parentNode.clientWidth)b.parentNode.scrollTo({left:b.offsetLeft-b.parentNode.offsetLeft-16,behavior:user?'smooth':'auto'});});
-  document.getElementById('hm-work').setAttribute('aria-labelledby','hm-t-'+id);
-  document.getElementById('hm-ut').textContent=u.t;document.getElementById('hm-ud').textContent=u.d;
+  /* 고른 단원 줄 바로 아래에 설명·퀴즈·자료를 펼친다 */
+  const work=document.getElementById('hm-work');
+  document.querySelectorAll('.hm-u').forEach(b=>{const on=b.dataset.u===id;b.classList.toggle('on',on);b.setAttribute('aria-expanded',on);if(on)b.after(work);});
+  work.setAttribute('aria-labelledby','hm-t-'+id);
+  document.getElementById('hm-ud').textContent=u.d;
+  if(user&&innerWidth<=900)requestAnimationFrame(()=>document.getElementById('hm-t-'+id).scrollIntoView({block:'start',behavior:'smooth'}));
   hmPaint(u.layer);
   if(same&&document.getElementById('ld-grid').children.length)return;
   /* 퀴즈 줄 — 누르면 바로 아래에 난이도와 시작 단추가 펼쳐진다 */
@@ -85,7 +83,7 @@ function hmSync(){
 function hmMap(){
   const box=document.getElementById('hm-map');if(!box||typeof HOME_MAP==='undefined')return;
   HM_LAYERS.bloc.lb=['유럽 연합(EU)','동남아시아 국가 연합(ASEAN)','남미 공동 시장(MERCOSUR)','미국·멕시코·캐나다 협정(USMCA)'];
-  let h='<svg viewBox="22 14 966 432" role="img" aria-label="세계 주제도"><g class="lands">';
+  let h='<svg viewBox="22 14 966 432" preserveAspectRatio="xMidYMid meet" role="img" aria-label="세계 주제도"><g class="lands">';
   for(const[k,d]of Object.entries(HOME_MAP.shapes))h+=k!=='_'&&COUNTRIES[k]?'<path data-i="'+k+'" d="'+d+'"/>':'<path class="no" d="'+d+'"/>';
   h+='</g><g class="dots">';
   const p=['','','','',''];const D=HOME_MAP.dots;for(let i=0;i<D.length;i+=3)p[D[i+2]]+='M'+D[i]+' '+D[i+1]+'h0';

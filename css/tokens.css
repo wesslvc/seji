@@ -4,12 +4,12 @@
 
 /* 1) 원자료 — 바탕·글자·선은 SEORISAE UI(css/seorisae-ui.css), 강조색만 Geogl3 의 청록 */
 :root{
-  --accent:#237a85;--accent-fg:#fff;--accent-text:#7ccad1;
-  --z-bg:var(--s-bg);--z-surface:var(--s-surface);--z-surface2:var(--s-soft);
+  --accent:#2b8a96;--accent-fg:#fff;--accent-text:#74cbd4;
+  --z-bg:var(--s-bg);--z-surface:var(--s-bg);--z-surface2:var(--s-soft);
   --z-border:var(--s-line);--z-border2:var(--s-line-2);--z-default:var(--s-soft);
   --z-fg:var(--s-ink);--z-muted:var(--s-ink-2);--z-faint:var(--s-ink-3);
 }
-:root[data-theme="light"]{--accent:#1f7480;--accent-text:#1a6671}
+:root[data-theme="light"]{--accent:#0e6a76;--accent-text:#0e6370}
 
 /* 2) 뜻 이름 — 화면이 실제로 읽는 이름표 */
 :root{
@@ -19,16 +19,16 @@
   --tx:var(--z-fg);--tx2:var(--z-muted);--tx3:var(--z-faint);
   --ac:var(--accent-text);
   --ac2:color-mix(in oklab,var(--accent) 15%,transparent);   /* accent-soft */
-  --btn:var(--accent);
-  --ring:var(--accent);
+  --btn:var(--s-btn);
+  --ring:var(--s-ink);
   --wr:#e08b83;--gd:#d9b268;
   /* 3) 모양 — 반경·그림자·글자체 */
   --r-xs:6px;--r-sm:10px;--r-md:14px;--r-lg:18px;--r-full:10px;
   --sh-sm:none;
   --sh-md:var(--s-pop);
   --shadow:var(--sh-sm);--shadow2:var(--sh-md);
-  --font-sans:'Pretendard','Noto Sans KR',system-ui,sans-serif;
-  --font-display:'Pretendard','Noto Sans KR',system-ui,sans-serif;
+  --font-sans:var(--s-font);
+  --font-display:var(--s-font);
   /* 글자 크기 사다리(자료실이 쓴다) — 가장 작은 단계도 읽히게 */
   --fs-2xs:.8rem;--fs-xs:.84rem;--fs-sm:.89rem;--fs-md:.95rem;--fs-lg:1.04rem;--fs-xl:1.2rem;
   --lh-body:1.8;
@@ -39,7 +39,7 @@
   color-scheme:light;
   --bg:var(--z-bg);--sf:var(--z-surface);--sf2:var(--z-surface2);--bd:var(--z-border);--bd2:var(--z-border2);
   --tx:var(--z-fg);--tx2:var(--z-muted);--tx3:var(--z-faint);--ac:var(--accent-text);
-  --ac2:color-mix(in oklab,var(--accent) 12%,transparent);--btn:var(--accent);--ok:#188038;
+  --ac2:color-mix(in oklab,var(--accent) 12%,transparent);--btn:var(--s-btn);--ok:#188038;
   --wr:#b3453c;--gd:#9a7b3c;
   --sh-sm:none;
   --sh-md:var(--s-pop);
@@ -64,8 +64,8 @@ h1,h2,h3{text-wrap:balance;letter-spacing:-.022em}
 
 /* 버튼 — 주 버튼은 accent 채움, 보조는 외곽선, 반경 12px(칩·탭은 알약) */
 .btn,.bp,.bs,.reb,.land-btn,.tq-btn,.sv-btn,.rq-rel-btn,.hbtn,.cl-tab,.ld-seg-btn,.ab-btn{border-radius:var(--r-sm)}
-.bp,.reb,.ld-start,.ab-btn.pri{background:var(--btn);color:var(--accent-fg)}
-.bp:hover,.reb:hover,.ld-start:hover{background:color-mix(in oklab,var(--btn) 88%,white 12%)}
+.bp,.reb,.ld-start,.ab-btn.pri{background:var(--s-btn);color:var(--s-on-btn)}
+.bp:hover,.reb:hover,.ld-start:hover{background:color-mix(in oklab,var(--s-btn) 84%,var(--s-bg))}
 .bs,.land-btn,.hbtn,.cl-tab{background:transparent;color:var(--tx);border:1px solid var(--bd2)}
 .bs:hover,.land-btn:hover,.hbtn:hover,.cl-tab:hover{background:var(--sf2);color:var(--tx)}
 .ld-start{border-radius:var(--r-full)}
@@ -147,16 +147,11 @@ html,body{overflow-x:clip}
 
 /* 7) 글자 대비 보정 — 밝은 배경에서 흐려 안 보이던 글자 */
 :root{--okt:#81c995}
-:root[data-theme="light"]{--okt:#188038;--z-faint:oklch(0.5 0.02 255);--z-muted:oklch(0.42 0.02 255)}
+:root[data-theme="light"]{--okt:#188038;--z-faint:var(--s-ink-3);--z-muted:var(--s-ink-2)}
 .ld-tag-ko,.ld-tag,.ld-note{opacity:1}
 .ld-tag-ko{color:var(--tx2)}
-.tq-cl-n,.tq-cl-p{color:#0d1a2b;text-shadow:none}
-.tq-cl-p{opacity:.8}
-:root[data-theme="light"] .tq-cl-n,:root[data-theme="light"] .tq-cl-p{color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35)}
 .ld-brand,.ld-brand *{opacity:1}
 .ld-brand{color:var(--tx2)}
-/* 무역 칸 글자: 바탕색이 제각각이라 어두운 알약을 깔아 어디서나 읽히게 */
-.tq-cl-n,.tq-cl-p,:root[data-theme="light"] .tq-cl-n,:root[data-theme="light"] .tq-cl-p{color:#fff;background:rgba(10,18,30,.6);padding:0 .35em;border-radius:5px;text-shadow:none;opacity:1;width:fit-content;max-width:100%}
 
 /* 8) 전수조사 보정 — 크기·정렬·모양이 혼자 튀던 곳 ───────────────────── */
 /* 지오글 퀴즈 머리줄: 통계 칸이 카드처럼 커지던 것 → 아이콘 단추와 같은 높이의 알약 */

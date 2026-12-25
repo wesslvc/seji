@@ -64,11 +64,7 @@ function applyTheme(mode){
   document.documentElement.dataset.theme=mode;
   try{localStorage.setItem('seji_theme',mode);}catch(e){}
   const btn=document.getElementById('theme-toggle');
-  if(btn){
-    btn.innerHTML='<span data-ic="'+(mode==='light'?'moon':'sun')+'"></span>';
-    delete btn.firstElementChild.dataset.icDone;
-    injectIcons(btn);
-  }
+  if(btn)btn.textContent=mode==='light'?'어두운 화면':'밝은 화면';
 }
 function toggleTheme(){applyTheme(document.documentElement.dataset.theme==='light'?'dark':'light');}
 applyTheme(document.documentElement.dataset.theme||'light'); /* 버튼 아이콘을 head 인라인 스크립트가 정한 테마와 동기화 */
@@ -2282,6 +2278,8 @@ function _commitRes(){
      비트맵을 늘려 쓰던 저해상도 문제를 없앰. 이동이 다시 시작되면 _flushT가 되켠다. */
   _svgEl.classList.remove('map-moving');
 }
+/* 질문 칸이 지도 아래에 깔릴 때만 그 높이만큼 비운다. 넓은 화면에서는 왼쪽 패널에 있어 0 */
+function dockPad(d){return d&&d.offsetWidth>innerWidth*.6?d.clientHeight:0;}
 function applyT(){
   if(_tQueued)return;
   _tQueued=true;
@@ -3746,6 +3744,10 @@ function tqPackRelig(pool,dropSingles){
    무역구조 매칭 퀴즈 (수출구조 texp / 수입구조 timp)
    5개국 트리맵 ↔ 5개 국가명 선으로 잇기 · 3회 시도 후 정답 공개 · 틀린 나라 다시하기
    ════════════════════════════════════════════════════════════ */
+const HS_INK={};
+function hsInk(c){if(HS_INK[c])return HS_INK[c];const n=parseInt(c.slice(1).length===3?c.slice(1).replace(/./g,'$&$&'):c.slice(1),16);
+  const l=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4;}),y=.2126*l[0]+.7152*l[1]+.0722*l[2];
+  return HS_INK[c]=1.05/(y+.05)>=(y+.05)/.0555?'#fff':'#101213';}
 function hsColor(id){return HS_SEC_COLOR[String(Math.floor(id/100))]||'#777';}
 /* squarified treemap → [{x,y,w,h,i}] (i = index into values) */
 function treemapLayout(values,W,H){
@@ -3780,7 +3782,7 @@ function renderTreemap(el,cells){
   rects.forEach(r=>{
     const [id,share]=cells[r.i];
     const d=document.createElement('div'); d.className='tq-cell';
-    d.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${hsColor(id)}`;
+    d.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;background:${hsColor(id)};color:${hsInk(hsColor(id))}`;
     /* 두 줄이 다 들어갈 때만 이름과 값을 따로 쓴다. 낮은 칸은 한 줄로, 더 작은 칸은 대면 이름이 뜬다 */
     const nm=HS2_KO[String(id)]||id;d.title=nm+' '+share+'%';
     if(r.w>40&&r.h>=36)d.innerHTML=`<span class="tq-cl-n">${nm}</span><span class="tq-cl-p">${share}%</span>`;
@@ -4170,7 +4172,7 @@ function tqSubmit(){
     const _n=TQ.lockedCorrect?TQ.lockedCorrect.size:0;
     const _g=((diff==='M'||diff==='L')&&_n)?'맞은 '+_n+'개는 초록색 · ':'';
     tr.textContent = tradeHinted
-      ? (TQ.tries===1?_g+'💡 힌트를 참고해 다시 시도':'맞은 연결은 초록색 · 다시 시도')
+      ? (TQ.tries===1?_g+'힌트를 참고해 다시 시도':'맞은 연결은 초록색 · 다시 시도')
       : pieHinted
         ? (TQ.tries===1?_g+'다시 시도해 보세요':'맞은 연결은 초록색 · 다시 시도')
         : '틀렸어요 · 다시 시도 ('+TQ.tries+'/3)';
