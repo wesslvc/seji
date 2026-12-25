@@ -1,0 +1,215 @@
+/* metrofinder — SEORISAE UI 1.0
+   원래 스타일 뒤에 이어 붙인다. 순서: 원래 css → seorisae-ui.css → 이 파일.
+   노선도가 물건이다. 화면 전체가 노선도의 바탕이고 검색과 경로는 그 위에 얹힌다.
+   색은 노선에만 쓴다. 나머지는 먹색과 흰색. */
+:root,:root[data-theme="dark"]{
+  --bg:var(--s-bg);--surface:var(--s-rise);--sunk:var(--s-soft);--ink:var(--s-ink);--ink-2:var(--s-ink-2);--ink-3:var(--s-ink-3);
+  --line:var(--s-line);--hair:var(--s-line);--shadow:var(--s-pop);
+}
+:root[data-theme="dark"]{--good:#5cc79a;--warn:#e0b05c;--bad:#f0877a;--map-bg:#101113;--map-land:#17191c;--map-water:#1c2b37;--map-water-ink:#7f9db3;--map-ink:#f4f3f0;--map-dim:.18}
+:root[data-theme="light"]{--good:#12704a;--warn:#865400;--bad:#b93a28;--map-bg:#f3f2ef;--map-land:#fbfaf8;--map-water:#d8e6ee;--map-water-ink:#4f7890;--map-ink:#17181a}
+html,body{font-family:var(--s-font)}
+body{font-size:var(--s-body);letter-spacing:-.01em}
+:focus-visible{outline-offset:3px}
+
+/* ── 틀 ── */
+.stage{border:0}
+.stage::before{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:64px;background:linear-gradient(90deg,var(--bg),transparent);pointer-events:none}
+.top{padding-block:calc(18px + env(safe-area-inset-top)) 16px;gap:4px}
+.brand{gap:11px;font-size:1.0625rem;font-weight:650;letter-spacing:-.02em}
+.icon-btn{width:40px;height:40px;border-radius:99px}
+.refresh{height:40px;border-radius:99px;padding:0 12px;font-size:var(--s-small);font-variant-numeric:tabular-nums}
+.refresh .live-meta-dot{flex:none;width:7px;min-width:7px;height:7px}
+.btn{border:0;border-radius:99px;min-height:50px;padding:0 20px;font-size:1rem;font-weight:600;background:var(--s-soft);transition:background-color .25s ease,color .25s ease}
+.btn:hover{background:var(--s-press)}
+.btn-primary,.btn-primary:hover:not(:disabled){background:var(--s-btn);color:var(--s-on-btn);opacity:1}
+.btn-primary:disabled{background:var(--s-soft);color:var(--s-ink-3);opacity:1}
+
+/* ── 검색 ── */
+.search-box{border:0;border-radius:var(--s-r-2);background:var(--s-rise);transition:background-color .25s ease}
+.search-box:focus-within{background:var(--s-soft)}
+.field{height:56px;padding:0 66px 0 20px;gap:6px}
+.field+.field{border:0;background:linear-gradient(var(--s-line-2),var(--s-line-2)) 20px 0/calc(100% - 86px) 1px no-repeat;background-size:calc(100% - 86px) .5px}
+.field label{width:42px;font-size:var(--s-small);font-weight:500}
+.field input{font-size:1.0625rem;font-weight:600}
+.field input::placeholder{color:var(--s-ink-3)}
+.field-clear,.field-gps{width:30px;height:30px;border-radius:99px;background:none}
+.swap{border:0;background:var(--s-press);right:14px;color:var(--ink)}
+.search-actions{gap:8px;margin:10px 0 8px}
+.search-actions .btn:not(.btn-primary){width:50px;padding:0}
+.suggest{border:0;inset:calc(100% + 8px) 0 auto;border-radius:var(--s-r-2);padding:8px;background:var(--s-soft)}
+.suggest button{min-height:48px;padding:6px 14px;border-radius:16px;font-size:1rem}
+.suggest button[aria-selected=true],.suggest button:hover{background:var(--s-press)}
+.options{gap:14px;padding:4px 2px 20px}
+.seg{border-radius:99px;padding:4px;background:var(--s-soft)}
+.seg button{min-height:36px;padding:0 14px;border-radius:99px;font-size:var(--s-small);transition:color .25s ease,background-color .25s ease}
+.seg button[aria-checked=true],.seg button[aria-selected=true],:root[data-theme=dark] .seg button:is([aria-checked=true],[aria-selected=true]){background:var(--s-btn);color:var(--s-on-btn);box-shadow:none}
+
+/* ── 첫 화면 ── */
+.panel-body{display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--s-line) transparent}
+.panel-body{padding-top:12px;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
+.panel-body>*{flex:none}
+.panel-body::after{content:"SEORISAE UI 1.0";margin-top:auto;padding-top:32px;font-size:var(--s-tiny);font-weight:550;letter-spacing:.02em;color:var(--s-ink-3)}
+.intro-hint{margin-top:0;font-size:var(--s-body);line-height:1.65;color:var(--s-ink-2);text-wrap:pretty}
+.quick{border:0;margin-top:24px}
+.quick h2{padding:0 0 6px;font-size:var(--s-small)}
+.quick button{border:0;min-height:48px;margin:0 -14px;width:calc(100% + 28px);padding:0 14px;border-radius:16px;font-size:1rem;transition:background-color .25s ease}
+.quick button:hover{background:var(--s-soft)}
+.notice{border-radius:18px;background:var(--s-rise);padding:14px 18px;font-size:var(--s-small)}
+
+/* ── 경로 ── 고른 것은 크게, 나머지는 한 줄씩 */
+.route-item{border:0}
+.route-item+.route-item{border-top:1px solid var(--s-line)}
+.route-summary{padding:20px 0}
+.route-item.selected>.route-summary{padding-top:6px}
+.route-time{font-size:1.5rem;font-weight:650;letter-spacing:-.04em}
+.route-item.selected .route-time{font-size:2.5rem;font-weight:650;line-height:1.1}
+.route-arrive{font-size:var(--s-body)}
+.route-tag{font-size:var(--s-small);font-weight:600;color:var(--s-ink-2)}
+.route-tag-adopted,.route-tag-custom{padding:4px 11px;font-size:var(--s-tiny)}
+.route-tag-adopted{background:var(--s-btn);color:var(--s-on-btn)}
+.route-bar{gap:3px;height:12px;margin:14px 0 12px}
+.route-item.selected .route-bar{height:30px;margin:18px 0 14px}
+.route-bar>span{border-radius:6px;font-size:var(--s-tiny);font-weight:650}
+.route-item.selected .route-bar>span{border-radius:10px}
+.route-item:not(.selected) .route-bar>span{font-size:0}
+.route-meta{gap:2px 14px;font-size:var(--s-small)}
+
+/* ── 가는 길 ── */
+.timeline{padding:10px 0 26px}
+.tl-row{grid-template-columns:44px 14px minmax(0,1fr);column-gap:14px}
+.tl-time{font-size:var(--s-small);font-variant-numeric:tabular-nums}
+.tl-rail:before{width:6px;left:4px}
+.tl-rail:after{width:14px;height:14px;left:0;top:5px;border-width:4px}
+.tl-walk .tl-rail:before{left:6px;border-left:2px dotted var(--s-line-2)}
+.tl-main{padding-bottom:24px}
+.tl-walk .tl-main{padding-bottom:20px}
+.tl-station{font-size:1.0625rem;font-weight:650}
+.tl-station small{font-size:var(--s-small)}
+.tl-alight{font-size:var(--s-body)}
+.tl-wait{font-size:var(--s-small);font-weight:650}
+.tl-main p,.tl-sub{font-size:var(--s-small)}
+.tl-toggle{min-height:32px;margin-right:-8px;padding:0 8px;border-radius:99px;font-size:var(--s-small)}
+.tl-stops-list{border-radius:14px;padding:10px 14px;background:var(--s-rise);font-size:var(--s-small)!important}
+.tl-walk-pill{margin-top:4px;padding:0;background:none;border:0;border-radius:0;font-size:var(--s-small)}
+.tl-walk-tight,.tl-walking-now .tl-walk-pill{border:0;background:none}
+.tl-walking-now .tl-walk-pill,.tl-walking-now .tl-walk-pill :is(svg,b){color:var(--good)}
+.exp-pill,.tl-phase,.tl-done-pill,.tl-riding-pill{border-radius:99px;padding:2px 8px;font-size:var(--s-tiny);font-weight:600}
+.exp-local,.tl-phase-departed{background:none;color:var(--s-ink-3);padding-inline:0}
+.tl-phase-undeparted{border:0;padding-inline:0}
+.tl-riding-pill,.tl-phase-entering{background:var(--good);color:var(--s-bg)}
+.tl-phase-waiting,:root[data-theme=dark] .tl-phase-waiting{background:var(--s-press);color:var(--s-ink)}
+
+/* 다음 열차 — 면은 하나, 안은 줄로만 나눈다 */
+.tl-corridor{border:0;border-radius:18px;background:var(--s-rise);margin-top:12px;padding:6px}
+.tl-corridor-head{padding:8px 12px 4px;font-size:var(--s-tiny);font-weight:500}
+.tl-corridor-reset{border:0;background:var(--s-press);padding:5px 11px;font-size:var(--s-tiny)}
+.tl-corridor-list{gap:2px}
+.tl-corridor-item{border:0;background:none;border-radius:14px;padding:10px 12px;gap:10px;font-size:var(--s-small);transition:background-color .25s ease}
+.tl-corridor-btn:hover:not(:disabled),.tl-corridor-btn:active:not(:disabled){background:var(--s-soft)}
+.tl-corridor-boarded,.tl-corridor-boarded:hover:not(:disabled){border:0;background:var(--s-press)}
+.tl-corridor-role{min-width:44px;text-align:left;font-size:var(--s-tiny);font-weight:600}
+.tl-corridor-boarded .tl-corridor-role{color:var(--s-ink)}
+.tl-corridor-mid{flex-wrap:wrap;gap:2px 7px}
+.tl-corridor-eta b{font-size:var(--s-body);font-weight:650}
+.tl-corridor-eta small,.tl-corridor-rush,.tl-corridor-ride{font-size:var(--s-tiny)}
+.tl-corridor-earlier{opacity:1}
+.tl-corridor-more{min-height:38px;margin-top:2px;padding:0 10px;border-radius:14px;font-size:var(--s-tiny);font-weight:500}
+.tl-corridor-more:hover{background:var(--s-soft)}
+.tl-missed-note,.tl-undeparted,.tl-adopt-hint,.reroute-hint,.planb-cur-pos{font-size:var(--s-tiny)}
+.tl-undeparted{border-radius:99px;padding:5px 12px}
+.tl-adopt-row{margin-top:24px}
+.tl-adopt-btn{border:0;border-radius:99px;min-height:50px;background:var(--s-btn);color:var(--s-on-btn);font-size:1rem}
+.tl-adopt-btn.adopted{background:var(--s-soft);color:var(--ink)}
+
+/* ── 안내 중 ── */
+.adopted-box{position:relative;border:0;border-radius:var(--s-r-2);background:var(--s-rise);padding:16px 18px;margin-bottom:22px}
+.adopted-title{font-size:1rem}
+.adopted-title em{font-weight:650}
+.adopted-chip{border:0;background:var(--s-press);color:var(--ink);min-height:36px;padding:0 13px;font-size:var(--s-tiny)}
+.adopted-chip[aria-pressed=true]{background:var(--s-btn);color:var(--s-on-btn)}
+.adopted-chip-warn{background:color-mix(in srgb,var(--warn) 18%,var(--s-rise));color:var(--warn)}
+.adopted-close{position:absolute;top:9px;right:9px;width:36px;height:36px}
+.adopted-title{padding-right:36px}
+.adopted-close:hover{background:var(--s-press)}
+.adopted-sub{font-size:var(--s-small)}
+.adopted-alerts{gap:2px;margin-top:14px;padding-top:12px}
+.adopted-alerts-head,.adopted-alert-body span{font-size:var(--s-tiny)}
+.adopted-alert{border:0;background:none;padding:8px 0;font-size:var(--s-small)}
+.adopted-alert-body strong{font-weight:650}
+.adopted-switch{border-radius:99px;min-height:36px;padding:0 14px;background:var(--s-btn);color:var(--s-on-btn);font-size:var(--s-tiny)}
+.reroute-bar{border:0;margin-top:14px;padding-top:0}
+.reroute-bar-modal{border-radius:18px;padding:12px;background:var(--s-soft)}
+.field-compact{border:0;border-radius:99px;height:42px;padding:0 6px 0 16px;background:var(--s-press)}
+.field-compact label,.field-compact input{font-size:var(--s-small)}
+.reroute-go{height:42px;border-radius:99px;padding:0 16px;background:var(--s-btn);color:var(--s-on-btn);font-size:var(--s-small)}
+
+/* ── 노선도 위에 뜨는 것 ── */
+.map-tools{border:0;border-radius:99px;padding:5px;background:var(--s-rise);box-shadow:var(--s-pop);top:20px;right:20px}
+.map-tools button{border-radius:99px;transition:background-color .25s ease,color .25s ease}
+.map-tools button+button{border:0}
+.map-tools button[aria-pressed=true]{background:var(--s-btn);color:var(--s-on-btn)}
+.map-sheet,.map-pick-hint,.route-peek{border:0;background:var(--s-rise);border-radius:var(--s-r-2)}
+.map-sheet{padding:18px}
+.map-sheet-head strong{font-size:1.25rem;font-weight:650}
+.map-sheet-actions .btn{background:var(--s-press)}
+.map-sheet-actions .btn-primary{background:var(--s-btn)}
+.map-pick-hint{padding:9px 9px 9px 20px;border-radius:99px;font-size:var(--s-small)}
+.route-peek{padding:16px 20px}
+.route-peek strong{font-weight:650}
+.route-peek>span:not(.badges){font-size:var(--s-small)}
+.map-river-name{font-size:13px}
+.lbl{font-weight:550}
+.lbl-transfer,.lbl-route{font-weight:650}
+
+/* ── 갈아탈 다른 길 ── */
+.planb-sheet{border:0;border-radius:var(--s-r-3);padding:22px 20px 16px;background:var(--s-rise)}
+.planb-title strong{font-size:1.125rem;font-weight:650}
+.planb-title p,.converge-hub,.planb-option-sub{font-size:var(--s-small)}
+.converge{background:var(--s-soft);border-radius:20px;padding:16px 16px 14px}
+.converge-hub{border:0;background:var(--s-press);padding:4px 12px;font-weight:650}
+.converge-meta,.planb-option-time,.planb-pill,.planb-foot,.planb-map-btn{font-size:var(--s-tiny)}
+.converge-walk{background:var(--s-press)}
+.planb-option{border:0;border-radius:18px;padding:12px 8px 12px 14px}
+.planb-option.rec{background:var(--s-press)}
+.planb-option-name{font-size:1rem;font-weight:650}
+.planb-option-time b{font-weight:650}
+.planb-foot{border:0;padding-left:14px}
+
+/* ── 넓은 화면 ── */
+@media(min-width:960px){
+  .app .panel,.app[data-view=list] .panel{width:440px;padding:0 20px 0 var(--s-pad)}
+  .panel-body{margin:0 -20px 0 -40px;padding:12px 20px 24px 40px}
+  .app[data-view=map] .panel-body{display:flex}
+}
+
+/* ── 폰 ── 고르는 띠는 바닥에 하나 */
+@media(max-width:959px){
+  .top{padding-block:calc(10px + env(safe-area-inset-top)) 8px;margin-right:-8px}
+  .app.compact .trip{border:0;border-radius:99px;min-height:52px;padding:0 20px;margin-bottom:6px;background:var(--s-soft);font-size:1.0625rem;font-weight:650}
+  .trip-placeholder,.app.compact .trip-placeholder{font-size:1rem;font-weight:500;color:var(--s-ink-2)}
+  .app[data-view=map] .panel-body{display:none}
+  .panel-body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  .view-tabs{position:fixed;z-index:12;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));width:min(280px,100vw - 40px);height:var(--s-dock);margin:0;padding:5px;transform:translateX(-50%);background:var(--s-soft);box-shadow:var(--s-pop)}
+  .view-tabs::before{content:"";position:absolute;inset:5px auto 5px 5px;width:calc(50% - 5px);border-radius:99px;background:var(--s-btn);transition:transform .5s var(--s-ease)}
+  .view-tabs:has(button:nth-child(2)[aria-selected=true])::before{transform:translateX(100%)}
+  .view-tabs button,:root[data-theme] .view-tabs button:is([aria-selected=true],[aria-selected=false]){position:relative;min-height:0;height:100%;background:none;font-size:var(--s-body);font-weight:600}
+  .stage::before{inset:0 0 auto;width:auto;height:36px;background:linear-gradient(var(--bg),transparent)}
+  .stage .map-tools{top:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  .stage:not(:has(.route-peek)) .map-tools{bottom:calc(16px + env(safe-area-inset-bottom))}
+  .map-tools button{width:44px;height:44px}
+  .map-tools button+button{border:0}
+  .map-sheet,.map-pick-hint,.route-peek{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+  .app:has(.view-tabs) :is(.map-sheet,.map-pick-hint,.route-peek){bottom:calc(84px + env(safe-area-inset-bottom))}
+  .app:has(.view-tabs) .stage .map-tools{top:14px;bottom:auto;flex-direction:column}
+  .stage:has(.map-pick-hint) .map-tools{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .planb-sheet{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+
+/* ── 밝은 화면 ── 뜨는 면은 흰색으로 */
+:root[data-theme="light"] :is(.search-box:focus-within,.suggest,.view-tabs){background:var(--s-rise)}
+:root[data-theme="light"] .app.compact .trip{background:var(--s-rise)}
+:root[data-theme="light"] :is(.suggest button[aria-selected=true],.suggest button:hover,.tl-corridor-boarded,.tl-corridor-boarded:hover:not(:disabled),.planb-option.rec,.adopted-chip:not([aria-pressed=true],.adopted-chip-warn),.map-sheet-actions .btn:not(.btn-primary),.swap){background:var(--s-soft)}
+
+.planb-foot{flex-wrap:wrap}
+.planb-map-btn{white-space:nowrap}
