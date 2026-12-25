@@ -31,15 +31,14 @@ function abStatN(id){
 }
 /* 통계 id(STAT_SETS) → 전체 순위(AB_METRICS) */
 const AB_ST_MAP={rel_chr:'rel0',rel_isl:'rel1',rel_hin:'rel3',rel_bud:'rel2',
-  ric_prod:'rice',ric_exp:'riceGExp',ric_imp:'riceGImp',ric_cons:'riceCons',whe_cons:'wheatCons',cor_cons:'cornCons',
+  ric_prod:'rice',ric_exp:'riceGExp',ric_imp:'riceGImp',
   whe_prod:'wheat',whe_exp:'wheatGExp',whe_imp:'wheatGImp',
   cor_prod:'corn',cor_exp:'cornGExp',cor_imp:'cornGImp',
   liv_cat:'cattle',liv_shp:'sheep',liv_pig:'pig',
   enr_oil_p:'oilProd',enr_oil_x:'oilExp',enr_oil_m:'oilImp',enr_coa_p:'coalProd',enr_coa_x:'coalExp',enr_coa_m:'coalImp',
   enr_gas_p:'gasProd',enr_gas_x:'gasExp',enr_gas_m:'gasImp',
-  min_iron:'iron_ore',min_gold:'gold',min_silver:'silver',min_copper:'copper',min_cobalt:'cobalt',
-  min_manganese:'manganese',min_chromium:'chromium',min_bauxite:'bauxite',min_diamond:'diamond',min_tin:'tin',
-  crp_cof:'coffee',crp_ctn:'cotton',crp_cas:'cassava',crp_cca:'cocoa',crp_tea:'tea',crp_rub:'rubber',crp_pal:'palmOil',crp_suc:'sugarcane',crp_oli:'olive',crp_grp:'grape',crp_dat:'dates'};
+  min_iron:'iron_ore',min_copper:'copper',min_cobalt:'cobalt',min_bauxite:'bauxite',
+  crp_cof:'coffee',crp_ctn:'cotton',crp_cca:'cocoa',crp_tea:'tea',crp_rub:'rubber',crp_pal:'palmOil',crp_suc:'sugarcane',crp_oli:'olive',crp_grp:'grape'};
 /* 경계 접전 — N위와 N+1위의 값 차이가 이 비율보다 작으면, 자료 판본(FAO 수정치)이나 기준
    연도만 바뀌어도 상위권에 들고 빠지는 나라가 바뀐다. 채점은 그대로 하되 표시해 둔다. */
 const AB_ST_CLOSE=0.03, AB_ST_LEAD=1.5;
@@ -97,10 +96,13 @@ function abStatInit(){
       +'<button class="chip" data-m="judge">평가원형 판별 <em>어려움</em></button></div>'
       +'<div id="st-judge-box" hidden></div>':'')
     +'<div id="st-rank-box">'
+    +'<p class="rank-note">분야를 고르고, 상위권에 드는 나라를 순서 상관없이 적습니다.</p>'
+    +'<details class="st-how"><summary>몇 나라를 적나요?</summary>'
     +'<p class="rank-note">분야를 고르면 그 분야의 통계만 나옵니다. <b>상위권에 드는 나라</b>를 보기 없이 직접 적습니다. 순서는 상관없습니다 — '
     +'쌀·밀·옥수수·소·돼지·양·석유·석탄·천연가스의 생산·수출은 10개국, 수입과 종교는 5개국, 나머지는 3개국입니다.</p>'
     +'<p class="rank-note set-note">선두가 뒤를 1.5배 넘게 앞서는 통계는 이어서 <b>압도적 선두</b>(그래프에서 덩어리로 보이는 나라)를 적습니다. 몇 나라인지는 알려 주지 않고, '
     +'놓친 나라는 선두까지 답한 뒤에 엽니다. 상위권 경계가 3% 안으로 붙은 통계(<b>경계 접전</b>)는 판본에 따라 들고 빠지는 자리라 N+1위를 적어도 맞게 칩니다.</p>'
+    +'</details>'
     +'<div class="chips" id="st-cats">'
     +'<button class="chip on" data-c="">전체 '+pool.length+'</button>'
     +cats.map(c=>'<button class="chip" data-c="'+abEsc(c)+'">'+abEsc(c)+' '

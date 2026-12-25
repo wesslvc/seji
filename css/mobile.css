@@ -1,0 +1,106 @@
+/* 휴대폰 전용 배치 — 넓은 화면을 줄인 것이 아니라 손에 맞춰 따로 놓는다.
+   맨 마지막에 불러온다. 넓은 화면에서 숨길 것만 바깥에 둔다. */
+.rank-more{display:none}
+.st-how summary{cursor:pointer;color:var(--s-ink-2);min-height:40px;display:flex;align-items:center;list-style:none}
+.st-how summary::-webkit-details-marker{display:none}
+.st-how summary::after{content:"펼치기";margin-left:10px;color:var(--s-ink-3);font-size:var(--s-tiny)}
+.st-how[open] summary::after{content:"접기"}
+
+/* 바닥글 단추가 아래 막대 위로 비치지 않게 */
+#landing-overlay .g-tools :is(#theme-toggle,#fb-toggle){z-index:auto}
+
+/* 하천 — 점수를 다른 퀴즈와 같은 한 줄로 */
+.kr-header .stat.stat.stat{display:flex;flex-direction:row-reverse;align-items:baseline;gap:6px;height:auto;padding:0;background:none;border:0;border-radius:0}
+.kr-header .stat.stat .sl{font-size:.92rem;color:var(--tx2);text-transform:none;letter-spacing:0;margin:0}
+.kr-header .stat.stat .sv{font-size:1.2rem;font-weight:700}
+.kr-header .stats{display:flex;align-items:center;gap:18px}
+
+@media (max-width:900px){
+  .pc-only{display:none}
+  /* 로그인 단추는 첫 화면과 다른 층에 있어 스크롤을 따로 따라가게 한다 */
+  body:not(.in-session):not(:has(#wd-screen.on,#fb-screen.on)) #acct-chip{translate:0 calc(var(--hs,0)*-1px)}
+
+  /* ── 첫 화면 — 지구본은 작게, 고를 퀴즈가 바로 보이게 ── */
+  .hm-map{height:clamp(150px,24vh,220px)}
+  .g-zoom{display:none!important}
+  #hm-src{display:none}
+  .hm-fig figcaption{padding-bottom:6px}
+  #hm-leg b{display:none}
+  .hm-work>small,.hm-work .hm-ud{display:none}
+  .hm-work h2{margin:0 0 2px;font-size:1.375rem}
+  #hm-quiz{margin-top:10px}
+  #ld-start{scroll-margin-bottom:104px;flex:1}
+
+  /* ── 퀴즈 — 머리 두 줄을 얇게, 나가기는 왼쪽 ── */
+  :root{--qbar:50px}
+  body.in-session #act-tabs{padding:0 54px 0 6px;gap:4px}
+  #act-tabs>#act-home{order:-1;width:44px;height:44px;padding:0;justify-content:center;background:none}
+  #act-tabs>#act-home svg{font-size:1.2rem}
+  body.in-session header.qh,.kr-header,.tq-top{min-height:46px;height:46px;padding:0 6px 0 16px!important;border:0;background:none;flex-wrap:nowrap}
+  body.in-session header.qh .stats,.kr-header .stats{gap:14px;align-items:center;flex:1;display:flex;margin:0}
+  .kr-header .stat+.hicon{margin-left:auto}
+  header.qh .hicon,.kr-header .hicon,.tq-top .tq-hbtn{width:44px;height:44px;background:none!important;border:0!important;margin:0 -4px 0 0}
+  header.qh .stat+.hicon{margin-left:auto}
+  .tq-hbtn:first-of-type{margin-left:auto}
+  #ui-map .leg{display:none}
+  .info{top:10px;font-size:.9375rem}
+
+  /* 문제 칸은 늘 엄지 쪽에 */
+  #cq-box,#ctq-box,#rvc-box.on,#rv-q{border-radius:24px 24px 0 0!important}
+  #rvc-box.on{top:auto!important;bottom:0;left:0;right:0;transform:none;width:100%;animation:none;padding:16px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+  #rv-main{display:flex;flex-direction:column}
+  #rv-map{position:relative;inset:auto;flex:1;min-height:0}
+  #rv-q{position:static;transform:none;width:100%;border:0;background:var(--s-rise);box-shadow:none;padding:16px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+  #rv-q .bq-type input{height:50px;font-size:1rem}
+  #rvc-box .bq-neighbors,#rvc-box .rbq-meta,#rv-q .bq-dots,#ctq-box .bq-dots{justify-content:flex-start}
+  .rvc-found:empty{display:none}
+  .bq-q,.ctq-clue{text-align:left}
+  .bq-q{margin-bottom:6px}
+  .bq-foot{display:flex;align-items:center;gap:10px}.bq-foot .bq-fb{flex:1;text-align:left}
+  .bq-skip,#cq-box .bq-skip{min-height:44px;margin-left:auto!important}
+  #cq-box .cq-head .tq-hbtn,#ctq-box .cq-head .tq-hbtn{display:none}
+  #cq-chance-dots{right:18px;top:20px}
+  #pen-toggle{width:44px!important;height:44px!important}
+
+  /* 짝짓기 — 확인은 폭 가득 */
+  .tq-foot{gap:12px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px))!important}
+  .tq-foot .tq-btn{flex:1;justify-content:center;text-align:center;min-height:50px;font-size:1rem;border-radius:99px}
+
+  /* ── 자료 — 머리는 스크롤과 함께 올라가고 갈래 단추만 위에 남는다 ── */
+  .topbar{position:relative}
+  .topbar #theme-toggle,#ab-acct{min-width:44px!important;height:44px}
+  .topbar .tb-in nav a{min-height:44px;display:inline-flex;align-items:center}
+  .head p{display:none}
+  .head{padding:6px 0 10px}
+  #at-globe0{height:52vw}
+  /* 나라 — 이름 옆에 작은 지구본 */
+  .ct-ga{position:relative}
+  #at-globe{position:absolute;right:-8px;top:0;width:116px;height:116px;margin:0}
+  .ct-ga .ct-id{padding-right:104px;min-height:104px}
+  #atlas-view .ct-head{padding-top:0}
+  .at-tabbed .at-jump{position:sticky;top:0;z-index:20;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s-pad)*-1) 8px;padding:10px var(--s-pad);background:var(--s-bg)}
+  .at-tabbed .at-jump::-webkit-scrollbar{display:none}
+  .at-tabbed .at-jump a{flex:none;height:44px!important}
+  .at-tabbed .at-jump a.on{background:var(--s-btn);color:var(--s-on-btn)}
+  .at-tabbed .at-grp:not(.at-on){display:none}
+  .at-tabbed .at-grp{margin-top:10px!important}
+  .at-tabbed .at-gh{display:none}
+  .at-tabbed .at-grp>h4.sec:first-of-type{margin-top:8px}
+  .rank-scroll.cut .tbl tbody tr:nth-child(n+21){display:none}
+  .rank-scroll.cut .rank-more{display:block;width:100%;height:50px;margin-top:12px;border:0;border-radius:99px;background:var(--s-soft);color:var(--s-ink);font:inherit;font-weight:600}
+  .at-jump a.on .cn-ic{color:inherit}
+  /* 대륙·블록 순위표 — 옆으로 밀지 않게 한 품목을 두 줄로 */
+  .cn-rk thead{display:none}
+  .cn-rk,.cn-rk tbody{display:block}
+  .cn-rk tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--s-line)}
+  .cn-rk tr:last-child{border-bottom:0}
+  .cn-rk td{border:0;padding:0;white-space:normal}
+  .cn-rk td:nth-child(3){grid-row:2;text-align:left}
+  .cn-rk td:nth-child(4){grid-row:2}
+  /* 하천 정답 */
+  #rv-next-bar{position:static;transform:none;max-width:none;width:100%;border:0;border-radius:24px 24px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));background:var(--s-rise);box-shadow:none}
+  #rv-next-txt{flex:1;font-size:.9375rem}
+  #rv-next-bar .btn{min-height:48px}
+  /* 위키 — 두 단추가 같은 화살표라 헷갈리지 않게 */
+  #wd-back-btn{font-size:.9375rem;gap:6px;height:44px}
+}

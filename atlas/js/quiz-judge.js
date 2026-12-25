@@ -58,7 +58,6 @@ const AB_JG_GROUPS=[
   {fam:'곡물',kind:'item',ids:['ric_prod','whe_prod','cor_prod']},
   {fam:'곡물',kind:'item',ids:['ric_exp','whe_exp','cor_exp']},
   {fam:'곡물',kind:'item',ids:['ric_imp','whe_imp','cor_imp']},
-  {fam:'곡물',kind:'item',ids:['ric_cons','whe_cons','cor_cons']},
   {fam:'곡물',kind:'measure',ids:['ric_prod','ric_exp','ric_imp']},
   {fam:'곡물',kind:'measure',ids:['whe_prod','whe_exp','whe_imp']},
   {fam:'곡물',kind:'measure',ids:['cor_prod','cor_exp','cor_imp']},
@@ -70,10 +69,8 @@ const AB_JG_GROUPS=[
   {fam:'화석 연료',kind:'measure',ids:['enr_coa_p','enr_coa_x','enr_coa_m']},
   {fam:'화석 연료',kind:'measure',ids:['enr_gas_p','enr_gas_x','enr_gas_m']},
   {fam:'종교',kind:'item',pool:['rel_chr','rel_isl','rel_hin','rel_bud'],pick:3},
-  {fam:'광물',kind:'item',pool:['min_iron','min_gold','min_silver','min_copper','min_cobalt','min_chromium',
-    'min_manganese','min_bauxite','min_diamond','min_tin'],pick:3},
-  {fam:'작물',kind:'item',pool:['crp_cof','crp_ctn','crp_cas','crp_cca','crp_tea','crp_rub','crp_pal',
-    'crp_suc','crp_oli','crp_grp','crp_dat'],pick:3}
+  {fam:'광물',kind:'item',pool:['min_iron','min_copper','min_cobalt','min_bauxite'],pick:3},
+  {fam:'작물',kind:'item',pool:['crp_cof','crp_ctn','crp_cca','crp_tea','crp_rub','crp_pal','crp_suc','crp_oli','crp_grp'],pick:3}
 ];
 
 /* ── 교과서 서술로 굳은 성질 ──
@@ -124,19 +121,16 @@ const AB_JG_FACTS=[
 
   {one:'min_iron',t:'제철(철강) 공업의 주원료이다',fam:'광물'},
   {one:'min_bauxite',t:'알루미늄의 원료이다',fam:'광물'},
-  {one:'min_tin',t:'땜납과 통조림 깡통(양철)의 도금에 쓰인다',fam:'광물'},
 
   {one:'crp_cof',t:'열대 고원에서 많이 재배되며, 원두를 볶아 음료로 마신다',fam:'작물'},
   {one:'crp_tea',t:'잎을 가공해 음료로 마시는 기호 작물이다',fam:'작물'},
   {one:'crp_cca',t:'초콜릿의 주원료이다',fam:'작물'},
   {one:'crp_rub',t:'나무의 수액을 굳혀 타이어 등의 원료로 쓴다',fam:'작물'},
   {one:'crp_pal',t:'열매에서 짠 기름이 식용유·바이오 디젤의 원료가 된다',fam:'작물'},
-  {one:'crp_cas',t:'덩이뿌리를 열대 지역에서 주식으로 이용한다',fam:'작물'},
   {one:'crp_suc',t:'설탕과 바이오 에탄올의 원료로 쓰인다',fam:'작물'},
   {one:'crp_ctn',t:'면직물의 원료가 되는 섬유 작물이다',fam:'작물'},
   {one:'crp_oli',t:'지중해 연안에서 주로 재배되며, 열매로 기름을 짠다',fam:'작물'},
   {one:'crp_grp',t:'포도주(와인)의 원료이다',fam:'작물'},
-  {one:'crp_dat',t:'건조 기후 지역의 오아시스에서 주로 재배된다',fam:'작물'}
 ];
 
 /* ── 자료 ── */

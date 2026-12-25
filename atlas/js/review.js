@@ -13,7 +13,7 @@
    ══════════════════════════════════════════════════════════════════════════ */
 let AB_PENDING=null;   /* 다른 화면으로 넘어가서 시작할 문제 묶음 */
 
-const AB_WK={stat:'통계 순위',border:'접경국'};
+const AB_WK={stat:'통계 순위'};
 const AB_FK={country:'나라',metric:'순위 항목'};
 
 function abReviewInit(){
@@ -47,8 +47,8 @@ function abReviewAlive(w){
 
 function abReviewRender(){
   /* 없어진 문항(통계 항목을 줄였을 때 등)이 남긴 오답은 세지도 보이지도 않는다 */
-  const wrong=abSetLive('wrong').filter(abReviewAlive), fav=abSetLive('fav').filter(f=>AB_FK[f.k]);
-  const g={stat:[],border:[]};
+  const wrong=abSetLive('wrong').filter(abReviewAlive), fav=abSetLive('fav').filter(f=>AB_FK[f.k]&&(f.k!=='metric'||abMetric(f.id.split(':')[1])));
+  const g={stat:[]};
   wrong.forEach(w=>{if(g[w.k])g[w.k].push(w);});
   const live=Object.keys(g).filter(k=>g[k].length);
 
@@ -56,7 +56,7 @@ function abReviewRender(){
     +'<button class="on" data-t="wrong">오답 모아풀기 <em>'+wrong.length+'</em></button>'
     +'<button data-t="fav">즐겨찾기 <em>'+fav.length+'</em></button></div>';
 
-  h+='<p class="rv-note">통계 테스트와 접경국 쓰기에서 틀린 문항이 모입니다. 단원 퀴즈의 오답과는 따로 쌓입니다.'
+  h+='<p class="rv-note">통계 테스트에서 틀린 문항이 모입니다. 단원 퀴즈의 오답과는 따로 쌓입니다.'
     +((!window.abIsLoggedIn||!window.abIsLoggedIn())
       ? ' 지금은 <b>이 기기에만</b> 남습니다. 오른쪽 위에서 로그인하면 계정에 남아 '
         +'다른 기기에서도 이어집니다.' : '')
@@ -136,11 +136,6 @@ function abReviewRun(kind,items){
     if(!sets.length)return;
     AB_PENDING={kind:'stat',sets:sets};
     location.hash='#/stat';
-  }else if(kind==='border'){
-    const list=items.map(w=>w.id.slice(7)).filter(i=>BORDERS[i]);
-    if(!list.length)return;
-    AB_PENDING={kind:'border',list:list};
-    location.hash='#/border';
   }
 }
 /* 각 화면이 들어오면서 집어 간다 */

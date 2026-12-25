@@ -7,7 +7,6 @@ const AB_SCREENS={
   '/cont':  {el:'s-cont',   depth:0.24,  label:'대륙사면'},
   '/ranks': {el:'s-ranks',  depth:0.38,  label:'점심층'},
   '/stat':  {el:'s-stat',   depth:0.58,  label:'심해층'},
-  '/border':{el:'s-border', depth:0.78,  label:'심연층'},
   '/review':{el:'s-review', depth:0.66,  label:'되짚기'},
   '/clim':  {el:'s-clim',   depth:0.3,   label:'기후층'}
 };
@@ -23,6 +22,24 @@ function abScrollTo(id){
   let n=0;
   const again=()=>{t.scrollIntoView({block:'start'});if(++n<6)setTimeout(again,250);};
   setTimeout(again,120);
+}
+/* 갈래 단추 — 넓은 화면에서는 그 자리로 내려가고, 휴대폰에서는 고른 갈래만 남긴다.
+   한 나라가 1만 픽셀이 넘어 손가락으로 훑기 어려웠다. 고른 갈래는 다른 나라로 가도 이어진다 */
+let AB_JUMP='';
+function abJumpInit(view){
+  const bar=view.querySelector('.at-jump');if(!bar)return;
+  const as=[...bar.querySelectorAll('a')],key=a=>a.getAttribute('href').split('-').pop();
+  const pick=k=>as.forEach(a=>{const on=key(a)===k;a.classList.toggle('on',on);
+    document.getElementById(a.getAttribute('href').slice(1)).classList.toggle('at-on',on);
+    if(on)bar.scrollLeft=a.offsetLeft-bar.offsetLeft-16;});
+  view.classList.add('at-tabbed');
+  pick(as.some(a=>key(a)===AB_JUMP)?AB_JUMP:key(as[0]));
+  as.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();
+    if(innerWidth>900){abScrollTo(a.getAttribute('href').slice(1));return;}
+    AB_JUMP=key(a);pick(AB_JUMP);
+    const y=bar.previousElementSibling?bar.previousElementSibling.getBoundingClientRect().bottom+scrollY:0;
+    if(scrollY>y)scrollTo(0,y);
+    dispatchEvent(new Event('resize'));}));
 }
 function abGo(hash){
   const key=(hash||location.hash).replace(/^#/,'')||'/';
@@ -76,13 +93,8 @@ function abFlag(iso,px,cls){
     +'loading="lazy" width="'+px+'" height="'+Math.round(px*0.67)+'" '
     +'onerror="this.style.visibility=\'hidden\'">';
 }
-/* 속령을 셀지 말지 — 기본은 지오글이 정한 198개국만 */
-function abTerrOn(){return abLoad('terr',false);}
-function abTerrSet(v){abSave('terr',!!v);_abRankCache&&Object.keys(_abRankCache).forEach(k=>delete _abRankCache[k]);}
-function abPool(){
-  const on=abTerrOn();
-  return Object.keys(DICT_DATA).filter(i=>on||!abIsTerr(i));
-}
+/* 순위를 셀 때의 모집단 — 지오글이 정한 198개국. 속령은 세지 않는다 */
+function abPool(){return Object.keys(DICT_DATA).filter(i=>!abIsTerr(i));}
 
 /* ── 자잘한 도구 ── */
 function abEsc(s){return String(s==null?'':s)
@@ -114,3 +126,72 @@ function abShuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.rand
   document.addEventListener('pointerdown',show);
   addEventListener('scroll',hide,{passive:true,capture:true});
 })();
+
+/* 이름 → 나라 코드. 본편처럼 별칭(x)도 받는다 */
+function abFindIso(txt){
+  const t=String(txt||'').trim().toLowerCase().replace(/\s+/g,'');
+  if(!t)return null;
+  const tabs=[typeof COUNTRIES!=='undefined'?COUNTRIES:{},
+              typeof TERR_COUNTRIES!=='undefined'?TERR_COUNTRIES:{}];
+  for(const tab of tabs)for(const iso in tab){
+    const c=tab[iso];
+    const cand=[c.k,c.e,iso].concat(c.x||[]);
+    if(cand.some(v=>String(v).toLowerCase().replace(/\s+/g,'')===t))return iso;
+  }
+  return null;
+}
+/* 나라 이름 입력 + 자동완성 — 통계 테스트가 쓴다.
+   두세 글자만 쳐도 후보가 뜨고, Enter 는 첫 후보(또는 화살표로 고른 후보)를
+   넣는다. 이름을 끝까지 정확히 치지 않아도 되게 하려는 것.
+     submit(iso|null) — 못 찾으면 null
+   돌려주는 clear() 로 입력칸과 후보를 비운다. */
+function abNameCands(q){
+  const t=String(q||'').trim().toLowerCase().replace(/\s+/g,'');
+  if(!t)return [];
+  const hits=[];
+  const tabs=[typeof COUNTRIES!=='undefined'?COUNTRIES:{},
+              typeof TERR_COUNTRIES!=='undefined'?TERR_COUNTRIES:{}];
+  tabs.forEach((tab,ti)=>{for(const iso in tab){
+    if(ti&&tabs[0][iso])continue;
+    const c=tab[iso];
+    const names=[c.k,c.e].concat(c.x||[]).map(v=>String(v||'').toLowerCase().replace(/\s+/g,''));
+    /* 우리말 이름이 그 글자로 시작하는 것 → 다른 이름(영문·별칭)이 시작하는 것 →
+       중간에 든 것. 속령은 나라보다 뒤로 */
+    const head=names[0].startsWith(t), pre=head||names.some(v=>v.startsWith(t)),
+          mid=!pre&&names.some(v=>v.includes(t));
+    if(pre||mid)hits.push({iso:iso,score:(head?0:pre?1:3)+ti*2,k:String(c.k||'')});
+  }});
+  return hits.sort((a,b)=>a.score-b.score||a.k.length-b.k.length||a.k.localeCompare(b.k,'ko'))
+    .slice(0,6).map(h=>h.iso);
+}
+function abNameInput(inp,box,submit){
+  const st={list:[],at:0};
+  const paint=()=>{
+    if(!st.list.length){box.hidden=true;box.innerHTML='';return;}
+    box.innerHTML=st.list.map((iso,i)=>'<button type="button" class="st-sug-it'+(i===st.at?' on':'')
+      +'" data-iso="'+iso+'">'+abFlag(iso,18)+abEsc(abName(iso))+'</button>').join('');
+    box.hidden=false;
+  };
+  const sug=q=>{st.list=abNameCands(q);st.at=0;paint();};
+  inp.addEventListener('input',()=>sug(inp.value));
+  inp.addEventListener('keydown',e=>{
+    if(e.isComposing)return;               /* 한글 조합 중 Enter 는 글자 확정용이다 */
+    const n=st.list.length;
+    if(e.key==='ArrowDown'&&n){e.preventDefault();st.at=(st.at+1)%n;paint();}
+    else if(e.key==='ArrowUp'&&n){e.preventDefault();st.at=(st.at-1+n)%n;paint();}
+    else if(e.key==='Escape'){sug('');}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(!inp.value.trim())return;
+      const exact=abFindIso(inp.value);
+      const moved=st.at>0?st.list[st.at]:null;
+      submit(moved||exact||st.list[0]||null);
+    }
+  });
+  /* mousedown 에서 막아야 입력칸 포커스가 안 빠진다 */
+  box.addEventListener('mousedown',e=>{
+    const b=e.target.closest('[data-iso]');if(!b)return;
+    e.preventDefault();submit(b.dataset.iso);
+  });
+  return {clear(){inp.value='';sug('');}};
+}

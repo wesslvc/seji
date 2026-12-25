@@ -14,11 +14,12 @@
 <link rel="icon" type="image/svg+xml" href="img/geogl3.svg">
 <link rel="apple-touch-icon" href="img/geogl3-192.png">
 <script>(function(){try{var m=localStorage.getItem('g3_theme')||'dark';document.documentElement.dataset.theme=m;}catch(e){}})();</script>
-<link rel="stylesheet" href="css/main.css?v=in1">
+<link rel="stylesheet" href="css/main.css?v=ts2">
 <link rel="stylesheet" href="css/seorisae-ui.css?v=6">
-<link rel="stylesheet" href="css/tokens.css?v=m1">
-<link rel="stylesheet" href="css/site.css?v=m3">
-<link rel="stylesheet" href="css/inner.css?v=1">
+<link rel="stylesheet" href="css/tokens.css?v=ts2">
+<link rel="stylesheet" href="css/site.css?v=ts2">
+<link rel="stylesheet" href="css/inner.css?v=ts2">
+<link rel="stylesheet" href="css/mobile.css?v=ts2">
 </head>
 <body>
 <div id="landing-overlay" class="u-nature">
@@ -76,12 +77,6 @@
         <div class="ld-cont-hint" id="ld-cont-hint">선택하지 않으면 모든 대륙에서 출제</div>
       </div>
       <div class="ld-opt-sec">
-        <div class="ld-opt-t">국가 필터</div>
-        <label class="ld-chk"><input type="checkbox" id="ld-big">인구 40만+ 국가만 (소국 제외)</label>
-        <label class="ld-chk"><input type="checkbox" id="ld-noisle">섬나라 제외 (일본·인도네시아 등 주요 섬나라는 유지)</label>
-        <label class="ld-chk"><input type="checkbox" id="ld-terr">자치령 분리 (퀴라소·프랑스령 기아나 등)</label>
-      </div>
-      <div class="ld-opt-sec">
         <div class="ld-opt-t">출제 비율 <b id="ld-portion-val">100%</b></div>
         <input type="range" id="ld-portion" class="ld-portion-sl" min="0" max="5" step="1" value="5">
         <div class="ld-portion-ticks"><span>5</span><span>10</span><span>12.5</span><span>25</span><span>50</span><span>100</span></div>
@@ -98,21 +93,21 @@
         <table class="ld-score-tb">
           <tr><th>모드</th><th>점수</th></tr>
           <tr><td>나라 이름</td><td>국가당 1점</td></tr>
-          <tr><td>접경국 (하 · 지도)</td><td>국가당 1점</td></tr>
-          <tr><td>접경국 (중 · 입력)</td><td>국가당 3점</td></tr>
-          <tr><td>접경국 (상 · 모두 쓰기)</td><td>나라당 50% 2점 · 70% 5점 · 전부 9점</td></tr>
+          <tr><td>기후 (하·중)</td><td>2 · 4점</td></tr>
+          <tr><td>하천 (하·중)</td><td>3 · 5점</td></tr>
           <tr><td>종교 구성 (하·중·상)</td><td>1 · 2 · 3점</td></tr>
           <tr><td>에너지 구성 (하·중·상)</td><td>2 · 4 · 6점</td></tr>
-          <tr><td>수출구조 (하·중·상)</td><td>2 · 4 · 6점</td></tr>
-          <tr><td>수입구조 (하·중·상)</td><td>3 · 6 · 9점</td></tr>
-          <tr><td>한국지리 시·군</td><td>1점</td></tr>
+          <tr><td>수출 구조 (하·중·상)</td><td>2 · 4 · 6점</td></tr>
+          <tr><td>수입 구조 (하·중·상)</td><td>3 · 6 · 9점</td></tr>
+          <tr><td>우리나라 시·도</td><td>1점</td></tr>
           <tr><td>세계 도시 맞히기</td><td>위치 1점 + 이름 2점</td></tr>
         </table>
       </div>
     </div>
   </div>
 </div>
-<!-- ══════════ 하천 맞히기 ══════════ -->
+
+<!-- 하천 맞히기 -->
 <div id="rv-screen">
   <div class="kr-header">
     <div class="kr-title" id="rv-title">하천 맞히기</div>
@@ -131,14 +126,9 @@
 
     <div id="rv-q">
       <div class="bq-q" id="rv-q-text">하천 이름을 맞혀보세요</div>
-      <div class="bq-neighbors" id="rv-target-wrap" style="margin-bottom:.3rem"><span class="bq-nb rbq-target-tag" id="rv-target">—</span></div>
       <div class="bq-dots" id="rv-dots"><div class="bq-dot" id="rv-d0"></div><div class="bq-dot" id="rv-d1"></div><div class="bq-dot" id="rv-d2"></div></div>
       <div class="bq-type" id="rv-type" style="display:none">
         <input type="text" id="rv-gi" placeholder="하천 이름 입력... (예: 나일강)" autocomplete="off"/>
-      </div>
-      <div class="rv-actions" id="rv-draw-actions" style="display:none">
-        <button class="btn bs" type="button" onclick="rvClearDraw()">다시 그리기</button>
-        <button class="btn bp" type="button" onclick="rvJudge()">판정하기</button>
       </div>
       <div class="bq-foot">
         <div class="bq-fb" id="rv-fb"></div>
@@ -149,25 +139,6 @@
       <div id="rv-next-txt"></div>
       <button class="btn bp" type="button" onclick="rvNext()">다음 →</button>
     </div>
-  </div>
-</div>
-<!-- 하천 통과국(중) 질문 박스 — 세계지도 위 -->
-
-<!-- 하천 그리기(상) 질문 박스 — 세계지도 위 -->
-<div id="rvd-box">
-  <div class="bq-q">이 하천의 <b>경로를 세계지도에 직접 그려보세요</b></div>
-  <div class="bq-neighbors" style="margin-bottom:.15rem"><span class="bq-nb rbq-target-tag" id="rvd-target">—</span></div>
-  <div class="rvd-tools">
-    <button type="button" class="ld-chip on" id="rvd-pen" onclick="rvSetTool('pen')">&#9998; 그리기</button>
-    <button type="button" class="ld-chip" id="rvd-hand" onclick="rvSetTool('hand')">&#9995; 이동</button>
-  </div>
-  <div class="rv-actions" style="margin:.1rem 0 .35rem">
-    <button class="btn bs" type="button" onclick="rvClearDraw()">다시 그리기</button>
-    <button class="btn bp" type="button" onclick="rvJudge()">판정하기</button>
-  </div>
-  <div class="bq-foot">
-    <div class="bq-fb" id="rvd-fb"></div>
-    <button class="bq-skip" onclick="rvSkip()">건너뛰기</button>
   </div>
 </div>
 <!-- 기후 맞히기: 하단 그래프 카드 독 (배경 지도·핀 오버레이는 #ui-map 안에 있음 —
@@ -187,16 +158,12 @@
   <button class="btn bp" type="button" id="cq-next-btn" style="display:none" onclick="cqNextBatch()">다음 세트 →</button>
   <div id="cq-cards"></div>
   <div id="cq-l-panel" style="display:none">
-    <div class="bq-q">지도 위 <span class="bq-nb" id="cq-l-target">1번</span> 지점은 <b>어떤 쾨펜 기후</b>일까요?</div>
-    <div class="bq-type">
-      <input type="text" id="cq-l-input" placeholder="쾨펜 기호나 기후 이름 입력 (예: Cw, 지중해성기후...)" autocomplete="off"/>
-      <button class="btn bp" type="button" onclick="cqLSubmit()">확인</button>
-    </div>
+    <div class="bq-q">지도 위 <span class="bq-nb" id="cq-l-target">1번</span> 지점은 <b>어떤 기후</b>일까요?</div>
+    <div class="cq-l-opts" id="cq-l-opts"></div>
     <div class="bq-foot">
       <div class="bq-fb" id="cq-l-fb"></div>
       <button class="bq-skip" type="button" onclick="cqLSkip()">건너뛰기</button>
     </div>
-    <div class="cq-l-hint">Af 열대우림 · Am 열대몬순 · Aw 사바나 · BW 사막 · BS 스텝 · Cs 지중해성 · Cfa 온난습윤 · Cfb 서안해양성 · Cw 온대겨울건조 · Df 냉대습윤 · Dw 냉대겨울건조 · ET 툰드라 · EF 빙설</div>
   </div>
 </div>
 <!-- 세계 도시 맞히기: 하단 문제 독 (지도·점은 기후 맞히기와 같은 #cq-world-svg · #cq-pins-ov) -->
@@ -219,11 +186,11 @@
     <button class="bq-skip" type="button" id="ctq-skip" onclick="ctqSkip()">모르겠어요</button>
   </div>
 </div>
-<!-- 세지 위키 -->
+<!-- 지리 위키 -->
 <div id="wd-screen">
   <div class="wd-top">
     <button type="button" class="wd-back" onclick="wdClose()"><span data-ic="back"></span>처음으로</button>
-    <div class="wd-title"><span data-ic="dict"></span>세지 위키</div>
+    <div class="wd-title"><span data-ic="dict"></span>지리 위키</div>
     <div class="wd-top-acts">
       <button type="button" class="wd-rank-btn" onclick="wdOpenContribRanking()">기여 랭킹</button>
       <button type="button" class="wd-my-btn" id="wd-my-btn" style="display:none" onclick="wdOpenMyContribs()">내 기여</button>
@@ -283,6 +250,7 @@
   </div>
 </div>
 <!-- 하천 완료 -->
+<!-- 접경국/하천 정답 확인 바 (지도 리뷰) -->
 <div id="rv-end">
   <div class="rq-end-card">
     <h1>하천 맞히기 완료!</h1>
@@ -294,11 +262,6 @@
     <button class="reb" onclick="shareLastResult()">결과 자랑하기</button>
     <button class="reb secondary" onclick="runPendingReset();document.getElementById('rv-end').classList.remove('on')">다시 시작</button>
   </div>
-</div>
-<!-- 접경국/하천 정답 확인 바 (지도 리뷰) -->
-<div id="br-bar">
-  <div id="br-title">정답 확인</div>
-  <button class="btn bp" type="button" onclick="borderReviewDone()">다음 →</button>
 </div>
 <div id="act-tabs">
   <div class="act-tabs-scroll" id="act-tabs-list"></div>
@@ -333,38 +296,6 @@
     <button class="btn bp" id="rvc-next" type="button" style="display:none" onclick="rvNext()">다음 →</button>
   </div>
 </div>
-    <div id="bq-box">
-      <div class="bq-q" id="bq-q-text">아래 나라들과 <b>모두 접한</b> 나라를 지도에서 클릭하세요</div>
-      <div class="bq-dots"><div class="bq-dot" id="bq-d0"></div><div class="bq-dot" id="bq-d1"></div><div class="bq-dot" id="bq-d2"></div></div>
-      <div class="bq-neighbors" id="bq-neighbors"></div>
-      <div class="bq-type" id="bq-type" style="display:none">
-        <input type="text" id="bq-gi" placeholder="접한 나라 이름을 입력..." autocomplete="off"/>
-      </div>
-      <div class="bq-foot">
-        <div class="bq-fb" id="bq-fb"></div>
-        <button class="bq-skip" id="bq-skip" onclick="bqSkip()">건너뛰기</button>
-      </div>
-    </div>
-    <div id="rbq-box">
-      <div class="bq-q" id="rbq-q-text">이 나라와 접한 나라를 <b>모두</b> 입력하세요 <span style="font-size:.8rem;color:var(--tx2)">(한 나라씩)</span></div>
-      <div class="bq-neighbors" style="margin-bottom:.3rem">
-        <span class="bq-nb rbq-target-tag" id="rbq-target-name">—</span>
-      </div>
-      <div class="rbq-meta">
-        <div class="bq-dots"><div class="bq-dot" id="rbq-d0"></div><div class="bq-dot" id="rbq-d1"></div><div class="bq-dot" id="rbq-d2"></div></div>
-        <span class="rbq-progress" id="rbq-progress">0 / 0개</span>
-      </div>
-      <div class="bq-neighbors" id="rbq-found"></div>
-      <div class="bq-type" id="rbq-type">
-        <input type="text" id="rbq-gi" placeholder="접한 나라 이름 입력..." autocomplete="off"/>
-      </div>
-      <div class="bq-foot">
-        <div class="bq-fb" id="rbq-fb"></div>
-        <button class="bq-skip" id="rbq-skip" onclick="rbqSkip()">건너뛰기</button>
-      </div>
-    </div>
-    <svg id="draw-ov"><polyline id="rvd-line" points=""/></svg>
-    <div id="bq-flash"></div>
     <div id="ui-map"><svg id="cq-world-svg" viewBox="0 0 2754 1398"><path id="cq-world-path"/></svg><svg id="cq-pins-ov"></svg><svg xmlns="http://www.w3.org/2000/svg" id="world-svg" viewBox="0 0 2754 1398">
 	
 	
@@ -3483,7 +3414,7 @@
 
   <div id="ui-tip"></div>
   <div id="ui-popup"></div>
-  <div class="info">국가 클릭 → 이름 입력 &nbsp;·&nbsp; 드래그/스크롤 &nbsp;·&nbsp; 빈 엔터 → 랜덤</div>
+  <div class="info">나라를 누르고 이름을 씁니다<span class="pc-only"> &nbsp;·&nbsp; 빈 칸에서 엔터를 누르면 다음 나라</span></div>
   <div class="leg">
     <div class="li"><div class="ld" style="background:var(--land)"></div>미시도</div>
     <div class="li"><div class="ld" style="background:var(--c1)"></div>1번 정답</div>
@@ -4843,79 +4774,29 @@
 </div>
 
 <!-- 접경국 퀴즈 목록 -->
-<div id="bq-list-panel" class="rq-list-panel-like" style="position:fixed;inset:0;background:rgba(32,33,36,.5);z-index:800;display:none;align-items:center;justify-content:center">
-  <div class="cl-card">
-    <div class="cl-head">
-      <div>
-        <h2>접경국 퀴즈 목록</h2>
-        <div style="font-size:.851rem;color:var(--tx2);margin-top:.3rem">남은 나라: <span id="bql-rem-cnt">0</span></div>
-      </div>
-      <button class="cl-close" onclick="document.getElementById('bq-list-panel').classList.remove('on')"><span data-ic="close"></span></button>
-    </div>
-    <div class="cl-body"><div class="cl-grid" id="bql-grid"></div></div>
-  </div>
-</div>
 <!-- 역접경국 퀴즈 목록 -->
-<div id="rbq-list-panel" class="rq-list-panel-like" style="position:fixed;inset:0;background:rgba(32,33,36,.5);z-index:800;display:none;align-items:center;justify-content:center">
-  <div class="cl-card">
-    <div class="cl-head">
-      <div>
-        <h2>접경국 쓰기 목록</h2>
-        <div style="font-size:.851rem;color:var(--tx2);margin-top:.3rem">남은 나라: <span id="rbql-rem-cnt">0</span></div>
-      </div>
-      <button class="cl-close" onclick="document.getElementById('rbq-list-panel').classList.remove('on')"><span data-ic="close"></span></button>
-    </div>
-    <div class="cl-body"><div class="cl-grid" id="rbql-grid"></div></div>
-  </div>
-</div>
 <!-- 접경국 퀴즈 완료 -->
-<div id="bq-end">
-  <div class="rq-end-card">
-    <div class="ico" data-ic="border" style="display:flex;justify-content:center;color:var(--tx2)"></div>
-    <h1>접경국 퀴즈 완료!</h1>
-    <div class="esc" id="bq-escore">0%</div>
-    <div class="eg" style="grid-template-columns:1fr 1fr">
-      <div class="est"><div class="esv" style="color:var(--okt)" id="bq-e1">0</div><div class="esl">정답</div></div>
-      <div class="est"><div class="esv" style="color:var(--wr)" id="bq-e2">0</div><div class="esl">오답</div></div>
-    </div>
-    <button class="reb" onclick="shareLastResult()">결과 자랑하기</button>
-    <button class="reb secondary" onclick="runPendingReset();document.getElementById('bq-end').classList.remove('on')">다시 시작</button>
-    <button class="reb secondary" onclick="runPendingReset();document.getElementById('bq-end').classList.remove('on')">닫기</button>
-  </div>
-</div>
-<div id="rbq-end">
-  <div class="rq-end-card">
-    <div class="ico" data-ic="border" style="display:flex;justify-content:center;color:var(--tx2)"></div>
-    <h1>접경국 쓰기 완료!</h1>
-    <div class="esc" id="rbq-escore">0점</div>
-    <div class="eg" style="grid-template-columns:1fr 1fr">
-      <div class="est"><div class="esv" style="color:var(--okt)" id="rbq-e1">0</div><div class="esl">정답(접경국)</div></div>
-      <div class="est"><div class="esv" style="color:var(--wr)" id="rbq-e2">0</div><div class="esl">놓친 접경국</div></div>
-    </div>
-    <button class="reb" onclick="shareLastResult()">결과 자랑하기</button>
-    <button class="reb secondary" onclick="runPendingReset();document.getElementById('rbq-end').classList.remove('on')">다시 시작</button>
-  </div>
-</div>
+<script src="js/scope.js?v=ts2"></script>
+<script src="js/rivers-data.js?v=ts2"></script>
 <script src="js/data.js?v=20260917d"></script>
-<script src="js/rivers-data.js?v=20260917d"></script>
-<script src="js/climate-data.js?v=20261105b"></script>
+<script src="js/climate-data.js?v=ts2"></script>
 <script src="js/climate-map-data.js?v=20260917d"></script>
 <script src="js/home-map.js?v=1"></script>
 <script src="js/globe.js?v=2"></script>
-<script src="js/home.js?v=20261225g"></script>
-<script src="js/app.js?v=in1"></script>
-<script src="js/climate.js?v=20261225b"></script>
+<script src="js/home.js?v=ts2"></script>
+<script src="js/app.js?v=ts2"></script>
+<script src="js/climate.js?v=ts2"></script>
 <script src="js/city-data.js?v=3"></script>
-<script src="js/cityquiz.js?v=20261225b"></script>
+<script src="js/cityquiz.js?v=ts2"></script>
 <script src="js/pen.js?v=20261224b"></script>
 <script src="js/chipgrid.js?v=in1"></script>
 <script src="js/dict-data.js?v=20260923c"></script>
 <script src="js/flag-colors-data.js?v=20260917d"></script>
 <script src="js/flag-bg-data.js?v=20260917d"></script>
 <script src="js/wiki-style.js?v=20260917d"></script>
-<script src="js/dict.js?v=20261225c"></script>
+<script src="js/dict.js?v=ts2"></script>
 <!-- 계정 · 로그인 · 랭킹 (Cloudflare Worker /api) -->
-<script type="module" src="js/account.js?v=20261224b"></script>
+<script type="module" src="js/account.js?v=ts2"></script>
 
 </body>
 </html>

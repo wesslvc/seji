@@ -40,9 +40,6 @@ const ALLIANCE_DATA=[
   members:['au','bn','ca','cl','cn','hk','id','jp','kr','my','mx','nz','pg','pe','ph','ru','sg','tw','th','us','vn'],note:'21개 회원 경제(홍콩·타이완 포함)',hq:{city:'싱가포르',iso:'sg',ll:[1.29,103.85],note:'사무국'}},
  {id:'opec',name:'석유 수출국 기구',short:'OPEC',kind:'자원 카르텔',
   members:['dz','cg','gq','ga','ir','iq','kw','ly','ng','sa','ve'],note:'앙골라(2024년 1월)·아랍에미리트 탈퇴',hq:{city:'빈',iso:'at',ll:[48.21,16.37],note:'회원국이 아닌 오스트리아에 있습니다'}},
- {id:'gcc',name:'걸프 협력 회의',short:'GCC',kind:'지역 협력',members:['bh','kw','om','qa','sa','ae'],hq:{city:'리야드',iso:'sa',ll:[24.71,46.68]}},
- {id:'efta',name:'유럽 자유 무역 연합',short:'EFTA',kind:'자유 무역 협정',members:['is','li','no','ch'],hq:{city:'제네바',iso:'ch',ll:[46.21,6.14]}},
- {id:'andean',name:'안데스 공동체',short:'CAN',kind:'관세 동맹',members:['bo','co','ec','pe'],hq:{city:'리마',iso:'pe',ll:[-12.05,-77.04]}},
  {id:'nato',name:'북대서양 조약 기구',short:'NATO',kind:'군사 동맹',
   members:['al','be','bg','ca','hr','cz','dk','ee','fi','fr','de','gr','hu','is','it','lv','lt','lu','me','nl','mk','no','pl','pt','ro','sk','si','es','se','tr','gb','us'],hq:{city:'브뤼셀',iso:'be',ll:[50.88,4.42]},note:'핀란드 2023년·스웨덴 2024년 가입으로 32개국'},
  {id:'au',name:'아프리카 연합',short:'AU',kind:'지역 협력',
@@ -53,15 +50,7 @@ const ALLIANCE_DATA=[
   members:['br','ru','in','cn','za','eg','et','ir','ae','id'],hq:null,hqNote:'상설 본부 없음. 신개발은행(NDB)은 상하이에 있습니다',note:'브라질·러시아·인도·중국·남아공에 2024년 이집트·에티오피아·이란·아랍에미리트, 2025년 인도네시아 가입. 사우디아라비아는 초청만 받은 상태'},
  {id:'g20',name:'주요 20개국',short:'G20',kind:'선진·신흥국 협의체',
   members:['ar','au','br','ca','cn','fr','de','in','id','it','jp','kr','mx','ru','sa','za','tr','gb','us'],hq:null,hqNote:'상설 본부 없음. 의장국이 돌아가며 맡습니다',note:'19개국에 EU와 아프리카 연합(2023년 합류)이 함께합니다'},
- {id:'g7',name:'주요 7개국',short:'G7',kind:'선진국 협의체',members:['us','jp','de','gb','fr','it','ca'],hq:null,hqNote:'상설 본부 없음. 의장국이 돌아가며 맡습니다'},
- {id:'sco',name:'상하이 협력 기구',short:'SCO',kind:'지역 안보 협력',
-  members:['cn','ru','in','pk','kz','kg','tj','uz','ir','by'],hq:{city:'베이징',iso:'cn',ll:[39.93,116.43]},note:'이란 2023년·벨라루스 2024년 가입'},
- {id:'ecowas',name:'서아프리카 경제 공동체',short:'ECOWAS',kind:'지역 경제 공동체',
-  members:['bj','cv','ci','gm','gh','gn','gw','lr','ng','sn','sl','tg'],hq:{city:'아부자',iso:'ng',ll:[9.06,7.49]},note:'말리·부르키나파소·니제르는 2025년 1월 탈퇴'},
- {id:'saarc',name:'남아시아 지역 협력 연합',short:'SAARC',kind:'지역 협력',
-  members:['af','bd','bt','in','mv','np','pk','lk'],hq:{city:'카트만두',iso:'np',ll:[27.71,85.32]}},
- {id:'cis',name:'독립 국가 연합',short:'CIS',kind:'지역 협력',
-  members:['am','az','by','kz','kg','md','ru','tj','uz'],hq:{city:'민스크',iso:'by',ll:[53.9,27.56]},note:'옛 소련 나라들의 협의체입니다. 조지아(2009)·우크라이나(2018)는 탈퇴했고 투르크메니스탄은 준회원, 몰도바는 탈퇴 절차 중'}
+ {id:'g7',name:'주요 7개국',short:'G7',kind:'선진국 협의체',members:['us','jp','de','gb','fr','it','ca'],hq:null,hqNote:'상설 본부 없음. 의장국이 돌아가며 맡습니다'}
 ];
 const BLOC_BY_ISO={};
 BLOC_DATA.forEach(b=>b.members.forEach(i=>{(BLOC_BY_ISO[i]=BLOC_BY_ISO[i]||[]).push(b);}));

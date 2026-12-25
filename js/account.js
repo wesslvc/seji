@@ -286,8 +286,6 @@ function buildUI() {
       <div class="rank-tabs" id="acct-rank-cats">
         <button class="rank-tab on" data-cat="all">전체</button>
         <button class="rank-tab" data-cat="name">나라이름</button>
-        <button class="rank-tab" data-cat="border">접경국</button>
-        <button class="rank-tab" data-cat="rborder">접경국 쓰기</button>
         <button class="rank-tab" data-cat="religion">종교</button>
         <button class="rank-tab" data-cat="tenergy">에너지</button>
         <button class="rank-tab" data-cat="texp">수출구조</button>
@@ -780,7 +778,7 @@ function renderRanking() {
       const avg = Math.round((u.accs.reduce((a, b) => a + b, 0) / u.accs.length) * 10) / 10;
       const best = Math.round(Math.max(...u.accs) * 10) / 10;
       const p = (_rankProfs && _rankProfs[uid]) || {};
-      const sl = u.bestRow ? (u.bestRow.category === 'korea' ? '시·군' : scopeLabel(u.bestRow.scope)) : '';
+      const sl = u.bestRow ? (u.bestRow.category === 'korea' ? '한국' : scopeLabel(u.bestRow.scope)) : '';
       const sub = u.plays > 0 ? `${sl ? sl + ' · ' : ''}${u.plays}판` : '전체 응시 기준';
       return { id: uid, nickname: p.nickname, avatar_url: p.avatar_url, avg, best, val: (key === 'avg' ? avg : best), sub };
     }).sort((a, b) => b.val - a.val).slice(0, 100);
@@ -902,7 +900,7 @@ async function boot() {
   // 진행 중에 앱을 닫거나 백그라운드로 가면 즉시 서버에 저장 (디바운스 대기 없이)
 }
 
-/* ══════════ 세지 위키 (세계지리 사전 커뮤니티 편집) ══════════
+/* ══════════ 지리 위키 (세계지리 사전 커뮤니티 편집) ══════════
    '특징' 설명만 수정 제안 → 관리자 승인 후 반영. 그 외 정보는 댓글만 가능. */
 function wikiRequireLogin() {
   if (session) return true;
@@ -926,14 +924,14 @@ async function wikiMyEdits(iso) {
   let q = supabase.from('wiki_edits').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false });
   if (iso) q = q.eq('iso', iso);
   const { data, error } = await q;
-  if (error) { console.error('[세지위키] wikiMyEdits 실패:', error); return []; }
+  if (error) { console.error('[지리위키] wikiMyEdits 실패:', error); return []; }
   return data || [];
 }
 async function wikiPendingList() {
   await ensureSB();
   if (!supabase) return [];
   const { data, error } = await supabase.rpc('wiki_pending_edits');
-  if (error) { console.error('[세지위키] wiki_pending_edits 실패:', error); return []; }
+  if (error) { console.error('[지리위키] wiki_pending_edits 실패:', error); return []; }
   return data || [];
 }
 /* iso → {fact, nickname, avatarUrl} — 지금 위키에 반영 중인 설명 + 마지막 수정자 */
@@ -943,7 +941,7 @@ async function wikiApprovedFacts() {
   await ensureSB();
   if (!supabase) return {};
   const { data, error } = await supabase.rpc('wiki_facts_all');
-  if (error) { console.error('[세지위키] wiki_facts_all 실패:', error); return {}; }
+  if (error) { console.error('[지리위키] wiki_facts_all 실패:', error); return {}; }
   const map = {};
   (data || []).forEach((r) => { map[r.iso] = { fact: r.fact, nickname: r.user_nickname, avatarUrl: r.user_avatar, updatedAt: r.updated_at }; });
   _wikiFactsCache = map;
@@ -957,7 +955,7 @@ async function wikiFactHistory() {
   await ensureSB();
   if (!supabase) return {};
   const { data, error } = await supabase.rpc('wiki_fact_history_all');
-  if (error) { console.error('[세지위키] wiki_fact_history_all 실패:', error); return {}; }
+  if (error) { console.error('[지리위키] wiki_fact_history_all 실패:', error); return {}; }
   const map = {};
   (data || []).forEach((r) => {
     (map[r.iso] || (map[r.iso] = [])).push({ userId: r.user_id, nickname: r.nickname, avatarUrl: r.avatar_url, fact: r.proposed_fact, reviewedAt: r.reviewed_at });
@@ -995,7 +993,7 @@ async function wikiListComments(iso) {
   await ensureSB();
   if (!supabase) return [];
   const { data, error } = await supabase.rpc('wiki_comments_for', { p_iso: iso });
-  if (error) { console.error('[세지위키] wiki_comments_for 실패:', error); return []; }
+  if (error) { console.error('[지리위키] wiki_comments_for 실패:', error); return []; }
   return data || [];
 }
 async function wikiEditComment(id, body) {
@@ -1017,7 +1015,7 @@ async function wikiCommentCounts() {
   await ensureSB();
   if (!supabase) return {};
   const { data, error } = await supabase.rpc('wiki_comment_counts_all');
-  if (error) { console.error('[세지위키] wiki_comment_counts_all 실패:', error); return {}; }
+  if (error) { console.error('[지리위키] wiki_comment_counts_all 실패:', error); return {}; }
   const map = {};
   (data || []).forEach((r) => { map[r.iso] = Number(r.cnt); });
   _wikiCommentCountsCache = map;
@@ -1028,7 +1026,7 @@ async function wikiRecordView(iso) {
   await ensureSB();
   if (!supabase) return;
   const { error } = await supabase.rpc('wiki_record_view', { p_iso: iso });
-  if (error) { console.error('[세지위키] wiki_record_view 실패:', error); return; }
+  if (error) { console.error('[지리위키] wiki_record_view 실패:', error); return; }
   _wikiViewCountsCache = null;
 }
 /* iso → 조회수(위키 목록 정렬·상세 페이지 표시용) */
@@ -1038,7 +1036,7 @@ async function wikiViewCounts() {
   await ensureSB();
   if (!supabase) return {};
   const { data, error } = await supabase.rpc('wiki_view_counts_all');
-  if (error) { console.error('[세지위키] wiki_view_counts_all 실패:', error); return {}; }
+  if (error) { console.error('[지리위키] wiki_view_counts_all 실패:', error); return {}; }
   const map = {};
   (data || []).forEach((r) => { map[r.iso] = Number(r.views); });
   _wikiViewCountsCache = map;
@@ -1049,7 +1047,7 @@ async function wikiUserContributions(userId) {
   await ensureSB();
   if (!supabase) return [];
   const { data, error } = await supabase.rpc('wiki_user_contributions', { target_user: userId });
-  if (error) { console.error('[세지위키] wiki_user_contributions 실패:', error); return []; }
+  if (error) { console.error('[지리위키] wiki_user_contributions 실패:', error); return []; }
   return data || [];
 }
 

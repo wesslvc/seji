@@ -75,7 +75,7 @@ h1,h2,h3{text-wrap:balance;letter-spacing:-.022em}
   display:inline-flex;align-items:center;font-size:.871rem;font-weight:500}
 .chip:hover,.ld-chip:hover,.at-jump a:hover{background:var(--sf2);color:var(--tx)}
 .chip.on,.ld-chip.on{background:var(--accent);border-color:transparent;color:var(--accent-fg)}
-.chip.terr-sw{border-style:dashed}.chip.terr-sw.on{border-style:solid}
+
 .act-tab.on{background:var(--ac2);color:var(--ac)}
 .tag{padding:.28rem .75rem;font-weight:500}
 .wip{border-radius:var(--r-full);background:var(--ac2);color:var(--ac);border-color:transparent}

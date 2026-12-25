@@ -3,7 +3,7 @@
    grp: A=열대 B=건조 C=온대 D=냉대 E=한대(쾨펜 기후 대분류) / kop: 쾨펜 세부 기호("Dfa","BWh" 등, Köppen-Geiger
    Map v2 World 1991–2020 래스터에서 위경도로 직접 조회한 실측값) / ex: 1=17년 평가원 출제지(중·하 난이도 풀)
    ko: 한글 지명(120개 출제지만 보유, 나머지는 null → 영문 지명 표시) */
-const CLIMATE_LOC = CLIMATE.map(r=>({id:r[0],city:r[1],ko:r[2],cc:r[3],cont:r[4],lat:r[5],lon:r[6],grp:r[7],ex:r[8]===1,tmin:r[9],tmax:r[10],prec:r[11],kop:r[12]}));
+const CLIMATE_LOC = CLIMATE.map(r=>({id:r[0],city:r[1],ko:r[2],cc:r[3],cont:r[4],lat:r[5],lon:r[6],grp:r[7],ex:r[8]===1,tmin:r[9],tmax:r[10],prec:r[11],kop:r[12],cl:tsClim(r[12],r[2],r[5],r[6])}));
 /* COUNTRIES엔 없는(그린란드는 덴마크 영토로, 프랑스령 남방/남극지역은 별도 미등록) 코드 보정 */
 const CQ_CC_NAME_FIX={gl:'그린란드',tf:'프랑스령 남방·남극지역'};
 function cqCountryName(cc){return (COUNTRIES[cc]&&COUNTRIES[cc].k)||CQ_CC_NAME_FIX[cc]||cc.toUpperCase();}
@@ -85,58 +85,26 @@ function cqChartSVG(loc){
    새로 준다. 한 세트에서 5번을 다 쓰면 남은 그래프를 전부 정답 공개하고 "다음"
    버튼으로 넘어간다. 하는 애초에 1회 입력이라 기회 개념이 없다. */
 const CQ={diff:'M',pool:[],plan:[],roundIdx:0,cur:null,chances:5,saveKey:'cq_M_all',pts:0,cor:0,wr:0,attempted:0,recorded:false,isRetry:false};
-function cqPer(){return CQ.diff==='H'?8:CQ.diff==='L'?2:4;}
+function cqPer(){return CQ.diff==='L'?2:4;}
 const CQ_CHANCES=5;
 
 function cqDiffOf(filterKey){
   const dPart=(filterKey||'').split('_').find(p=>p.startsWith('cl'));
   const raw=dPart?dPart.slice(2):'M';
-  return raw==='H'?'H':raw==='L'?'L':'M';
+  return raw==='L'?'L':'M';
 }
 function cqPoolFor(filterKey,diffOverride){
   const parts=(filterKey||'').split('_');
   const contPart=parts.find(p=>/^[a-z]{2}(\+[a-z]{2})*$/.test(p)&&p!=='all');
   let conts=null;
   if(contPart)conts=new Set(contPart.split('+').map(c=>c.toUpperCase()));
-  const diff=diffOverride||cqDiffOf(filterKey);
-  return CLIMATE_LOC.filter(l=>{
-    if(l.cont==='AN')return false;
-    if(conts&&!conts.has(l.cont))return false;
-    if((diff==='M'||diff==='L')&&!l.ex)return false; /* 하·중: 17년 출제지 120개 풀 공유 */
-    return true;
-  });
-}
-/* 상 난이도: 한 게임은 100지점(10판)으로 끝나지만, 그 100개는 영구 기록되어
-   다음 게임부터 자동으로 아직 안 나온 지점을 이어서 준다(전체 1000+ 지점 풀을
-   여러 게임에 걸쳐 누적으로 다 돌게 됨). 기록 시점은 게임이 "끝났을 때"(결과창
-   도달)뿐 — 도중에 초기화하면 이번 게임은 누적에 반영되지 않는다. */
-const CQ_H_COVERED_KEY='cq_H_covered';
-function cqCoveredGet(){
-  try{return new Set(JSON.parse(localStorage.getItem(CQ_H_COVERED_KEY)||'[]'));}catch(e){return new Set();}
-}
-function cqCoveredAdd(ids){
-  if(!ids||!ids.length)return;
-  const s=cqCoveredGet();ids.forEach(id=>s.add(id));
-  try{localStorage.setItem(CQ_H_COVERED_KEY,JSON.stringify([...s]));}catch(e){}
-}
-function cqCoveredReset(){try{localStorage.removeItem(CQ_H_COVERED_KEY);}catch(e){}}
-function cqCoveredTotal(){return cqPoolFor('all','H').length;}
-function cqCoveredCommit(){
-  if(CQ.diff!=='H'||!CQ.plan.length)return;
-  const ids=[];
-  for(let i=0;i<CQ.roundIdx;i++){const r=CQ.plan[i];if(r)r.locs.forEach(l=>ids.push(l.id));}
-  if(CQ.cur&&CQ.cur.locs&&CQ.cur.resolvedSet)CQ.cur.locs.forEach((l,gi)=>{if(CQ.cur.resolvedSet.has(gi))ids.push(l.id);});
-  cqCoveredAdd(ids);
-}
-/* 상 난이도용 풀: 이미 누적 기록된 지점은 제외하고, 남은 게 한 게임(10판)도 안 되면
-   기록을 새로 한 바퀴 돌린다(전체 풀을 다 돌았다는 뜻이므로 처음부터 다시) */
-function cqPoolForGame(filterKey,diff){
-  const pool=cqPoolFor(filterKey,diff);
-  if(diff!=='H')return pool;
-  const covered=cqCoveredGet();
-  let remain=pool.filter(l=>!covered.has(l.id));
-  if(remain.length<10){cqCoveredReset();remain=pool;}
-  return remain;
+  /* 기본은 교과서 그래프에 가까운 지점(js/scope.js). 대륙을 골라 10곳이 안 되면
+     그 대륙의 시험 출제지로 채우되, 하는 고를 이름이 있는 기후만 쓴다 */
+  const inCont=CLIMATE_LOC.filter(l=>l.cont!=='AN'&&(!conts||conts.has(l.cont)));
+  const pool=inCont.filter(l=>TS_CLIM_OF[l.ko]);
+  if(pool.length>=10)return pool;
+  const easy=(diffOverride||cqDiffOf(filterKey))==='L';
+  return inCont.filter(l=>TS_CLIM_OF[l.ko]||(l.ex&&(!easy||TS.clim[l.cl])));
 }
 /* 시작 전 미리보기용 — 선택한 조건으로 최소 1판(10지점)이 가능한지 확인 */
 function cqEstimateRounds(filterKey){
@@ -145,11 +113,7 @@ function cqEstimateRounds(filterKey){
 }
 /* 4(온대)+2(온+냉+한)+2(열대)+2(전기후랜덤) = 10판 비율, 포션에 맞춰 축소 */
 function cqBuildPlan(pool,portion,diff){
-  /* 하·중: 17년 출제지 120개 전체를 12판(=120지점)으로 소화.
-     상: 한 게임은 10판(=100지점)까지만 — 전체 누적은 cqPoolForGame이 게임 간
-     남은 지점을 이어서 주는 방식으로 처리한다. */
-  const cap=(diff==='M'||diff==='L')?12:10;
-  const baseRounds=Math.min(cap,Math.floor(pool.length/10));
+  const baseRounds=Math.min(12,Math.floor(pool.length/10));
   if(baseRounds<1)return [];
   let totalRounds=Math.max(1,Math.round(baseRounds*(portion||1)));
   totalRounds=Math.min(totalRounds,baseRounds);
@@ -199,7 +163,7 @@ function cqBuildPlan(pool,portion,diff){
 function cqInit(filterKey){
   CQ.diff=cqDiffOf(filterKey);
   CQ.saveKey='cq_'+CQ.diff+'_'+(filterKey||'all');
-  const pool=cqPoolForGame(filterKey,CQ.diff);
+  const pool=cqPoolFor(filterKey,CQ.diff);
   const por=_portion(filterKey);
   CQ.pool=pool;
   CQ.plan=cqBuildPlan(pool,por,CQ.diff);
@@ -223,7 +187,7 @@ function cqReset(skipConfirm){
   if(skipConfirm!==true&&!confirm('기후 맞히기 진행 상황을 초기화할까요?'))return;
   localStorage.removeItem(CQ.saveKey);
   const por=_portion(SESSION.filterKey);
-  CQ.pool=cqPoolForGame(SESSION.filterKey,CQ.diff);
+  CQ.pool=cqPoolFor(SESSION.filterKey,CQ.diff);
   CQ.plan=cqBuildPlan(CQ.pool,por,CQ.diff);
   CQ.roundIdx=0;CQ.pts=0;CQ.cor=0;CQ.wr=0;CQ.attempted=0;CQ.chances=CQ_CHANCES;CQ.recorded=false;CQ.cur=null;
   if(SESSION.cur==='climate')cqShowRound();
@@ -409,16 +373,15 @@ function cqResolveGraph(gi,ok,li){
   }
 }
 
-/* ══════════ 하(下): 지점 → 쾨펜 기호 입력 ══════════
-   그래프-핀 매칭이 아니라, 지도 위에 지점을 하나씩만 보여주고
-   그 지점의 쾨펜 기후 기호(Dfa, BWh, Cs 등)를 직접 입력하게 한다.
-   (10개를 한꺼번에 지도에 뿌리지 않고, 한 문제 = 핀 하나) */
+/* ══════════ 하(下): 지점 → 기후 이름 고르기 ══════════
+   지도 위에 지점을 하나씩 보여주고 열 가지 기후 이름 가운데 하나를 고르게 한다. */
 function cqLShowRound(){
   const round=CQ.plan[CQ.roundIdx];
   CQ.cur={locs:round.locs, cat:round.cat, matched:{}, resolvedSet:new Set(), activeGi:0};
-  cqLRenderCurrentPin();
-  cqUpdateProgress();
+  /* 보기를 먼저 깔아야 칸 높이가 정해지고, 그래야 점이 남은 지도 한가운데 온다 */
   cqLShowActive();
+  cqUpdateProgress();
+  cqLRenderCurrentPin();
 }
 /* 현재 문제의 핀 하나만 지도에 표시 (이전 지점은 지움) */
 function cqLRenderCurrentPin(){
@@ -452,50 +415,21 @@ function cqLShowActive(){
   const gi=CQ.cur.activeGi;
   const t=document.getElementById('cq-l-target');
   if(t)t.textContent=(gi+1)+'번 지점';
-  const inp=document.getElementById('cq-l-input');
-  if(inp){inp.value='';setTimeout(()=>{try{inp.focus();}catch(e){}},30);}
+  const box=document.getElementById('cq-l-opts');
+  if(!box.children.length){
+    box.innerHTML=Object.keys(TS.clim).map(n=>'<button type="button" class="ld-chip" data-n="'+n+'">'+n+'</button>').join('');
+    box.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)cqLPick(b.dataset.n);});
+  }
+  box.querySelectorAll('.ld-chip').forEach(b=>b.classList.remove('ok','ng'));
   const fb=document.getElementById('cq-l-fb');if(fb){fb.textContent='';fb.className='bq-fb';}
 }
-/* 쾨펜 세부기호 뒷자리(강수·기온 세분류)까지 정확히 맞히긴 어려우므로,
-   앞 2글자(대분류+강수 패턴)만 맞아도 정답 처리 — "Cwa"의 정답에 "Cw"만 써도 인정 */
-function cqKopPrefixOk(val,kop){
-  const v=val.toLowerCase().replace(/\s+/g,'');
-  return v.length>=2&&kop.toLowerCase().startsWith(v);
-}
-/* 기후 이름으로도 답할 수 있게 — 교과서에서 흔히 쓰는 명칭 ↔ 쾨펜 기호 대응 */
-const CQ_KOP_NAMES=[
-  {n:['열대우림','열대우림기후'],m:k=>k==='Af'},
-  {n:['열대몬순','열대몬순기후','몬순기후'],m:k=>k==='Am'},
-  {n:['사바나','사바나기후','열대초원기후','열대사바나기후'],m:k=>k==='Aw'||k==='As'},
-  {n:['사막기후','사막'],m:k=>k.startsWith('BW')},
-  {n:['스텝기후','스텝'],m:k=>k.startsWith('BS')},
-  {n:['지중해성기후','지중해기후'],m:k=>/^[CD]s/.test(k)},
-  {n:['서안해양성기후','해양성기후'],m:k=>k==='Cfb'||k==='Cfc'},
-  {n:['온난습윤기후','온대습윤기후','습윤아열대기후','아열대기후','아열대습윤기후'],m:k=>k==='Cfa'},
-  {n:['온대겨울건조기후','온대동계건조기후','온대계절풍기후','온대하계다우기후'],m:k=>/^Cw/.test(k)},
-  {n:['냉대습윤기후','냉대다습기후','냉대기후'],m:k=>/^Df/.test(k)},
-  {n:['냉대겨울건조기후','냉대동계건조기후'],m:k=>/^Dw/.test(k)},
-  {n:['툰드라기후','툰드라'],m:k=>k==='ET'},
-  {n:['빙설기후','만년설기후','한대기후'],m:k=>k==='EF'},
-  {n:['고산기후','열대고산기후'],m:k=>k==='Cfb'||k==='Cwb'},
-];
-function cqKopNameOk(val,kop){
-  const v=val.trim().replace(/\s+/g,'');
-  const entry=CQ_KOP_NAMES.find(e=>e.n.includes(v));
-  return entry?entry.m(kop):false;
-}
-function cqLCheckAnswer(val,kop){
-  return cqKopPrefixOk(val,kop)||cqKopNameOk(val,kop);
-}
-function cqLSubmit(){
+function cqLPick(name){
   if(!CQ.cur)return;
   const gi=CQ.cur.activeGi;
   if(CQ.cur.resolvedSet.has(gi))return;
-  const inp=document.getElementById('cq-l-input');if(!inp)return;
-  const val=inp.value.trim();
-  if(!val)return;
-  const loc=CQ.cur.locs[gi];
-  cqLResolve(gi,cqLCheckAnswer(val,loc.kop));
+  const ok=name===CQ.cur.locs[gi].cl;
+  if(!ok)document.querySelector('#cq-l-opts [data-n="'+name+'"]').classList.add('ng');
+  cqLResolve(gi,ok);
 }
 function cqLSkip(){
   if(!CQ.cur)return;
@@ -510,21 +444,22 @@ function cqLResolve(gi,ok){
   CQ.attempted++;
   const pts=ok?cqPer():0;
   CQ.pts+=pts;if(ok){CQ.cor++;if(typeof playCorrectSound==='function')playCorrectSound();}else{CQ.wr++;if(typeof playWrongSound==='function')playWrongSound();}
+  const right=document.querySelector('#cq-l-opts [data-n="'+loc.cl+'"]');if(right)right.classList.add('ok');
   const pinEl=document.querySelector('#cq-pins-ov .cq-pin[data-li="'+gi+'"]');
   if(pinEl){
     pinEl.classList.remove('active');pinEl.classList.add(ok?'ok':'ng');
     const t=pinEl.querySelector('text');
-    if(t){t.textContent=loc.kop;t.classList.add('side');t.setAttribute('x','13');}
+    if(t){t.textContent=loc.cl;t.classList.add('side');t.setAttribute('x','13');}
   }
   const fb=document.getElementById('cq-l-fb');
-  if(fb){fb.textContent=ok?'정답! '+loc.kop:'정답은 '+loc.kop+' · '+cqLocLabel(loc);fb.className='bq-fb '+(ok?'ok':'ng');}
+  if(fb){fb.textContent=(ok?'정답! ':'정답은 ')+loc.cl+' · '+cqLocLabel(loc);fb.className='bq-fb '+(ok?'ok':'ng');}
   cqUpdateProgress();cqSaveState();
   if(CQ.cur.resolvedSet.size>=CQ.cur.locs.length){
-    setTimeout(cqAdvanceBatch,900);
+    setTimeout(cqAdvanceBatch,1300);
   }else{
     const next=CQ.cur.locs.findIndex((l,i)=>!CQ.cur.resolvedSet.has(i));
     CQ.cur.activeGi=next;
-    setTimeout(()=>{cqLRenderCurrentPin();cqLShowActive();},900);
+    setTimeout(()=>{cqLRenderCurrentPin();cqLShowActive();},1300);
   }
 }
 
@@ -582,11 +517,18 @@ function cqRenderPins(){
 }
 function cqPinsRender(){
   const svg=document.getElementById('cq-pins-ov');if(!svg)return;
-  svg.querySelectorAll('.cq-pin').forEach(g=>{
-    const mx=+g.dataset.mx,my=+g.dataset.my;
-    const sx=mx*_s+_x, sy=my*_s+_y;
-    g.setAttribute('transform','translate('+sx.toFixed(1)+','+sy.toFixed(1)+')');
-  });
+  const P=[...svg.querySelectorAll('.cq-pin')].map(g=>({g,x:+g.dataset.mx*_s+_x,y:+g.dataset.my*_s+_y}));
+  /* 가까운 번호끼리 겹치면 살짝 벌린다 — 손끝으로 골라 누를 수 있어야 한다. 도시 점은 돋보기가 따로 있다 */
+  if(P.length<=12&&P[0]&&!P[0].g.classList.contains('ct-pin')){
+    const D=isMobile?25:30;
+    for(let k=0;k<8;k++)for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const a=P[i],b=P[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+      if(d>=D)continue;
+      if(d<.5){dx=1;dy=0;d=1;}
+      const m=(D-d)/2/d;a.x-=dx*m;a.y-=dy*m;b.x+=dx*m;b.y+=dy*m;
+    }
+  }
+  P.forEach(p=>p.g.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+')'));
 }
 function cqFitToPins(){
   if(!CQ.cur)return;
@@ -599,10 +541,8 @@ function cqFitToPins(){
   let minY=Math.min(...pts.map(p=>p[1])),maxY=Math.max(...pts.map(p=>p[1]));
   const bw=(maxX-minX)*1.5+140, bh=(maxY-minY)*1.5+140;
   const wScale=mw.clientWidth/Math.max(bw,120), hScale=availH/Math.max(bh,90);
-  /* 세로로 긴 모바일 화면은 핀 세트의 가로 폭에 맞추면 세로 공간이 크게 남는다(세계지도는
-     가로가 훨씬 긴 형태라서). PC처럼 두 축 중 더 빡빡한 쪽에 맞추는 대신, 기하평균 쪽으로
-     당겨써서 화면을 더 채운다 — 화면 밖으로 나가는 핀은 패닝으로 찾으면 된다. */
-  let ns=isMobile?Math.min(Math.sqrt(wScale*hScale),hScale):Math.min(wScale,hScale);
+  /* 휴대폰은 여백을 줄이되 핀이 모두 화면 안에 들어오게 한다 */
+  let ns=isMobile?Math.min((mw.clientWidth-64)/Math.max(maxX-minX,60),(availH-48)/Math.max(maxY-minY,40)):Math.min(wScale,hScale);
   ns=Math.min(Math.max(ns,Math.min(mw.clientWidth/SW,availH/SH)),9);
   _s=ns;_x=mw.clientWidth/2-((minX+maxX)/2)*ns;_y=availH/2-((minY+maxY)/2)*ns;
   applyT();
@@ -612,12 +552,11 @@ function cqFitToPins(){
 function cqEnd(){
   const el=document.getElementById('cq-end');if(!el)return;
   const done=CQ.attempted;
-  cqCoveredCommit();
   document.getElementById('cq-escore').textContent=CQ.pts+'점';
   document.getElementById('cq-e1').textContent=CQ.cor;
   document.getElementById('cq-e2').textContent=CQ.wr;
   el.classList.add('on');
-  const ttl='기후 맞히기 · '+({L:'하',M:'중',H:'상'}[CQ.diff]||'중');
+  const ttl='기후 맞히기 · '+(CQ.diff==='L'?'하':'중');
   window._lastResult={title:ttl,score:CQ.pts+'점',
     rows:[['정답',CQ.cor,'#81c995'],['오답',CQ.wr,'#f28b82'],['진행',done,'#9aa0a6']]};
   if(!CQ.recorded&&done){CQ.recorded=true;cqSaveState();
@@ -629,10 +568,6 @@ function cqFinishNow(){
   cqEnd(); /* 진행 중인 라운드의 미해결 그래프는 강제 채점하지 않고 지금까지 맞춘 것만 집계 */
 }
 
-(function(){
-  const inp=document.getElementById('cq-l-input');
-  if(inp)inp.addEventListener('keyup',function(e){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();cqLSubmit();}});
-})();
 /* 모바일 가상 키보드가 열리면 지도 가용 높이(availH)가 줄어드는데, 핀 확대/중앙 정렬은
    그 순간의 높이로 한 번만 계산돼 있어 키보드가 화면을 가리는 것처럼 보인다.
    뷰포트가 바뀔 때마다(키보드 열림/닫힘 포함) 다시 맞춰서 핀이 항상 보이게 한다. */

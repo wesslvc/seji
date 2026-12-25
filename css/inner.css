@@ -165,7 +165,7 @@ body .grid.at-blocs>.stat.stat.stat.stat.stat{grid-column:span 6}
 .tq-map-card{border-radius:20px!important}.tq-name{border-radius:16px!important}
 @media (min-width:901px){.tq-legend.two{display:grid!important;grid-template-columns:1fr 1fr;gap:1px 26px;max-width:none}.tq-legend.two .tq-lg-row{max-width:none}}
 @media (max-width:900px){.tq-legend.two .tq-lg-row:nth-child(n+5){display:none}}
-:is(#rvc-box,#bq-box,#rbq-box,#ctq-box){border:0!important;border-radius:24px!important;background:var(--s-rise)!important}
+:is(#rvc-box,#ctq-box){border:0!important;border-radius:24px!important;background:var(--s-rise)!important}
 .cq-pbar{fill:var(--rain)}.cq-tline{stroke:var(--c4)}.cq-tdot{fill:var(--c4)}
 
 /* 위키 나라 화면 — 자료실의 나라 화면과 같은 짜임 */
@@ -225,3 +225,12 @@ body .grid.at-blocs>.stat.stat.stat.stat.stat{grid-column:span 6}
 }
 .tq-cell{padding:3px 8px!important}.tq-cell:has(.tq-cl-p){padding:7px 9px!important}
 .tq-name{min-height:44px;display:flex!important;align-items:center;justify-content:center}
+
+/* 기후 '하' — 기후 이름 열 가지 가운데 고르기 */
+.cq-l-opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.cq-l-opts .ld-chip.ok{background:var(--s-ok,#72d797);color:#101113}
+.cq-l-opts .ld-chip.ng{background:#ff7d68;color:#101113}
+@media (max-width:900px){
+  .cq-l-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .cq-l-opts .ld-chip{height:44px;min-width:0;padding:0 4px;font-size:.875rem}
+}

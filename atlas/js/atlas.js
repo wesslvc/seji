@@ -11,15 +11,7 @@ function abAtlasInit(){
   const chips=document.getElementById('atlas-cont');
   const cats=[['','전체']].concat(Object.keys(CONT_NAME).map(k=>[k,CONT_NAME[k]]));
   chips.innerHTML=cats.map(([k,n])=>
-    '<button class="chip'+(k===''?' on':'')+'" data-c="'+k+'">'+n+'</button>').join('')
-    +'<span class="chip-gap"></span>'
-    +'<button class="chip terr-sw'+(abTerrOn()?' on':'')+'" id="atlas-terr">속령 포함</button>';
-  document.getElementById('atlas-terr').addEventListener('click',function(){
-    abTerrSet(!abTerrOn());
-    this.classList.toggle('on',abTerrOn());
-    abAtlasList();
-    if(typeof abRankList==='function'){abRankList();abRankView();}
-  });
+    '<button class="chip'+(k===''?' on':'')+'" data-c="'+k+'">'+n+'</button>').join('');
   chips.addEventListener('click',e=>{
     const b=e.target.closest('.chip');if(!b)return;
     AB_ATLAS.cont=b.dataset.c;
@@ -47,7 +39,7 @@ function abAtlasList(){
   const q=AB_ATLAS.q.toLowerCase();
   const rows=abPool().filter(iso=>{
     if(AB_ATLAS.cont&&abCont(iso)!==AB_ATLAS.cont)return false;
-    if(!q)return true;
+    if(!q)return TS.c.has(iso); /* 목록은 주요 나라만, 검색은 모든 나라 */
     const c=COUNTRIES[iso]||TERR_COUNTRIES[iso]||{};
     const d=DICT_DATA[iso]||{};
     return (c.k||'').includes(q)||(c.e||'').toLowerCase().includes(q)
@@ -58,7 +50,7 @@ function abAtlasList(){
     const d=DICT_DATA[iso]||{};
     return '<button class="pick" data-iso="'+iso+'">'
       +abFlag(iso,26)
-      +'<span><span class="pick-k">'+abEsc(abName(iso))+(abIsTerr(iso)?'<em>속령</em>':'')+'</span>'
+      +'<span><span class="pick-k">'+abEsc(abName(iso))+'</span>'
       +'<span class="pick-s">'+abEsc(d.rg||'')+'</span></span></button>';
   }).join(''):'<p class="none">찾는 나라가 없습니다.</p>';
 }
@@ -225,8 +217,8 @@ function abSecEm(note,src){
    이어져 어디까지 왔는지 감이 안 왔다. 갈래마다 그 나라에 실을 내용이
    있을 때만 큰 제목을 세우고, 위쪽 빠른 이동 칩도 그만큼만 보여 준다. */
 const AB_ATLAS_GRP=[
-  ['loc','위치와 규모'],['soc','인구와 사회'],['econ','산업과 자원'],
-  ['nat','자연환경'],['bd','경계']
+  ['loc','위치와 규모'],['soc','인구와 사회'],['econ','산업과 무역'],['en','에너지'],['res','농축산물·광물'],
+  ['nat','자연환경']
 ];
 /* 상위 5개국만 공개된 통계(석유 수출입 등 — 원자료가 나라 전체 목록을 내지 않는다)를
    아틀라스 칸으로. 5위 안이면 값과 순위, 밖이면 그렇다고만 적는다. */
@@ -245,13 +237,16 @@ function abAtlasShow(iso){
   const c=COUNTRIES[iso]||TERR_COUNTRIES[iso]||{};
   const cl=AB_CLIMATE_BY_ISO[iso], rv=AB_RIVERS_BY_ISO[iso]||[], nb=BORDERS[iso]||[];
   const wdt=(typeof WORLD_DATA!=='undefined'&&WORLD_DATA[iso])||null;
-  const G={loc:'',soc:'',econ:'',nat:'',bd:''};   /* 갈래별로 따로 쌓는다 */
+  const G={loc:'',soc:'',econ:'',en:'',res:'',nat:''};   /* 갈래별로 따로 쌓는다 */
 
-  G.loc+='<h4 class="sec" id="at-loc">규모와 위치'
-    +abSecEm(null,abSrcOf(['pop','area','nb']))+'</h4><div class="grid g-4">'
-    +['pop','gdp','pc','area','dens','nb','alt','lat'].map(id=>abStatCell(id,iso)).join('')
+  G.loc+='<h4 class="sec" id="at-loc">규모'
+    +abSecEm(null,abSrcOf(['pop','area']))+'</h4><div class="grid g-3">'
+    +['pop','gdp','pc','area','dens'].map(id=>abStatCell(id,iso)).join('')
     +'</div>';
-  if(d.ll)G.loc+='<p class="ct-note">수도 좌표 '+d.ll[0].toFixed(3)+'°, '+d.ll[1].toFixed(3)+'°</p>';
+
+  /* 이웃한 나라 — 눌러서 건너간다 */
+  if(nb.length)G.loc+='<h4 class="sec" id="at-bd">이웃한 나라</h4><div class="taglist flags">'
+    +nb.map(n=>'<a class="tag'+(DICT_DATA[n]?' link':'')+'"'+(DICT_DATA[n]?' href="#/atlas?'+n+'"':'')+'>'+abFlag(n,20)+abEsc(abName(n))+'</a>').join('')+'</div>';
 
   /* 인구 구조 — 도시화율·출산율은 값 하나짜리라 규모 카드와 같은 칸으로,
      연령 구성은 유소년·청장년·노년이 100%를 나눠 갖는 구성비라 막대로 */
@@ -268,7 +263,7 @@ function abAtlasShow(iso){
   }
   /* 종교 */
   const rel=(typeof RELIG2_DATA!=='undefined'&&RELIG2_DATA[iso])||null;
-  const relIds=['rel0','rel1','rel2','rel3','rel4','rel5','rel6'].filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
+  const relIds=['rel0','rel1','rel2','rel3','rel6'].filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
   if(rel||relIds.length){
     G.soc+='<h4 class="sec" id="at-rel">종교 구성'
       +abSecEm(rel?'종교를 가진 사람 기준':'2020년',rel?'지오글 종교 구성':'Pew Research Center')+'</h4>'
@@ -284,7 +279,7 @@ function abAtlasShow(iso){
       +abSecEm('GDP 대비',abSrcOf(['ind1']))+'</h4>'
       +abBars([['1차산업(농림수산업)',wdt.i1],['2차산업(광공업)',wdt.i2],['3차산업(서비스업)',wdt.i3]],
               ['var(--c2)','var(--c8)','var(--c1)'])
-    const indExtra=['manfShare','mva','fuelExpShare'].filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
+    const indExtra=['manfShare'].filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
     if(indExtra.length)
       G.econ+='<div class="grid g-3" style="margin-top:.7rem">'+indExtra.map(id=>abStatCell(id,iso)).join('')+'</div>';
   }
@@ -292,7 +287,7 @@ function abAtlasShow(iso){
      석탄·가스·원자력이 얼마씩인지 조각 모양과 아이콘만으로 짐작이 간다 */
   const en=(typeof ENERGY_DATA!=='undefined'&&ENERGY_DATA[iso])||null;
   if(en){
-    G.econ+='<h4 class="sec" id="at-en1">에너지 구성'
+    G.en+='<h4 class="sec" id="at-en1">에너지 구성'
       +abSecEm('1차에너지 소비 — 수송·난방 포함','지오글 에너지 구성')+'</h4><div class="card pad">'
       +abIconPie(en.map(r=>({label:ENERGY_NAME[r[0]],v:r[1],icon:enIcon(r[0]),color:EN_ICON_COLOR[r[0]]||'var(--c8)'})))
       +'</div>';
@@ -304,23 +299,10 @@ function abAtlasShow(iso){
   if(wdt&&wdt.el){
     const elSum=wdt.el.reduce((a,b)=>a+b,0);
     if(elSum>0){
-      G.econ+='<h4 class="sec" id="at-elec">발전원 구성'
+      G.en+='<h4 class="sec" id="at-elec">발전원 구성'
         +abSecEm('전력 생산만',abSrcOf(['elec0']))+'</h4><div class="card pad">'
         +abIconPie(EL_NAME.map((nm,k)=>(
           {label:nm,v:(wdt.el[k]||0)/elSum*100,icon:elIcon(k),color:EL_ICON_COLOR[k]||'var(--c8)'})).filter(r=>r.v>0))
-        +'</div>';
-    }
-  }
-  /* 발전 설비용량 — 위 발전원 구성과 갈래는 같지만 '실제로 만든 전기'가
-     아니라 '만들 수 있는 최대치'다. 태양광·풍력은 해·바람이 있을 때만
-     도니까 용량 비중이 발전량 비중보다 커 보이는 게 정상이다 */
-  if(wdt&&wdt.cap){
-    const capSum=wdt.cap.reduce((a,b)=>a+b,0);
-    if(capSum>0){
-      G.econ+='<h4 class="sec" id="at-cap">발전 설비용량 구성'
-        +abSecEm('실제 가동률과 무관한 최대 설비 규모',abSrcOf(['cap0']))+'</h4><div class="card pad">'
-        +abIconPie(EL_NAME.map((nm,k)=>(
-          {label:nm,v:(wdt.cap[k]||0)/capSum*100,icon:elIcon(k),color:EL_ICON_COLOR[k]||'var(--c8)'})).filter(r=>r.v>0))
         +'</div>';
     }
   }
@@ -330,7 +312,7 @@ function abAtlasShow(iso){
      EIA, 나머지는 OWID) — 섹션 제목엔 대표로 하나만 적고 정확한 출처는
      항목별로 도감(항목 도감→에너지 자원)에서 확인할 수 있게 뒀다 */
   if(wdt&&(wdt.cp!=null||wdt.op!=null||wdt.gp!=null||wdt.cc!=null||wdt.oc!=null||wdt.gc!=null)){
-    G.econ+='<h4 class="sec" id="at-eres">에너지 자원'
+    G.en+='<h4 class="sec" id="at-eres">에너지 자원'
       +abSecEm('1차에너지 환산 · TWh · Energy Institute·EIA','도감에서 항목별 출처 확인')+'</h4>'
       +abSubGrid('석탄','coal',['coalProd','coalCons','coalSelf','coalExp','coalImp','coalRes'],iso)
       +abSubGrid('석유','fuel',['oilProd','oilCons','oilSelf','oilExp','oilImp'],iso)
@@ -347,7 +329,7 @@ function abAtlasShow(iso){
       +'</div>';
   }
   /* 상품 무역 — WTO 2024년 수출입액과 품목군 비중 */
-  const trdIds=['tradeExp','tradeImp','tradeExpAgri','tradeExpFuel','tradeImpAgri','tradeImpFuel']
+  const trdIds=['tradeExp','tradeImp','tradeExpFuel']
     .filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
   if(trdIds.length)
     G.econ+='<h4 class="sec" id="at-trdv">상품 무역'+abSecEm('2024년',abSrcOf(['tradeExp']))+'</h4><div class="grid g-3">'
@@ -375,24 +357,21 @@ function abAtlasShow(iso){
      커피·목화·곡물 수출입은 나는(파는) 나라가 적어 광물처럼 값 있는 나라만 */
   if(wdt&&(wdt.wh!=null||wdt.ri!=null||wdt.co!=null||wdt.ct!=null||wdt.sh!=null)){
     /* 고기 생산량은 넣지 않는다 — 가축은 사육두수로 본다 */
-    G.econ+='<h4 class="sec" id="at-crop">주요 농축산물'+abSecEm(null,abSrcOf(['wheat']))+'</h4>'
+    G.res+='<h4 class="sec" id="at-crop">주요 농축산물'+abSecEm(null,abSrcOf(['wheat']))+'</h4>'
       +abSubGrid('곡물','grain',['wheat','rice','corn'],iso,true)
-      +abSubGrid('곡물 소비','grain',['wheatCons','riceCons','cornCons'],iso)
       +abSubGrid('곡물 무역','ship',['wheatGExp','wheatGImp','riceGExp','riceGImp','cornGExp','cornGImp'],iso)
       +abSubGrid('가축','cow',['cattle','sheep','pig'],iso,true)
-      +abSubGrid('기호·공예 작물','coffee',['coffee','cocoa','tea','sugarcane','cotton','rubber','palmOil','cassava'],iso)
-      +abSubGrid('과일','fruit',['grape','olive','dates'],iso);
+      +abSubGrid('기호·공예 작물','coffee',['coffee','cocoa','tea','sugarcane','cotton','rubber','palmOil'],iso)
+      +abSubGrid('과일','fruit',['grape','olive'],iso);
   }
-  /* 주요 광물 — 아홉 가지 다 나는 나라는 없으니, 이 나라가 값을 가진
-     항목만 추려서 보여 준다(빈 칸이 줄줄이 뜨는 걸 막는다). 다이아몬드만
-     출처가 달라(Kimberley Process) 항목 옆에 따로 밝힌다 */
+  /* 주요 광물 — 이 나라가 값을 가진 항목만 추려서 보여 준다 */
   if(wdt){
-    const minIds=['iron_ore','gold','silver','copper','cobalt','chromium','manganese','bauxite','diamond','tin']
+    const minIds=['iron_ore','copper','bauxite','cobalt']
       .filter(id=>{const m=abMetric(id);return m&&m.f(iso)!=null;});
     if(minIds.length)
-      G.econ+='<h4 class="sec" id="at-min">주요 광물'+abSecEm('2023년',abSrcOf(['iron_ore']))+'</h4><div class="grid g-3">'
+      G.res+='<h4 class="sec" id="at-min">주요 광물'+abSecEm('2023년',abSrcOf(['iron_ore']))+'</h4><div class="grid g-3">'
         +minIds.map(id=>abStatCell(id,iso)).join('')
-        +'</div>'+(minIds.indexOf('diamond')>=0?'<p class="ct-note">다이아몬드: '+abEsc(abMetric('diamond').src)+'</p>':'');
+        +'</div>';
   }
 
   /* 기후 — 나라 전체를 하나의 순위로 묶지 않는다. 관측소를 평균 내면 넓은
@@ -401,37 +380,27 @@ function abAtlasShow(iso){
      관측소별 실측을 그대로 보여 준다. */
   if(cl&&cl.st.length){
     G.nat+='<h4 class="sec" id="at-clim">기후'
-      +abSecEm('관측소 '+cl.n+'곳','Köppen-Geiger Map v2(Beck 외) · 실측 관측소')+'</h4>';
+      +abSecEm('관측소 '+cl.n+'곳','1991–2020년 평균')+'</h4>';
     G.nat+='<div class="chips cl-pick" id="cl-pick">'+cl.st.map((s,i)=>
       '<button class="chip'+(i===0?' on':'')+'" data-i="'+i+'">'+abEsc(s.ko||s.en)
-      +(s.kop?'<em>'+abEsc(s.kop)+'</em>':'')+'</button>').join('')+'</div>';
+      +(s.cl?'<em>'+abEsc(s.cl)+'</em>':'')+'</button>').join('')+'</div>';
     G.nat+='<div id="cl-box" class="card pad"></div>';
   }
   /* 하천 */
   if(rv.length){
-    G.nat+='<h4 class="sec" id="at-riv">지나는 하천'+abSecEm(null,abSrcOf(['rvlen']))+'</h4><div class="taglist">'
+    G.nat+='<h4 class="sec" id="at-riv">지나는 하천</h4><div class="taglist">'
       +rv.map(r=>'<span class="tag">'+abEsc(r.ko)+'<em>'+abEsc(r.en)+'</em></span>').join('')+'</div>';
   }
-  /* 접경국 */
-  if(nb.length){
-    G.bd+='<h4 class="sec" id="at-bd">접경국'+abSecEm(nb.length+'개국',abSrcOf(['nb']))+'</h4><div class="taglist flags">'
-      +nb.map(n=>'<a class="tag'+(DICT_DATA[n]?' link':'')+'"'
-        +(DICT_DATA[n]?' href="#/atlas?'+n+'"':'')+'>'
-        +abFlag(n,20)+abEsc(abName(n))+'</a>').join('')+'</div>';
-  } else if(BORDERS[iso]){
-    G.bd+='<h4 class="sec" id="at-bd">접경국</h4><p class="none">맞닿은 나라가 없습니다 — 섬나라입니다.</p>';
-  }
-
   let h='';
   h+='<a class="back" href="#/atlas">← 나라 고르기</a>';
   h+='<div class="ct-head ct-ga"><canvas id="at-globe" aria-hidden="true"></canvas><div class="ct-id">'
     +abFlag(iso,72,'big')
     +'<div><div class="ct-rg">'+abEsc(d.rg||CONT_NAME[abCont(iso)]||'')+'</div>'
-    +'<h3>'+abEsc(abName(iso))+(abIsTerr(iso)?' <em class="terr">속령</em>':'')
+    +'<h3>'+abEsc(abName(iso))
       +abStarHTML('country:'+iso,abName(iso))+'</h3>'
     +'<div class="ct-en">'+abEsc(c.e||'')+' · '+iso.toUpperCase()+'</div></div></div>'
     +'<div class="ct-cap"><b>'+abCapHtml(d.cap)+'</b><span>수도</span>'
-    +(d.big?'<b>'+abEsc(d.big)+'</b><span>최대도시 · 광역권</span>':'')
+    +(d.big?'<b>'+abEsc(d.big.replace(/\s*\(-?[\d,]+m\)/,''))+'</b><span>최대도시</span>':'')
     +(more[1]?'<b>'+abEsc(more[1])+'</b><span>공용어</span>':'')
     +(more[2]?'<b>'+abEsc(more[2])+'</b><span>통화</span>':'')
     +'</div></div>';
@@ -446,15 +415,13 @@ function abAtlasShow(iso){
   const view=document.getElementById('atlas-view');
   view.innerHTML=h;
   requestAnimationFrame(()=>abGlobe('at-globe',iso));
-  view.querySelectorAll('.at-jump a').forEach(a=>{
-    a.addEventListener('click',e=>{e.preventDefault();abScrollTo(a.getAttribute('href').slice(1));});
-  });
+  abJumpInit(view);
   if(cl&&cl.st.length){
     const draw=i=>{
       const s=cl.st[i];
       document.getElementById('cl-box').innerHTML=
         '<div class="cl-head"><div class="card-t">'+abEsc(s.ko||s.en)+' <em>'+abEsc(s.en)+' · '
-        +s.lat.toFixed(2)+'°, '+s.lon.toFixed(2)+'°'+(s.el!=null?' · 해발 약 '+s.el.toLocaleString()+'m':'')+(s.kop?' · 쾨펜 '+abEsc(s.kop):'')+'</em></div>'
+        +(s.lat>=0?'북위 ':'남위 ')+Math.abs(s.lat).toFixed(0)+'°'+(s.el>=1500?' · 해발 약 '+s.el.toLocaleString()+'m':'')+(s.cl?' · '+abEsc(s.cl):'')+'</em></div>'
         +'<button type="button" class="cl-dl" id="cl-dl" title="어두운 카드 이미지로 내려받기">'
         +'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>이미지 저장</button></div>'
         +abClimateChart(s)

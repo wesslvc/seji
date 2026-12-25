@@ -459,8 +459,7 @@ body.in-session #rq-screen,body.in-session #kr-screen,body.in-session #tq-screen
 .hicon.danger:hover{color:var(--wr);border-color:rgba(242,139,130,.45)}
 
 /* ── 접경국 퀴즈 박스 ── */
-#bq-box,#rbq-box{position:absolute;top:.7rem;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 1.4rem));background:color-mix(in srgb,var(--sf) 95%,transparent);border:1px solid var(--bd);border-radius:16px;padding:.8rem 1rem;z-index:12;backdrop-filter:blur(10px);box-shadow:var(--shadow);display:none}
-#bq-box.on,#rbq-box.on{display:block;animation:fadeUp .3s var(--ease)}
+
 .bq-q{font-size:.829rem;color:var(--tx2);letter-spacing:.04em;margin-bottom:.5rem;text-align:center}
 .bq-neighbors{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:.55rem}
 .bq-nb{background:var(--sf2);border:1px solid var(--bd);border-radius:4px;padding:3px 9px;font-size:.863rem;color:var(--tx);font-weight:500}
@@ -470,28 +469,17 @@ body.in-session #rq-screen,body.in-session #kr-screen,body.in-session #tq-screen
 .bq-skip{padding:.32rem .7rem;background:transparent;border:1px solid var(--bd);border-radius:4px;color:var(--tx2);font-family:var(--font-sans);font-size:.846rem;cursor:pointer}
 .bq-skip:hover{color:var(--tx);border-color:var(--tx2)}
 .bq-type{display:flex;gap:.5rem;margin-bottom:.5rem}
-.bq-type #bq-gi,.bq-type #rbq-gi,.bq-type #cq-l-input,.bq-type #ctq-input{flex:1;padding:.55rem .8rem;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r-full);color:var(--tx);font-size:.92rem;font-family:var(--font-sans);outline:none;padding-left:1.05rem}
-.bq-type #bq-gi:focus,.bq-type #rbq-gi:focus,.bq-type #cq-l-input:focus,.bq-type #ctq-input:focus{border-color:var(--ac)}
-.bq-type #bq-gi.shake,.bq-type #rbq-gi.shake,.bq-type #cq-l-input.shake,.bq-type #ctq-input.shake{animation:shk .35s ease;border-color:var(--wr)}
+.bq-type #ctq-input{flex:1;padding:.55rem .8rem;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r-full);color:var(--tx);font-size:.92rem;font-family:var(--font-sans);outline:none;padding-left:1.05rem}
+.bq-type #ctq-input:focus{border-color:var(--ac)}
+.bq-type #ctq-input.shake{animation:shk .35s ease;border-color:var(--wr)}
 .bq-type .btn{flex:0 0 auto;padding:.55rem 1.1rem}
-body.bq-nomap #ui-map,body.bq-nomap #ui-mob-bar{display:none!important}
-body.bq-nomap #bq-box,body.bq-nomap #rbq-box{position:fixed;top:46%;left:50%;transform:translate(-50%,-50%);width:min(460px,92vw)}
+
 .rbq-target-tag{background:var(--ac2);color:var(--ac);border-color:rgba(138,180,248,.45);font-size:.92rem;font-weight:700;padding:.3rem .85rem}
 .rbq-meta{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.35rem}
 .rbq-progress{font-size:.829rem;color:var(--tx2)}
 .rbq-found-tag{background:rgba(129,201,149,.15);color:var(--okt);border:1px solid rgba(129,201,149,.45)}
-#bq-box.shake,#rbq-box.shake{animation:shk .35s ease}
-#bq-flash{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.75);background:color-mix(in srgb,var(--sf) 96%,transparent);border-radius:10px;padding:.9rem 2.4rem;font-size:1.5rem;font-weight:700;pointer-events:none;z-index:200;opacity:0;transition:opacity .18s var(--ease),transform .22s var(--ease-spring);letter-spacing:.05em;white-space:nowrap}
-#bq-flash.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#bq-flash.bfok{color:var(--okt);border:1px solid rgba(129,201,149,.45)}
-#bq-flash.bfng{color:var(--wr);border:1px solid rgba(242,139,130,.45)}
+
 body.border-mode .leg,body.border-mode .info{display:none}
-#bq-list-panel.on{display:flex!important}
-#bq-end{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:800;display:none;align-items:center;justify-content:center}
-#bq-end.on{display:flex}
-#rbq-end{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:800;display:none;align-items:center;justify-content:center}
-#rbq-end.on{display:flex}
-#rbq-list-panel.on{display:flex!important}
 
 /* ── 아이콘 ── */
 [data-ic]{display:inline-flex;align-items:center;justify-content:center}
@@ -700,13 +688,7 @@ body.in-session #rv-screen{top:42px}
 #rv-river-q{fill:none;stroke:#ff5d73;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(255,93,115,.4))}
 #rv-user{fill:none;stroke:#fdd663;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 /* 상: 세계지도 위 그리기 오버레이 */
-#draw-ov{position:absolute;inset:0;width:100%;height:100%;z-index:11;pointer-events:none}
-#draw-ov.pen{pointer-events:auto;cursor:crosshair;touch-action:none}
-#draw-ov polyline{fill:none;stroke:#fdd663;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(253,214,99,.4))}
-#rvd-box{position:absolute;top:.7rem;left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 1.4rem));background:color-mix(in srgb,var(--sf) 95%,transparent);border:1px solid var(--bd);border-radius:16px;padding:.8rem 1rem;z-index:12;backdrop-filter:blur(10px);box-shadow:var(--shadow);display:none}
-#rvd-box.on{display:block;animation:fadeUp .3s var(--ease)}
-.rvd-tools{display:flex;gap:.4rem;justify-content:center;margin:.35rem 0 .45rem}
-.rvd-tools .ld-chip{min-width:96px;text-align:center}
+
 /* 그리기/이동 도구 */
 #rv-tools{position:absolute;right:.9rem;top:.9rem;display:none;flex-direction:column;gap:.4rem;z-index:13}
 #rv-tools.on{display:flex}
@@ -718,8 +700,7 @@ body.in-session #rv-screen{top:42px}
 #rv-q .bq-type input{flex:1;padding:.6rem 1rem;background:var(--sf2);border:1px solid var(--bd);border-radius:var(--r-full);color:var(--tx);font-size:.92rem;font-family:var(--font-sans);outline:none}
 #rv-q .bq-type input:focus{border-color:var(--ac)}
 #rv-q .bq-type input.shake{animation:shk .35s ease;border-color:var(--wr)}
-.rv-actions{display:flex;gap:.5rem;margin:.3rem 0 .4rem}
-.rv-actions .btn{flex:1}
+
 #rv-next-bar{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);display:none;align-items:center;gap:.9rem;background:color-mix(in srgb,var(--sf) 96%,transparent);border:1px solid var(--bd);border-radius:var(--r-full);padding:.55rem .7rem .55rem 1.2rem;z-index:14;box-shadow:var(--shadow2);max-width:92vw}
 #rv-next-bar.on{display:flex}
 #rv-next-txt{font-size:.863rem;color:var(--tx);line-height:1.45;min-width:0}
@@ -730,12 +711,6 @@ body.in-session #rv-screen{top:42px}
 #rvc-box{position:absolute;top:.7rem;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 1.4rem));background:color-mix(in srgb,var(--sf) 95%,transparent);border:1px solid var(--bd);border-radius:16px;padding:.8rem 1rem;z-index:12;backdrop-filter:blur(10px);box-shadow:var(--shadow);display:none}
 #rvc-box.on{display:block;animation:fadeUp .3s var(--ease)}
 /* ── 접경국/하천 정답 확인(지도 리뷰) ── */
-#br-bar{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);display:none;align-items:center;gap:1rem;background:color-mix(in srgb,var(--sf) 97%,transparent);border:1px solid var(--bd);border-radius:var(--r-full);padding:.6rem .7rem .6rem 1.3rem;z-index:250;box-shadow:var(--shadow2);max-width:92vw}
-#br-title{font-size:.92rem;color:var(--tx);line-height:1.4;min-width:0}
-#br-title b{color:var(--ac)}
-#br-bar .btn{flex:0 0 auto;padding:.55rem 1.3rem}
-body.br-review #ui-map{display:block!important}
-body.br-review #bq-box,body.br-review #rbq-box,body.br-review #bq-flash{display:none!important}
 
 /* ── 기후 맞히기 ── */
 /* 실제 위경도로 정확히 투영한 전용 배경 지도 (world-svg는 근사 지도라 핀과 어긋남) */
@@ -780,7 +755,6 @@ body.cq-mode #cq-pins-ov{display:block}
 .cq-pbar.of,.cq-tdot.of{opacity:.55}
 .cq-grid{stroke:rgba(255,255,255,.1);stroke-width:1}
 .cq-tick{font-size:5px;fill:var(--tx2);text-anchor:end;dominant-baseline:middle}
-.cq-l-hint{margin-top:.5rem;font-size:.806rem;line-height:1.6;color:var(--tx2);opacity:.75}
 .cq-card-lbl{margin-top:.3rem;font-size:.829rem;color:var(--tx2);text-align:center;line-height:1.3}
 .cq-card-lbl b{color:var(--okt)}
 .cq-card-lbl .wr{color:var(--wr)}

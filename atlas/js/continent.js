@@ -63,7 +63,9 @@ const CN_EL=[[/철광석/,'Fe'],[/보크사이트/,'Al'],[/구리/,'Cu'],[/^금(
 const cnItemIc=k=>{const e=CN_EL.find(r=>r[0].test(k));if(e)return '<span class="cn-el" aria-hidden="true">'+e[1]+'</span>';
   const m=CN_ITEM.find(r=>r[0].test(k));return m?cnIc(m[1]):'';};
 /* 고기 생산량은 대륙·블록 화면에서 뺀다(사육두수만 남긴다) */
-const CN_MEAT=['beef','pork','mutton'];
+const CN_SKIP=['beef','pork','mutton','cassava','dates'];
+/* 다루는 광물 — 공업의 기초이거나 첨단 산업에서 다투는 것만 */
+const CN_ORE=['철광석(철 함유량)','구리','보크사이트','코발트'];
 /* 묶음 하나 — 첫 소제목이 묶음 이름과 같으면 묶음 머리글은 빼서 같은 말이 두 번 나오지 않게 */
 function cnGrp(id,n,body,ic){
   const m=body.match(/^<h4 class="sec"[^>]*>(.*?)(<em|<\/h4>)/),txt=m?m[1].replace(/<[^>]+>/g,'').trim():'';
@@ -196,8 +198,7 @@ function abContView(){
     :k.indexOf('o-')===0?abAllianceOne(k.slice(2)):cnIsBloc(k)?abBlocOne(k.slice(2)):abContOne(k);
   cnMountMaps(box);
   if(typeof cyMountMaps==='function')cyMountMaps(box);
-  box.querySelectorAll('.at-jump a').forEach(a=>a.addEventListener('click',e=>{
-    e.preventDefault();abScrollTo(a.getAttribute('href').slice(1));}));
+  abJumpInit(box);
   const sel=document.getElementById('cn-sel');
   if(sel)sel.addEventListener('change',()=>{if(k==='bcmp')AB_CONT.bm=+sel.value;else AB_CONT.m=+sel.value;abContView();});
   box.querySelectorAll('.bar-row[data-go]').forEach(r=>r.addEventListener('click',()=>{location.hash='#/cont?'+r.dataset.go;}));
@@ -227,29 +228,28 @@ function cnContMetrics(){
   add('이주·난민','난민 발생(출신 기준)','만 명',c=>D.refugees.origin[c]/1e4,1);
   add('이주·난민','난민 수용','만 명',c=>D.refugees.host[c]/1e4,1);
   add('전력','발전량(2024)','TWh',c=>D.power[c].total,0);
-  Object.keys(D.food.prod).filter(k=>CN_MEAT.indexOf(k)<0).forEach(k=>{const p=D.food.prod[k];
+  Object.keys(D.food.prod).filter(k=>CN_SKIP.indexOf(k)<0).forEach(k=>{const p=D.food.prod[k];
     add('농축산물',p.label+(p.unit==='만 두'?'':' 생산량'),p.unit,c=>p[c],0);});
   Object.keys(D.food.trade).forEach(k=>{
     add('곡물 무역',k+' 수출량','만 톤',c=>D.food.trade[k][c].exp,0);
     add('곡물 무역',k+' 수입량','만 톤',c=>D.food.trade[k][c].imp,0);});
-  Object.keys(D.minerals).forEach(k=>{const m=D.minerals[k];add('광물',k+' 생산량',m.unit,c=>m[c],1);});
+  CN_ORE.forEach(k=>{const m=D.minerals[k];add('광물',k+' 생산량',m.unit,c=>m[c],1);});
   return M;
 }
 /* 블록 — 회원국 합계에서 뽑는다 */
 const CN_BK=[
   ['농축산물','wh','밀 생산량','만 톤'],['농축산물','ri','쌀(벼) 생산량','만 톤'],['농축산물','co','옥수수 생산량','만 톤'],
-  ['농축산물','cas','카사바 생산량','만 톤'],['농축산물','cof','커피 생두 생산량','만 톤'],['농축산물','cca','카카오 생산량','만 톤'],
+  ['농축산물','cof','커피 생두 생산량','만 톤'],['농축산물','cca','카카오 생산량','만 톤'],
   ['농축산물','tea','차 생산량','만 톤'],['농축산물','rub','천연고무 생산량','만 톤'],['농축산물','pal','팜유 생산량','만 톤'],
   ['농축산물','suc','사탕수수 생산량','만 톤'],['농축산물','ctn','씨앗 목화 생산량','만 톤'],['농축산물','oli','올리브 생산량','만 톤'],
-  ['농축산물','grp','포도 생산량','만 톤'],['농축산물','dat','대추야자 생산량','만 톤'],['농축산물','ct','소 사육두수','만 두'],
+  ['농축산물','grp','포도 생산량','만 톤'],['농축산물','ct','소 사육두수','만 두'],
   ['농축산물','pg','돼지 사육두수','만 두'],['농축산물','sh','양 사육두수','만 두'],
   ['곡물 무역','whx','밀 수출량','만 톤'],['곡물 무역','whm','밀 수입량','만 톤'],['곡물 무역','rix','쌀 수출량','만 톤'],
   ['곡물 무역','rim','쌀 수입량','만 톤'],['곡물 무역','cox','옥수수 수출량','만 톤'],['곡물 무역','com','옥수수 수입량','만 톤'],
   ['에너지','cp','석탄 생산량','TWh'],['에너지','cc','석탄 소비량','TWh'],['에너지','op','석유 생산량','TWh'],['에너지','oc','석유 소비량','TWh'],
   ['에너지','gp','천연가스 생산량','TWh'],['에너지','gc','천연가스 소비량','TWh'],['에너지','ox','원유 수출량','TWh'],['에너지','om','원유 수입량','TWh'],
   ['에너지','cx','석탄 수출량','TWh'],['에너지','cm','석탄 수입량','TWh'],['에너지','gx','천연가스 수출량','TWh'],['에너지','gm','천연가스 수입량','TWh'],
-  ['광물','ior','철광석(철 함유량)','만 톤'],['광물','bux','보크사이트','만 톤'],['광물','cop','구리','만 톤'],['광물','mng','망간','만 톤'],
-  ['광물','chr','크롬','만 톤'],['광물','gld','금','톤'],['광물','slv','은','톤'],['광물','tin','주석','톤'],['광물','cbt','코발트','톤']
+  ['광물','ior','철광석(철 함유량)','만 톤'],['광물','bux','보크사이트','만 톤'],['광물','cop','구리','만 톤'],['광물','cbt','코발트','톤']
 ];
 function cnBlocMetrics(){
   const D=CONT_DATA,M=[],B=id=>D.blocs.find(b=>b.id===id);
@@ -261,7 +261,6 @@ function cnBlocMetrics(){
   add('무역','상품 수출액(2024)','억 달러',b=>B(b).agg.tx,0,fmtUSD);
   add('무역','상품 수입액(2024)','억 달러',b=>B(b).agg.tm,0,fmtUSD);
   add('무역','역내 무역 비중(2024)','%',b=>B(b).intra,1);
-  add('산업','제조업 부가가치(2024)','억 달러',b=>B(b).agg.mva,0,fmtUSD);
   add('인구','국제 이주자','만 명',b=>B(b).agg.mig!=null?B(b).agg.mig/1e4:null,0);
   add('인구','난민 수용','만 명',b=>B(b).agg.rfh!=null?B(b).agg.rfh/1e4:null,1);
   add('전력','발전량(2024)','TWh',b=>{const e=B(b).el;return e?e.reduce((a,c)=>a+c,0):null;},0);
@@ -359,7 +358,7 @@ function abContOne(c){
 
   /* 농축산물 — 생산량 총합과 대륙 순위 */
   const fp=D.food.prod;
-  const fr=Object.keys(fp).filter(k=>CN_MEAT.indexOf(k)<0&&fp[k][c]!=null&&fp[k][c]>0).map(k=>({p:fp[k],rk:rk(x=>fp[k][x]||0)}))
+  const fr=Object.keys(fp).filter(k=>CN_SKIP.indexOf(k)<0&&fp[k][c]!=null&&fp[k][c]>0).map(k=>({p:fp[k],rk:rk(x=>fp[k][x]||0)}))
     .sort((a,b)=>(a.rk?a.rk.r:9)-(b.rk?b.rk.r:9)||b.p[c]-a.p[c]);
   G.food+=cnSec('cn-food1','생산량과 대륙 순위','2023년','FAOSTAT 지역 합계',
     cnRankTable(['품목','생산량','세계 비중','6개 대륙 중'],fr.map(r=>[r.p.label,fmtN(r.p[c],0)+'<small>'+abEsc(r.p.unit)+'</small>',r.rk,
@@ -381,7 +380,7 @@ function abContOne(c){
     +'</div>');
 
   /* 광물 — 생산량 총합과 대륙 순위 */
-  const mk=Object.keys(D.minerals).filter(k=>D.minerals[k][c]>0).map(k=>({k,m:D.minerals[k],rk:rk(x=>D.minerals[k][x]||0)}))
+  const mk=CN_ORE.filter(k=>D.minerals[k][c]>0).map(k=>({k,m:D.minerals[k],rk:rk(x=>D.minerals[k][x]||0)}))
     .sort((a,b)=>(a.rk?a.rk.r:9)-(b.rk?b.rk.r:9));
   G.min+=cnSec('cn-min','광물 생산량과 대륙 순위','2023년','World Mining Data · 나라 합산',
     cnRankTable(['광물','생산량','세계 비중','6개 대륙 중'],mk.map(r=>[r.k,fmtN(r.m[c],1)+'<small>'+abEsc(r.m.unit)+'</small>',r.rk,{p:r.m.share[c],t:cnPct(r.m.share[c])}])));
@@ -447,7 +446,6 @@ function abBlocOne(id){
     +cnCell('상품 수출액',usdP(A.tx)[0],usdP(A.tx)[1],rt(x=>B(x).agg.tx),cov('tx'))
     +cnCell('상품 수입액',usdP(A.tm)[0],usdP(A.tm)[1],rt(x=>B(x).agg.tm),cov('tm'))
     +cnCell('역내 무역 비중',b.intra!=null?fmtN(b.intra):'—',b.intra!=null?'%':'',b.intra!=null?rt(x=>B(x).intra):'','UNCTADstat 2024'+(b.intra==null?' · 자료 없음':''))
-    +cnCell('제조업 부가가치',usdP(A.mva)[0],usdP(A.mva)[1],rt(x=>B(x).agg.mva),cov('mva'))
     +cnCell('국제 이주자',fmtN((A.mig||0)/1e4,0),'만 명',rt(x=>B(x).agg.mig),cov('mig'))
     +cnCell('난민 수용',fmtN((A.rfh||0)/1e4,1),'만 명',rt(x=>B(x).agg.rfh),cov('rfh'))
     +'</div>');
@@ -543,8 +541,8 @@ function cnMapFocus(el,isos){
 const cnHqCap=o=>o.hq?'<b>'+abEsc(o.hq.city)+'</b><span>본부 · '+abEsc(typeof abName==='function'?abName(o.hq.iso):o.hq.iso)+'</span>'
   :o.hqNote?'<b>없음</b><span>본부</span>':'';
 /* 기타 연맹을 성격별로 묶어 고르게 한다 */
-const CN_AL_GRP=[['국제기구',['un','wto']],['경제 협력·자유 무역',['oecd','apec','rcep','cptpp','efta','andean','ecowas']],
-  ['자원',['opec']],['지역 협력',['au','arab','gcc','saarc','cis','sco']],['군사 동맹',['nato']],['협의체',['g7','g20','brics']]];
+const CN_AL_GRP=[['국제기구',['un','wto']],['경제 협력·자유 무역',['oecd','apec','rcep','cptpp']],
+  ['자원',['opec']],['지역 협력',['au','arab']],['군사 동맹',['nato']],['협의체',['g7','g20','brics']]];
 /* ═══════════ 기타 연맹 — 지도로 회원국만 ═══════════ */
 function abAllianceOne(id){
   const a=ALLIANCE_DATA.find(x=>x.id===id)||ALLIANCE_DATA[0];

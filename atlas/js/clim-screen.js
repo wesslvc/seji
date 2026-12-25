@@ -1,12 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════════
    기후 카드 — 도시 이름으로 관측소를 찾아 그래프를 보고 이미지로 내려받는 화면
    ──────────────────────────────────────────────────────────────────────────
-   아틀라스는 나라를 먼저 골라야 관측소가 보인다. 여기서는 관측소 1천여 곳을
-   바로 찾는다 — 한글 지명·영문 지명·나라 이름 어느 것으로도. 검색어가 없을
+   아틀라스는 나라를 먼저 골라야 관측소가 보인다. 여기서는 관측소를 바로
+   찾는다 — 한글 지명·영문 지명·나라 이름 어느 것으로도. 검색어가 없을
    때는 평가원 출제 지점을 먼저 보여 준다. 고른 지점은 주소(#/clim?번호)에
    남아 그대로 공유된다.
    ══════════════════════════════════════════════════════════════════════════ */
-const AB_CLIM_GRP=[['','전체'],['A','A 열대'],['B','B 건조'],['C','C 온대'],['D','D 냉대'],['E','E 한대']];
+const AB_CLIM_GRP=[['','전체']].concat([...new Set(Object.keys(TS.clim).concat('온난 습윤'))].map(n=>[n,n]));
 const ABCL={q:'',grp:'',id:null};
 /* 옛 이름·다른 표기로도 찾히게 — 관측소 번호: 별칭 */
 const AB_CLIM_ALIAS={1064:['Barrow','배로']};
@@ -16,8 +16,8 @@ function abClimAll(){
   _abClimAll=(typeof CLIMATE==='undefined'?[]:CLIMATE).map(r=>{
     const iso=r[3], nm=(DICT_DATA[iso]||COUNTRIES[iso]||TERR_COUNTRIES&&TERR_COUNTRIES[iso])?abName(iso):String(iso||'').toUpperCase();
     const en=((COUNTRIES[iso]||(typeof TERR_COUNTRIES!=='undefined'&&TERR_COUNTRIES[iso])||{}).e)||'';
-    return {id:r[0],iso:iso,cn:nm,cen:en,ex:!!r[8],grp:(r[12]||r[7]||'').charAt(0),
-      st:{ko:r[2],en:r[1],lat:r[5],lon:r[6],kop:r[12],lo:r[9],hi:r[10],pr:r[11],
+    return {id:r[0],iso:iso,cn:nm,cen:en,ex:!!r[8],grp:tsClim(r[12],r[2],r[5],r[6]),
+      st:{ko:r[2],en:r[1],lat:r[5],lon:r[6],cl:tsClim(r[12],r[2],r[5],r[6]),lo:r[9],hi:r[10],pr:r[11],
         el:typeof CLIMATE_ELEV!=='undefined'?CLIMATE_ELEV[r[0]]:undefined}};
   });
   return _abClimAll;
@@ -59,12 +59,12 @@ function abClimList(){
   const rows=abClimMatch(), MAX=90;
   document.getElementById('cc-count').textContent=ABCL.q
     ?rows.length+'곳 찾음'+(rows.length>MAX?' · 앞의 '+MAX+'곳만 보여 줍니다':'')
-    :(ABCL.grp?'':'평가원 출제 지점부터 · ')+'관측소 '+rows.length+'곳'+(rows.length>MAX?' 가운데 '+MAX+'곳':'')+' · 막대는 400mm까지';
+    :'관측소 '+rows.length+'곳'+(rows.length>MAX?' 가운데 '+MAX+'곳':'')+' · 막대는 400mm까지';
   document.getElementById('cc-list').innerHTML=rows.length?rows.slice(0,MAX).map(o=>
     '<button class="pick'+(o.id===ABCL.id?' on':'')+'" data-id="'+o.id+'">'+abFlag(o.iso,26)
-    +'<span><span class="pick-k">'+abEsc(o.st.ko||o.st.en)+(o.st.kop?'<em class="kop">'+abEsc(o.st.kop)+'</em>':'')+'</span>'
+    +'<span><span class="pick-k">'+abEsc(o.st.ko||o.st.en)+(o.st.cl?'<em class="kop">'+abEsc(o.st.cl)+'</em>':'')+'</span>'
     +'<span class="pick-s">'+abEsc(o.cn)+(o.st.ko&&o.st.en?' · '+abEsc(o.st.en):'')
-    +(o.st.el!=null?' · '+o.st.el.toLocaleString()+'m':'')+'</span></span>'+abClimMini(o.st)+'</button>').join('')
+    +(o.st.el>=1500?' · 해발 '+o.st.el.toLocaleString()+'m':'')+'</span></span>'+abClimMini(o.st)+'</button>').join('')
     :'<p class="none">찾는 관측소가 없습니다. 영문 지명으로도 찾아 보세요.</p>';
 }
 function abClimShow(id){
@@ -78,9 +78,9 @@ function abClimShow(id){
     +'<div class="cc-top">'+abFlag(o.iso,48,'big')
     +'<div class="cc-tt"><div class="cc-cn">'+abEsc(o.cn)
       +(DICT_DATA[o.iso]?' <a class="cc-atlas" href="#/atlas?'+o.iso+'">아틀라스 →</a>':'')+'</div>'
-    +'<h3>'+abEsc(s.ko||s.en)+(s.kop?' <span class="cc-kop">'+abEsc(s.kop)+'</span>':'')+'</h3>'
-    +'<div class="cc-sub">'+abEsc(s.en)+' · '+s.lat.toFixed(2)+'°, '+s.lon.toFixed(2)+'°'
-      +(s.el!=null?' · 해발 약 '+s.el.toLocaleString()+'m':'')+'</div></div>'
+    +'<h3>'+abEsc(s.ko||s.en)+(s.cl?' <span class="cc-kop">'+abEsc(s.cl)+'</span>':'')+'</h3>'
+    +'<div class="cc-sub">'+abEsc(s.en)+' · '+(s.lat>=0?'북위 ':'남위 ')+Math.abs(s.lat).toFixed(0)+'°'
+      +(s.el>=1500?' · 해발 약 '+s.el.toLocaleString()+'m':'')+'</div></div>'
     +'<button type="button" class="cc-close" aria-label="닫기" title="닫기">✕</button></div>'
     +abClimateChart(s)
     +'<div class="cl-legend"><span class="cl-lg-t">월평균 기온</span><span class="cl-lg-p">월강수량</span></div>'

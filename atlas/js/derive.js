@@ -60,21 +60,19 @@ const AB_CLIMATE_BY_ISO=(function(){
     const lo=r[9],hi=r[10],pr=r[11];
     if(!Array.isArray(lo)||!Array.isArray(hi)||!Array.isArray(pr))return;
     const mean=lo.map((v,i)=>(v+hi[i])/2);
-    const o=by[iso]||(by[iso]={n:0,mean:0,cold:0,hot:0,rain:0,range:0,kop:{},st:[]});
+    const o=by[iso]||(by[iso]={n:0,mean:0,cold:0,hot:0,rain:0,range:0,st:[]});
     o.n++;
     o.mean+=mean.reduce((a,b)=>a+b,0)/12;
     o.cold+=Math.min.apply(null,mean);
     o.hot+=Math.max.apply(null,mean);
     o.rain+=pr.reduce((a,b)=>a+b,0);
     o.range+=Math.max.apply(null,mean)-Math.min.apply(null,mean);
-    if(r[12])o.kop[r[12]]=(o.kop[r[12]]||0)+1;
-    o.st.push({ko:r[2],en:r[1],lat:r[5],lon:r[6],kop:r[12],lo:lo,hi:hi,pr:pr,
+    o.st.push({ko:r[2],en:r[1],lat:r[5],lon:r[6],cl:tsClim(r[12],r[2],r[5],r[6]),lo:lo,hi:hi,pr:pr,
       el:typeof CLIMATE_ELEV!=='undefined'?CLIMATE_ELEV[r[0]]:undefined});
   });
   Object.keys(by).forEach(i=>{
     const o=by[i],n=o.n;
     ['mean','cold','hot','rain','range'].forEach(k=>{o[k]=o[k]/n;});
-    o.kopTop=Object.keys(o.kop).sort((a,b)=>o.kop[b]-o.kop[a])[0]||'';
   });
   return by;
 })();
@@ -91,7 +89,7 @@ const AB_RIVERS_BY_ISO=(function(){
    f 가 나라 코드를 받아 값을 내놓으면 그걸로 줄을 세운다. null 이면 그 나라는 뺀다. */
 const AB_METRICS=[
   {id:'pop',   cat:'규모', name:'인구',        unit:'명',  src:'World Bank WDI',
-   f:i=>abNum((DICT_DATA[i]||{}).pop), note:'기본값은 지오글이 정한 198개국입니다. 속령을 켜면 241개 나라·속령이 들어옵니다.'},
+   f:i=>abNum((DICT_DATA[i]||{}).pop)},
   {id:'gdp',   cat:'규모', name:'명목 GDP',    unit:'$',   src:'World Bank WDI',
    f:i=>abNum((DICT_DATA[i]||{}).gdp)},
   {id:'pc',    cat:'규모', name:'1인당 GDP',   unit:'$',   src:'World Bank WDI',
@@ -100,17 +98,7 @@ const AB_METRICS=[
    f:i=>abNum((DICT_DATA[i]||{}).area)},
   {id:'dens',  cat:'규모', name:'인구밀도',    unit:'명/km²', src:'WDI · GeoNames에서 계산',
    f:i=>{const p=abNum((DICT_DATA[i]||{}).pop),a=abNum((DICT_DATA[i]||{}).area);
-         return (p&&a)?p/a:null;}, dec:1},
-  {id:'lat',   cat:'위치', name:'수도의 위도', unit:'°',   src:'GeoNames',
-   f:i=>{const l=(DICT_DATA[i]||{}).ll;return l?l[0]:null;}, dec:2,
-   note:'북극에 가까운 수도부터입니다. 음수는 남반구입니다.'},
-  {id:'alt',   cat:'위치', name:'최대도시 해발', unit:'m', src:'GeoNames',
-   f:i=>{const m=String((DICT_DATA[i]||{}).big||'').match(/\((-?[\d,]+)m\)/);
-         return m?parseFloat(m[1].replace(/,/g,'')):null;}},
-  {id:'nb',    cat:'위치', name:'접경국 수',   unit:'개국', src:'지오글 접경 자료',
-   f:i=>{const b=(typeof BORDERS!=='undefined'&&BORDERS[i])||null;return b?b.length:null;}},
-  {id:'rvlen', cat:'물',   name:'지나는 하천 수', unit:'개', src:'지오글 하천 자료',
-   f:i=>{const r=AB_RIVERS_BY_ISO[i];return r?r.length:null;}}
+         return (p&&a)?p/a:null;}, dec:1}
 ];
 /* 종교 · 에너지 · 무역은 구성비라 항목마다 순위표가 하나씩 생긴다 */
 (function(){
@@ -121,13 +109,14 @@ const AB_METRICS=[
      나라마다 추정해 낸 값(religion-count.js)을 그대로 쓴다. 1만 명 미만은 원자료에 값이 없어
      순위에서 빠진다. 비율은 '종교를 가진 사람 중' 구성비 그대로 줄을 세운다. */
   if(typeof RELIG_COUNT_2020!=='undefined')RELIG_COUNT_NAME.forEach((nm,k)=>{
+    if(k===4||k===5)return; /* 유대교·기타는 다루지 않는다 */
     AB_METRICS.push({id:'rel'+k,cat:'종교',name:k===6?'무종교 인구':nm+' 신자 수',unit:'명',
       src:'Pew Research Center · Religious Composition 2010–2020 (2020년, 반올림 값)',
       note:'Pew가 센서스·조사 자료로 추정한 2020년 값입니다. 1만 명 미만인 나라는 원자료에 값이 없어 순위에서 빠집니다.',
       f:i=>{const a=RELIG_COUNT_2020[i];return a&&a[k]!=null?a[k]:null;}});
   });
   if(typeof RELIG2_NAME!=='undefined')RELIG2_NAME.forEach((nm,k)=>{
-    if(k>4)return;
+    if(k>3)return;
     AB_METRICS.push({id:'relp'+k,cat:'종교',name:nm+' 신자 비율',unit:'%',
       src:'지오글 종교 구성',dec:1,
       note:'종교를 가진 사람 중 비율입니다(무종교 제외).',
@@ -135,6 +124,7 @@ const AB_METRICS=[
             if(!a)return null;const c=a.find(x=>x[0]===k);return c?c[1]:null;}});
   });
   if(typeof ENERGY_NAME!=='undefined')ENERGY_NAME.forEach((nm,k)=>{
+    if(!Object.values(ENERGY_DATA).some(r=>r.some(x=>x[0]===k)))return; /* 자료가 없는 갈래 */
     AB_METRICS.push({id:'eng'+k,cat:'에너지',name:nm+' 비중',unit:'%',
       src:'지오글 에너지 구성',dec:1,
       f:i=>{const a=(typeof ENERGY_DATA!=='undefined'&&ENERGY_DATA[i])||null;
@@ -185,24 +175,14 @@ const AB_METRICS=[
      f:i=>wd(i).rfo!=null?wd(i).rfo:null,note:'그 나라 출신으로 다른 나라에서 난민 지위를 가진 사람 수입니다.'},
     {id:'refugeeHost',cat:'인구 구조',name:'난민 수용(수용국 기준)',unit:'명',src:'UNHCR · 2024년',
      f:i=>wd(i).rfh!=null?wd(i).rfh:null,note:'그 나라가 받아들여 지내고 있는 난민 수입니다.'},
-    {id:'fuelExpShare',cat:'산업 구조',name:'수출 중 연료 비중',unit:'%',src:'World Bank WDI · 2022~2025년 최근값',
-     f:i=>wd(i).fuel!=null?wd(i).fuel:null,note:'상품 수출액 중 연료(석유·가스·석탄) 비중입니다.'},
     {id:'manfShare',cat:'산업 구조',name:'GDP 중 제조업 비중',unit:'%',src:'World Bank WDI · 2022~2025년 최근값',
      f:i=>wd(i).manf!=null?wd(i).manf:null,note:'GDP 대비 제조업 부가가치 비중입니다.'},
-    {id:'mva',cat:'산업 구조',name:'제조업 부가가치',unit:'억 달러',src:'UN 통계국 국민계정 · 2024년(현재 가격)',
-     f:i=>wd(i).mva!=null?wd(i).mva:null,note:'ISIC D(제조업) 부가가치, 현재 가격 달러 기준입니다.'},
     {id:'tradeExp',cat:'무역',name:'상품 수출액',unit:'억 달러',src:'WTO · 2024년',
      f:i=>wd(i).tx!=null?wd(i).tx:null},
     {id:'tradeImp',cat:'무역',name:'상품 수입액',unit:'억 달러',src:'WTO · 2024년',
      f:i=>wd(i).tm!=null?wd(i).tm:null},
-    {id:'tradeExpAgri',cat:'무역',name:'수출 중 농산물 비중',unit:'%',src:'WTO · 2024년',
-     f:i=>wd(i).txa!=null?wd(i).txa:null},
     {id:'tradeExpFuel',cat:'무역',name:'수출 중 연료·광산물 비중',unit:'%',src:'WTO · 2024년',
-     f:i=>wd(i).txf!=null?wd(i).txf:null},
-    {id:'tradeImpAgri',cat:'무역',name:'수입 중 농산물 비중',unit:'%',src:'WTO · 2024년',
-     f:i=>wd(i).tma!=null?wd(i).tma:null},
-    {id:'tradeImpFuel',cat:'무역',name:'수입 중 연료·광산물 비중',unit:'%',src:'WTO · 2024년',
-     f:i=>wd(i).tmf!=null?wd(i).tmf:null}
+     f:i=>wd(i).txf!=null?wd(i).txf:null}
   );
   /* 발전원 — '무엇으로 전력을 만드는지'다. data.js의 에너지 구성(1차에너지
      소비 전체)과는 다른 항목이라 분류 이름도 갈라 둔다. */
@@ -212,17 +192,6 @@ const AB_METRICS=[
       f:i=>{const el=wd(i).el;if(!el)return null;
             const sum=el.reduce((a,b)=>a+b,0);if(!sum)return null;
             return (el[k]||0)/sum*100;}});
-  });
-  /* 발전 설비용량 — 위 발전량과 갈래는 같지만 뜻이 다르다. 발전량은
-     '실제로 만든 전기'고 설비용량은 '만들 수 있는 최대치'라, 태양광·풍력처럼
-     해 뜰 때·바람 불 때만 도는 설비는 용량 비중이 발전량 비중보다 부풀어
-     보이는 게 정상이다(가동률이 낮아서다). */
-  if(typeof EL_NAME!=='undefined')EL_NAME.forEach((nm,k)=>{
-    AB_METRICS.push({id:'cap'+k,cat:'발전 설비용량',name:nm+' 설비용량 비중',unit:'%',
-      src:'IRENASTAT · 2025년 설비용량 기준',
-      f:i=>{const cap=wd(i).cap;if(!cap)return null;
-            const sum=cap.reduce((a,b)=>a+b,0);if(!sum)return null;
-            return (cap[k]||0)/sum*100;}});
   });
   /* 에너지 자원 — 생산량·소비량과 자급률(생산÷소비). 100을 넘으면 쓰는
      것보다 더 캐내 수출로 남기는 나라, 밑돌면 수입에 기대는 나라다.
@@ -271,9 +240,9 @@ const AB_METRICS=[
         f:i=>{const v=wd(i)[k];return v!=null?v:null;}});
     });
   [['coffee','커피 생두 생산량','cof','만 톤'],['cotton','목화 생산량(씨앗 목화)','ctn','만 톤'],
-   ['cassava','카사바 생산량','cas','만 톤'],['cocoa','카카오 생산량','cca','만 톤'],['tea','차 생산량','tea','만 톤'],
+   ['cocoa','카카오 생산량','cca','만 톤'],['tea','차 생산량','tea','만 톤'],
    ['rubber','천연고무 생산량','rub','만 톤'],['palmOil','팜유 생산량','pal','만 톤'],['sugarcane','사탕수수 생산량','suc','만 톤'],
-   ['olive','올리브 생산량','oli','만 톤'],['grape','포도 생산량','grp','만 톤'],['dates','대추야자 생산량','dat','만 톤']]
+   ['olive','올리브 생산량','oli','만 톤'],['grape','포도 생산량','grp','만 톤']]
     .forEach(([id,nm,k,unit])=>{
       AB_METRICS.push({id:id,cat:'농축산물',name:nm,unit:unit,src:'FAOSTAT · 2023년',
         f:i=>{const v=wd(i)[k];return v!=null?v:null;}});
@@ -287,24 +256,11 @@ const AB_METRICS=[
       AB_METRICS.push({id:key+'GImp',cat:'농축산물',name:nm+' 수입량',unit:'만 톤',
         src:'FAOSTAT 무역 · 2023년',f:i=>{const v=wd(i)[mk];return v!=null?v:null;}});
     });
-  /* 곡물 소비량 — FAOSTAT 식량수급표 2023 국내 공급량(식용·사료·가공 포함). 쌀은 벼 환산 */
-  [['wheatCons','밀 소비량','whd'],['riceCons','쌀 소비량(벼 환산)','rid'],['cornCons','옥수수 소비량','cod']]
-    .forEach(([id,nm,k])=>{
-      AB_METRICS.push({id:id,cat:'농축산물',name:nm,unit:'만 톤',src:'FAOSTAT 식량수급표 · 2023년',
-        f:i=>{const v=wd(i)[k];return v!=null?v:null;}});
-    });
-  /* 주요 광물 — World Mining Data 2023년. 다이아몬드만 출처가 다르다(Kimberley Process,
-     왜 다른지는 world-data.js 머리말 참고) */
+  /* 주요 광물 — 공업의 기초이거나 첨단 산업에서 다투는 네 가지만 */
   [['iron_ore','철광석 생산량(철 함유량)','ior','만 톤','World Mining Data · 2023년'],
-   ['gold','금 생산량','gld','톤','World Mining Data · 2023년'],
-   ['silver','은 생산량','slv','톤','World Mining Data · 2023년'],
    ['copper','구리 생산량','cop','만 톤','World Mining Data · 2023년'],
    ['cobalt','코발트 생산량','cbt','톤','World Mining Data · 2023년'],
-   ['chromium','크롬 생산량(Cr2O3)','chr','만 톤','World Mining Data · 2023년'],
-   ['manganese','망간 생산량','mng','만 톤','World Mining Data · 2023년'],
-   ['bauxite','보크사이트 생산량','bux','만 톤','World Mining Data · 2023년'],
-   ['diamond','다이아몬드 원석 생산량','dmd','캐럿','Kimberley Process Statistics · 2025년'],
-   ['tin','주석 생산량','tin','톤','World Mining Data · 2023년']]
+   ['bauxite','보크사이트 생산량','bux','만 톤','World Mining Data · 2023년']]
     .forEach(([id,nm,k,unit,src])=>{
       AB_METRICS.push({id:id,cat:'광물',name:nm,unit:unit,src:src,
         f:i=>{const v=wd(i)[k];return v!=null?v:null;}});

@@ -1,4 +1,4 @@
-/* ══════════ 세지 위키 (World Geography Wiki) ══════════
+/* ══════════ 지리 위키 (World Geography Wiki) ══════════
    게임에 이미 쌓인 데이터(국가·접경국·종교·무역·에너지·기후·하천)와
    dict-data.js의 기본정보를 한 화면에 모아 국가별 학습 카드로 보여준다.
    '특징' 설명문은 로그인한 누구나 수정을 제안할 수 있고, 관리자가 승인해야
@@ -260,7 +260,7 @@ async function wdFillListMeta(){
     _wdUpdatedAt={};
     for(const iso in facts)_wdUpdatedAt[iso]=facts[iso].updatedAt?new Date(facts[iso].updatedAt).getTime():0;
     wdApplySort();
-  }catch(e){console.error('[세지위키] 목록 메타 표시 실패:',e);}
+  }catch(e){console.error('[지리위키] 목록 메타 표시 실패:',e);}
 }
 /* 목록 행에 조회수 표시(_wdViewCounts 갱신될 때마다 다시 그림) */
 function wdPaintViewCounts(){
@@ -338,8 +338,8 @@ function wdSetSort(mode){
 function wdFilter(q){
   q=(q||'').trim().toLowerCase();
   document.querySelectorAll('#wd-list .wd-row').forEach(r=>{
-    if(!q){r.style.display='';return;}
     const iso=r.dataset.iso,c=COUNTRIES[iso];
+    if(!q){r.style.display=TERRITORIES.has(iso)?'none':'';return;} /* 해외 영토는 검색할 때만 */
     const hay=[c.k,c.e.toLowerCase(),iso,...(c.x||[])].join(' ').toLowerCase();
     r.style.display=hay.includes(q)?'':'none';
   });
@@ -562,15 +562,16 @@ function wdShow(iso){
   /* 기본 정보 그리드 — CSV/게임 데이터 기반, 댓글만 가능(직접 수정 불가) */
   const more=(typeof DICT_MORE!=='undefined'&&DICT_MORE[iso])||null; /* [수도 해발, 공용어, 통화] */
   const info=[];
-  if(d.cap)info.push(['수도 (해발)',wdCapHtml(d.cap,more&&more[0])]);
-  if(d.big)info.push(['최대도시 (광역권 · 해발)',d.big]);
+  /* 해발은 고산 기후를 짐작할 단서가 되는 1,500m 이상일 때만 적는다 */
+  const high=v=>parseInt(v,10)>=1500;
+  if(d.cap)info.push(['수도',wdCapHtml(d.cap,more&&high(more[0])?more[0]:'')]);
+  if(d.big)info.push(['최대도시',d.big.replace(/\s*\((\d+)m\)/,(m,v)=>high(v)?' (해발 '+v+'m)':'')]);
   if(d.pop)info.push(['인구',d.pop]);
   if(d.gdp&&d.gdp!=='-')info.push(['GDP (명목)',d.gdp]);
   if(d.pc&&d.pc!=='-')info.push(['1인당 GDP',d.pc]);
   if(d.area)info.push(['면적',d.area]);
   if(more&&more[1])info.push(['공용어',more[1]]);
   if(more&&more[2])info.push(['통화',more[2]]);
-  if(d.ll)info.push(['좌표 (수도)',(d.ll[0]>=0?'북위 ':'남위 ')+Math.abs(d.ll[0]).toFixed(1)+'° · '+(d.ll[1]>=0?'동경 ':'서경 ')+Math.abs(d.ll[1]).toFixed(1)+'°']);
   if(d.rg)info.push(['지역',d.rg]);
   const infoHtml='<div class="wd-info">'+info.map(([k,v])=>'<div class="wd-info-it"><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>';
 
@@ -615,7 +616,7 @@ function wdShow(iso){
     if(locs.length){
       const sorted=[...locs].sort((a,b)=>(b.ex?1:0)-(a.ex?1:0));
       _wdClimateLocs=sorted;
-      const chips=sorted.slice(0,12).map((l,i)=>'<button type="button" class="bq-nb wd-cl-chip'+(i===0?' on':'')+'" data-ci="'+i+'">'+cqCityName(l)+' <b>'+l.kop+'</b></button>').join('');
+      const chips=sorted.slice(0,12).map((l,i)=>'<button type="button" class="bq-nb wd-cl-chip'+(i===0?' on':'')+'" data-ci="'+i+'">'+cqCityName(l)+' <b>'+l.cl+'</b></button>').join('');
       clHtml='<div class="wd-none" style="margin-bottom:.3rem">지점을 누르면 그 지점의 기후그래프가 보여요</div>'
         +'<div class="bq-neighbors wd-nbs">'+chips+(locs.length>12?'<span class="wd-none" style="align-self:center">외 '+(locs.length-12)+'곳</span>':'')+'</div>'
         +'<div class="wd-chart" id="wd-chart-box">'+wdChartInner(sorted[0])+'</div>';
@@ -662,7 +663,7 @@ function wdShow(iso){
     +wdSec('종교 구성',relHtml)
     +wdSec('수출 구조 (상위 품목)',expHtml)
     +wdSec('에너지 구성',enHtml)
-    +wdSec('기후 (쾨펜 구분)',clHtml)
+    +wdSec('기후',clHtml)
     +wdSec('지나는 주요 하천',rvHtml)
     +'</div>'
     +'<div class="wd-sec"><div class="wd-sec-t">댓글<span id="wd-comment-count"></span> <small class="wd-sec-note">정보 오류 제보나 의견 — 위 정보들은 여기서 직접 수정되지 않아요</small></div>'
@@ -703,7 +704,7 @@ async function wdLoadViewCount(iso){
     if(_wdCurIso!==iso)return;
     const el=document.getElementById('wd-view-count');
     if(el&&counts[iso]){el.innerHTML=' · <span data-ic="eye"></span>'+counts[iso];injectIcons(el);}
-  }catch(e){console.error('[세지위키] 조회수 처리 실패:',e);}
+  }catch(e){console.error('[지리위키] 조회수 처리 실패:',e);}
 }
 /* 기후그래프 카드 내부(그래프 + 캡션 + 도시 설명)
    ──────────────────────────────────────────────────────────────────────────
@@ -770,7 +771,7 @@ function wdClimateChartSVG(loc){
 }
 function wdChartInner(l){
   const blurb=(typeof DICT_CITY!=='undefined'&&DICT_CITY[cqCityName(l)])||'';
-  return '<div class="wd-chart-cap">'+cqCityName(l)+' ('+l.kop+') 기후그래프 · '
+  return '<div class="wd-chart-cap">'+cqCityName(l)+' ('+l.cl+') 기후그래프 · '
     +(l.lat>=0?'북위 ':'남위 ')+Math.abs(l.lat).toFixed(1)+'°</div>'
     +wdClimateChartSVG(l)
     +(blurb?'<div class="wd-city-blurb">'+blurb+'</div>':'');
@@ -895,7 +896,7 @@ async function wdEnhanceFact(iso){
         if(chk)chk.addEventListener('change',()=>render(chk.checked));
       }
     }
-  }catch(e){console.error('[세지위키] 설명 반영 조회 실패:',e);}
+  }catch(e){console.error('[지리위키] 설명 반영 조회 실패:',e);}
   if(!SA.isLoggedIn||!SA.isLoggedIn())return;
   try{
     const mine=await SA.wikiMyEdits(iso);
@@ -906,7 +907,7 @@ async function wdEnhanceFact(iso){
     if(latest.status==='pending')st.textContent='내 제안: 승인 대기 중';
     else if(latest.status==='approved')st.textContent='내 제안: 승인됨';
     else if(latest.status==='rejected')st.textContent='내 제안: 반려됨'+(latest.admin_note?' ('+latest.admin_note+')':'');
-  }catch(e){console.error('[세지위키] 내 제안 상태 조회 실패:',e);}
+  }catch(e){console.error('[지리위키] 내 제안 상태 조회 실패:',e);}
 }
 let _wdEditModal=null;
 function wdEnsureEditModal(){

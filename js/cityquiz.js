@@ -14,7 +14,7 @@ function ctqPoolFor(filterKey){
   const parts=(filterKey||'').split('_');
   const contPart=parts.find(p=>/^[a-z]{2}(\+[a-z]{2})*$/.test(p)&&p!=='all');
   const conts=contPart?new Set(contPart.split('+').map(c=>c.toUpperCase())):null;
-  return CT_LOC.filter(l=>!conts||conts.has(l.cont));
+  return CT_LOC.filter(l=>TS.city.has(l.ko)&&(!conts||conts.has(l.cont)));
 }
 /* 출제 순서 — 출제 비율(_portion)만큼 고정 시드로 뽑고, 순서는 섞는다 */
 function ctqBuildOrder(filterKey){
@@ -41,7 +41,7 @@ function ctqLoad(){
   try{
     const d=JSON.parse(localStorage.getItem(CTQ.saveKey)||'null');if(!d||!Array.isArray(d.order))return;
     /* 도시 목록이 바뀌어 저장본에 없는 번호가 있으면 이어 하지 않는다 */
-    if(!d.order.every(id=>CT_LOC[id]))return;
+    if(!d.order.every(id=>CT_LOC[id]&&TS.city.has(CT_LOC[id].ko)))return;
     CTQ.order=d.order;CTQ.idx=Math.min(d.idx||0,d.order.length);CTQ.status=d.status||{};
     CTQ.pts=d.pts||0;CTQ.cor=d.cor||0;CTQ.wr=d.wr||0;CTQ.locCor=d.locCor||0;CTQ.recorded=!!d.recorded;
   }catch(e){}

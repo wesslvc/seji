@@ -137,17 +137,14 @@ const BUILD=(function(){
 
 const TAB_META={
   name:{label:'나라 이름',ic:'globe'},
-  border:{label:'접경국',ic:'border'},
-  rborder:{label:'접경국 쓰기',ic:'border'},
   religion:{label:'종교',ic:'book'},
   texp:{label:'수출구조',ic:'export'},
   timp:{label:'수입구조',ic:'import'},
   tenergy:{label:'에너지',ic:'power'},
-  korea:{label:'시·군',ic:'pin'},
-  river:{label:'하천',ic:'wave'},
+  korea:{label:'시·도',ic:'pin'},
   climate:{label:'기후',ic:'climate'},
-  city:{label:'도시',ic:'pin'},
-  stat:{label:'통계 순위',ic:'trade'}
+  river:{label:'하천',ic:'wave'},
+  city:{label:'도시',ic:'pin'}
 };
 
 function setMode(mob){
@@ -156,44 +153,36 @@ function setMode(mob){
   try{applyModeUI();}catch(e){}
 }
 /* ══════════ Geogl3 랜딩 — 캐러셀 모드 선택 ══════════ */
-/* 3×3 그리드: 한국지리(korea)를 정중앙(5번째 항목)에 놓고 세계지리 항목들이 둘러싼다 */
+/* 출제 범위는 js/scope.js */
+const LD_LV=['L','M'],LD_LV3=['L','M','H'];
 const LD_SLIDES=[
- {act:'name',sh:'지도를 보고 나라 이름 쓰기',  ic:'globe', mc:'#6fa6e0', tt:'나라 이름 맞히기', ds:'지도에서 나라를 클릭하고 이름을 맞혀요. 3번 안에 맞히면 색이 칠해져요.', pts:'국가당 1점'},
- {act:'border',sh:'이웃 나라로 나라 추리하기', ic:'border',mc:'#5f9ad6', tt:'접경국 퀴즈', ds:'국경을 맞댄 이웃 나라로 추리하는 퀴즈. 난이도에 따라 방식이 달라져요.', pts:'1 · 3 · 9점', diff:'bdiff', levels:['L','M','H'],
-  dd:{L:'하 · 지도에서 클릭해 맞히기 (1점)',M:'중 · 지도 없이 이름 입력 (3점)',H:'상 · 접한 나라 모두 쓰기 (비율별 2·5·9점)'}},
- {act:'religion',sh:'종교 원그래프로 나라 맞히기',ic:'book', mc:'#e0bd94', tt:'종교 구성', ds:'원그래프를 보고 나라별 종교 구성을 맞혀요.', pts:'1 · 2 · 3점', diff:'rdiff',
-  dd:{L:'하 · 상위 종교 70%+ 국가만 (1점)',M:'중 · 모든 국가 · 힌트 있음 (2점)',H:'상 · 3번 틀려야 공개 (3점)'}},
- {act:'river',sh:'세계 주요 하천 60개', ic:'wave',  mc:'#79b4e8', tt:'하천 맞히기', ds:'세계 주요 하천 60개를 경로·통과국으로 맞혀요.', pts:'3~10점', diff:'vdiff',
-  dd:{L:'하 · 물줄기 모양 보고 이름 맞히기 (3점)',M:'중 · 지나는 나라 모두 클릭 (5점 만점)',H:'상 · 세계지도에 경로 그리기 (일치도×10점)'}},
- {act:'korea',sh:'우리나라 시·도와 시·군 위치', ic:'pin',   mc:'#d9b489', tt:'우리나라 시·군', ds:'대한민국 행정구역 위치를 지도에서 맞혀요.', pts:'1점', diff:'kdiff', levels:['L','M'],
-  dd:{L:'하 · 도·특별시·광역시 단위 (시·도 17개)',M:'중 · 전국 시·군 단위 전체'}},
- {act:'climate',sh:'기후 그래프와 지점 잇기', ic:'climate', mc:'#87bcdf', tt:'기후 맞히기', ds:'기후 그래프 10개와 지도 위 지점 10개를 연결해요. 온대·냉한대·열대·전기후 라운드로 구성돼요.', pts:'2~8점', diff:'cldiff', levels:['L','M','H'],
-  dd:{L:'하 · 지도 위 지점의 쾨펜 기후 기호 맞히기 (2점)',M:'중 · 17년간 평가원 출제 지역 (4점)',H:'상 · 전 세계 1000+ 지점 (8점)'}},
- {act:'trade',sh:'수출·수입 품목으로 나라 맞히기',  ic:'trade', mc:'#8aa6cf', tt:'무역 구조', ds:'수출·수입 품목 트리맵을 보고 어느 나라인지 맞혀요.', pts:'2~9점', diff:'tdiff', tkind:true},
- {act:'tenergy',sh:'에너지 구성으로 나라 맞히기',ic:'power', mc:'#dcb184', tt:'에너지 구성', ds:'발전·에너지 믹스를 보고 나라를 맞혀요. 유형 필터도 고를 수 있어요.', pts:'2 · 4 · 6점', diff:'ediff',
-  dd:{L:'하 · 특징 뚜렷한 국가만 (2점)',M:'중 · 모든 국가 · 힌트 있음 (4점)',H:'상 · 힌트 없음 (6점)'}, esub:true},
- {act:'worlddict', ic:'dict', mc:'#d3bb92', tt:'세지 위키', ds:'국가별 수도·인구·GDP·기후·수출·에너지·종교·접경국 정보를 한눈에 봐요. 설명은 누구나 수정을 제안할 수 있어요.', pts:'모두가 만드는 사전', dict:true},
- /* 3×3 배치를 흐트러뜨리지 않도록 맨 아래 가로 한 칸으로 붙인다 */
- {act:'city',sh:'특징을 읽고 도시 찾기 · 252곳', ic:'pin', mc:'#9cc3a0', tt:'세계 도시 맞히기', wide:true,
-  ds:'도시의 특징이 먼저 나오면, 지도에 찍힌 세계 주요 도시 250여 곳 가운데 그 도시의 점을 찾아 누르고, 이어서 이름을 써요(위치 1점 + 이름 2점). 끝난 도시는 지도에 이름이 적혀요. 출제 대륙은 세부 옵션에서 고를 수 있어요.',
-  pts:'도시당 3점'},
+ {act:'name',sh:'지도를 보고 나라 이름 쓰기 · '+TS.c.size+'개국',ic:'globe',tt:'나라 이름 맞히기',ds:'지도에서 나라를 클릭하고 이름을 맞혀요. 3번 안에 맞히면 색이 칠해져요.',pts:'국가당 1점'},
+ {act:'climate',sh:'기후 그래프와 지점 잇기',ic:'climate',tt:'기후 맞히기',ds:'열대 우림부터 고산까지 열 가지 기후를 다뤄요.',pts:'2 · 4점',diff:'cldiff',levels:LD_LV,
+  dd:{L:'하 · 지도 위 지점의 기후 이름 고르기 (2점)',M:'중 · 기후 그래프 10개와 지점 10개 잇기 (4점)'}},
+ {act:'river',sh:'문명과 물 분쟁에 나오는 하천 '+RIVERS.length+'개',ic:'wave',tt:'하천 맞히기',ds:'나일강, 메콩강처럼 문명의 발상지이거나 여러 나라가 함께 쓰는 하천을 다뤄요.',pts:'3 · 5점',diff:'vdiff',levels:LD_LV,
+  dd:{L:'하 · 물줄기 모양 보고 이름 맞히기 (3점)',M:'중 · 하천이 지나는 나라 모두 고르기 (5점)'}},
+ {act:'religion',sh:'종교 원그래프로 나라 맞히기',ic:'book',tt:'종교 구성',ds:'원그래프를 보고 나라별 종교 구성을 맞혀요.',pts:'1 · 2 · 3점',diff:'rdiff',levels:LD_LV3,
+  dd:{L:'하 · 한 종교가 70% 넘는 나라만 (1점)',M:'중 · 주요 나라 전부 (2점)',H:'상 · 힌트 없음 (3점)'}},
+ {act:'city',sh:'특징을 읽고 도시 찾기 · '+TS.city.size+'곳',ic:'pin',tt:'세계 도시 맞히기',
+  ds:'도시의 특징이 먼저 나오면 지도에서 그 도시의 점을 찾아 누르고, 이어서 이름을 써요(위치 1점 + 이름 2점). 끝난 도시는 지도에 이름이 적혀요.',pts:'도시당 3점'},
+ {act:'korea',sh:'우리나라 시·도 17곳의 위치',ic:'pin',tt:'우리나라 시·도',ds:'특별시·광역시·도의 위치를 지도에서 맞혀요. 수도권과 지방 도시권을 읽는 바탕이 돼요.',pts:'1점'},
+ {act:'trade',sh:'수출·수입 품목으로 나라 맞히기',ic:'trade',tt:'무역 구조',ds:'수출·수입 품목 그림을 보고 어느 나라인지 맞혀요.',pts:'2~9점',diff:'tdiff',levels:LD_LV3,tkind:true},
+ {act:'tenergy',sh:'에너지 구성으로 나라 맞히기',ic:'power',tt:'에너지 구성',ds:'석유·석탄·천연가스·원자력·신재생의 비율을 보고 나라를 맞혀요.',pts:'2 · 4 · 6점',diff:'ediff',levels:LD_LV3,esub:true,
+  dd:{L:'하 · 한 에너지가 55% 넘는 나라만 (2점)',M:'중 · 주요 나라 '+TS.eco.size+'곳 (4점)',H:'상 · 힌트 없음 (6점)'}}
 ];
 const TRADE_DD={
- x:{L:'하 · 주요국만 · 힌트 있음 (2점)',M:'중 · 모든 국가 · 힌트 있음 (4점)',H:'상 · 힌트 없음 (6점)'},
- m:{L:'하 · 주요국만 · 힌트 있음 (3점)',M:'중 · 모든 국가 · 힌트 있음 (6점)',H:'상 · 힌트 없음 (9점)'}
+ x:{L:'하 · 무역 규모가 큰 30개 나라 (2점)',M:'중 · 주요 나라 '+TS.eco.size+'곳 (4점)',H:'상 · 힌트 없음 (6점)'},
+ m:{L:'하 · 무역 규모가 큰 30개 나라 (3점)',M:'중 · 주요 나라 '+TS.eco.size+'곳 (6점)',H:'상 · 힌트 없음 (9점)'}
 };
 
-const LD={sel:new Set(),bdiff:'M',rdiff:'M',ediff:'M',tdiff:'M',kdiff:'M',vdiff:'M',cldiff:'M',esub:'all',tkind:'x'};
-const LD_ESUB_LABEL={all:'전체',ff:'화석연료만',re:'신재생만'};
+const LD={sel:new Set(),rdiff:'M',ediff:'M',tdiff:'M',vdiff:'M',cldiff:'M',esub:'all',tkind:'x'};
+const LD_ESUB_LABEL={all:'전체',ff:'화석 연료',re:'신재생'};
 const LD_SAVE_KEY='g3_ld_v1';
 function ldSave(){
   try{
     localStorage.setItem(LD_SAVE_KEY,JSON.stringify({
-      sel:[...LD.sel],bdiff:LD.bdiff,rdiff:LD.rdiff,ediff:LD.ediff,tdiff:LD.tdiff,kdiff:LD.kdiff,vdiff:LD.vdiff,cldiff:LD.cldiff,esub:LD.esub,tkind:LD.tkind,
+      sel:[...LD.sel],rdiff:LD.rdiff,ediff:LD.ediff,tdiff:LD.tdiff,vdiff:LD.vdiff,cldiff:LD.cldiff,esub:LD.esub,tkind:LD.tkind,
       conts:[...document.querySelectorAll('.ld-cont-cb')].filter(c=>c.checked).map(c=>c.value),
-      big:!!(document.getElementById('ld-big')||{}).checked,
-      noisle:!!(document.getElementById('ld-noisle')||{}).checked,
-      terr:!!(document.getElementById('ld-terr')||{}).checked,
       portion:+((document.getElementById('ld-portion')||{}).value||5)
     }));
   }catch(e){}
@@ -201,15 +190,10 @@ function ldSave(){
 function ldRestore(){
   let d;try{d=JSON.parse(localStorage.getItem(LD_SAVE_KEY));}catch(e){}
   if(!d)return null;
-  if(['L','M','H'].includes(d.bdiff))LD.bdiff=d.bdiff;
-  if(['L','M','H'].includes(d.rdiff))LD.rdiff=d.rdiff;
-  if(['L','M','H'].includes(d.ediff))LD.ediff=d.ediff;
-  if(['L','M','H'].includes(d.tdiff))LD.tdiff=d.tdiff;
-  if(['all','ff','re'].includes(d.esub))LD.esub=d.esub;
-  if(['x','m'].includes(d.tkind))LD.tkind=d.tkind;
-  if(['L','M'].includes(d.kdiff))LD.kdiff=d.kdiff;
-  if(['L','M','H'].includes(d.vdiff))LD.vdiff=d.vdiff;
-  if(['L','M','H'].includes(d.cldiff))LD.cldiff=d.cldiff;
+  ['rdiff','ediff','tdiff'].forEach(k=>{if(LD_LV3.includes(d[k]))LD[k]=d[k];});
+  ['vdiff','cldiff'].forEach(k=>{if(LD_LV.includes(d[k]))LD[k]=d[k];});
+  if(LD_ESUB_LABEL[d.esub])LD.esub=d.esub;
+  if(d.tkind==='x'||d.tkind==='m')LD.tkind=d.tkind;
   return d;
 }
 function ldRenderDetail(){
@@ -217,49 +201,26 @@ function ldRenderDetail(){
   const act=[...LD.sel][0];
   const sl=LD_SLIDES.find(x=>x.act===act);
   if(!sl){box.classList.remove('on');box.innerHTML='';return;}
-  const ddOf=()=>sl.act==='trade'?(TRADE_DD[LD.tkind]||{})[LD.tdiff]||'':(sl.dd?sl.dd[LD[sl.diff]]||'':'');
+  const pick=(on,vals,key)=>'<div class="ld-dt-row" data-pick="'+key+'"><span class="ld-dt-lb">유형</span>'
+    +vals.map(([v,lb])=>'<button type="button" class="ld-chip'+(on===v?' on':'')+'" data-v="'+v+'">'+lb+'</button>').join('')+'</div>';
+  const dd=sl.tkind?TRADE_DD[LD.tkind]:sl.dd;
   let rows='';
-  if(sl.tkind){
-    rows+='<div class="ld-dt-row" data-tkind><span class="ld-dt-lb">유형</span>'
-      +[['x','수출'],['m','수입']].map(([v,lb])=>'<button type="button" class="ld-chip'+(LD.tkind===v?' on':'')+'" data-v="'+v+'">'+lb+'</button>').join('')+'</div>';
-  }
+  if(sl.tkind)rows+=pick(LD.tkind,[['x','수출'],['m','수입']],'tkind');
   if(sl.diff){
     rows+='<div class="ld-dt-row" data-diff="'+sl.diff+'"><span class="ld-dt-lb">난이도</span>'
-      +(sl.levels||['L','M','H']).map(d=>'<button type="button" class="ld-chip'+(LD[sl.diff]===d?' on':'')+'" data-d="'+d+'">'+({L:'하',M:'중',H:'상',X:'하드코어'})[d]+'</button>').join('')+'</div>'
-      +'<div class="ld-chip-desc" data-dd>'+ddOf()+'</div>';
+      +sl.levels.map(d=>'<button type="button" class="ld-chip'+(LD[sl.diff]===d?' on':'')+'" data-d="'+d+'">'+({L:'하',M:'중',H:'상'})[d]+'</button>').join('')+'</div>'
+      +'<div class="ld-chip-desc" data-dd>'+(dd[LD[sl.diff]]||'')+'</div>';
   }
-  if(sl.esub){
-    rows+='<div class="ld-dt-row" data-esub><span class="ld-dt-lb">유형</span>'
-      +['all','ff','re'].map(v=>'<button type="button" class="ld-chip'+(LD.esub===v?' on':'')+'" data-v="'+v+'">'+LD_ESUB_LABEL[v]+'</button>').join('')+'</div>';
-  }
-  /* 상(H) 기후 맞히기는 한 게임 100지점이지만 여러 게임에 걸쳐 전체 풀을 누적으로 다 돈다 —
-     지금까지 얼마나 누적됐는지 미리보기 + 누적 자체를 초기화하는 버튼 */
-  const climateCov=(sl.act==='climate'&&LD.cldiff==='H');
-  if(climateCov){
-    rows+='<div class="ld-dt-row" data-cov><span class="ld-dt-lb">누적 진행</span>'
-      +'<span class="ld-cov-txt">'+cqCoveredGet().size+' / '+cqCoveredTotal()+'지점</span>'
-      +'<button type="button" class="ld-chip" data-cov-reset>초기화</button></div>';
-  }
+  if(sl.esub)rows+=pick(LD.esub,Object.entries(LD_ESUB_LABEL),'esub');
   box.innerHTML='<div class="ld-dt"><p class="ld-dt-ds">'+sl.ds+'</p>'+rows+'</div>';
   box.classList.add('on');
   box.querySelectorAll('[data-diff] .ld-chip').forEach(ch=>ch.addEventListener('click',()=>{
     LD[sl.diff]=ch.dataset.d;
-    ldSave();ldRenderDetail(); /* 기후는 난이도(상)에 따라 누적 진행 표시가 붙었다 빠졌다 하므로 전체 다시 렌더 */
+    ldSave();ldRenderDetail();
   }));
-  box.querySelectorAll('[data-cov-reset]').forEach(ch=>ch.addEventListener('click',()=>{
-    if(!confirm('기후 맞히기(상) 누적 진행을 초기화할까요?'))return;
-    cqCoveredReset();ldRenderDetail();
-  }));
-  box.querySelectorAll('[data-tkind] .ld-chip').forEach(ch=>ch.addEventListener('click',()=>{
-    LD.tkind=ch.dataset.v;
-    ch.parentElement.querySelectorAll('.ld-chip').forEach(c=>c.classList.toggle('on',c===ch));
-    const dd=box.querySelector('[data-dd]');if(dd)dd.textContent=ddOf();
-    updateStartState();ldSave();
-  }));
-  box.querySelectorAll('[data-esub] .ld-chip').forEach(ch=>ch.addEventListener('click',()=>{
-    LD.esub=ch.dataset.v;
-    ch.parentElement.querySelectorAll('.ld-chip').forEach(c=>c.classList.toggle('on',c===ch));
-    ldSave();
+  box.querySelectorAll('[data-pick] .ld-chip').forEach(ch=>ch.addEventListener('click',()=>{
+    LD[ch.parentElement.dataset.pick]=ch.dataset.v;
+    ldSave();ldRenderDetail();updateStartState();
   }));
 }
 function ldToggle(act,forceOn){
@@ -269,6 +230,8 @@ function ldToggle(act,forceOn){
   else{LD.sel.clear();LD.sel.add(act);}
   if(LD.sel.has(act)&&hmUnitOf(act).id!==HM.unit)hmPick(hmUnitOf(act).id);
   hmSync();ldSave();
+  /* 펼친 칸의 시작 단추가 아래 막대에 가리지 않게 */
+  if(!forceOn&&LD.sel.has(act)&&innerWidth<=900)document.getElementById('ld-start').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
 function setupLanding(){
   injectIcons();
@@ -319,14 +282,11 @@ function setupLanding(){
   /* 마지막 세팅 복원 */
   if(saved){
     (saved.conts||[]).forEach(v=>{const cb=document.querySelector('.ld-cont-cb[value="'+v+'"]');if(cb)cb.checked=true;});
-    if(saved.big)document.getElementById('ld-big').checked=true;
-    if(saved.noisle)document.getElementById('ld-noisle').checked=true;
-    if(saved.terr&&document.getElementById('ld-terr'))document.getElementById('ld-terr').checked=true;
     if(typeof saved.portion==='number'&&psl){psl.value=saved.portion;psl.dispatchEvent(new Event('input'));}
     syncContAll();
     (saved.sel||[]).slice(0,1).forEach(a=>{if(LD_SLIDES.some(x=>x.act===a))ldToggle(a,true);});
   }
-  document.querySelectorAll('.ld-cont-cb,#ld-big,#ld-noisle,#ld-terr,#ld-portion').forEach(el=>el.addEventListener('change',ldSave));
+  document.querySelectorAll('.ld-cont-cb,#ld-portion').forEach(el=>el.addEventListener('change',ldSave));
   updateStartState();
 }
 
@@ -336,39 +296,25 @@ function updateStartState(){
   if(!lbl)return;
   if(!LD.sel.size){lbl.textContent='시작하기';return;}
   const first=LD_SLIDES.find(s=>LD.sel.has(s.act));
-  const nm=first.act==='trade'?(LD.tkind==='m'?'수입구조':'수출구조'):first.tt;
-  lbl.textContent=nm+' 시작';
+  lbl.textContent=(first.tkind?(LD.tkind==='m'?'수입 구조':'수출 구조'):first.tt)+' 시작';
 }
 function startFromLanding(){
   let sel=[...LD.sel];
   /* 아무것도 고르지 않으면 기본 시작 (나라 이름 · 모든 대륙 · 100% · 중) */
   if(!sel.length)sel=['name'];
-  if(sel.includes('korea')){ldSave();startSession('korea',['korea'],LD.kdiff==='L'?'L':null);return;}
-  sel=sel.map(a=>a==='trade'?(LD.tkind==='m'?'timp':'texp'):a);
-  const order=['name','border','rborder','religion','texp','timp','tenergy','river','climate','city'];
-  let rawActs=sel.slice();
-  const borderDiff=LD.bdiff||'M';
-  if(rawActs.includes('border')){
-    rawActs=rawActs.filter(a=>a!=='border');
-    rawActs.push(borderDiff==='H'?'rborder':'border');
-  }
-  const acts=rawActs.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
-  if(!acts.length)return;
+  if(sel.includes('korea')){ldSave();startSession('korea',['korea'],'L');return;}
+  const acts=sel.map(a=>a==='trade'?(LD.tkind==='m'?'timp':'texp'):a);
   const conts=[...document.querySelectorAll('.ld-cont-cb')].filter(c=>c.checked).map(c=>c.value);
   let key=conts.length?conts.join('+'):'all';
-  if(document.getElementById('ld-big').checked)key+='_big';
-  if(document.getElementById('ld-noisle').checked)key+='_noisle';
-  if(document.getElementById('ld-terr')&&document.getElementById('ld-terr').checked)key+='_terr';
   const psl=document.getElementById('ld-portion');
   const por=psl?(PORTION_VALUES[+psl.value]||1):1;
   if(por<1)key+='_p'+Math.round(por*1000);
-  if(acts.includes('texp')||acts.includes('timp'))key+='_d'+(LD.tdiff||'M');
   if(acts.includes('river'))key+='_v'+(LD.vdiff||'M');
+  if(acts.includes('texp')||acts.includes('timp'))key+='_d'+(LD.tdiff||'M');
   if(acts.includes('climate'))key+='_cl'+(LD.cldiff||'M');
   if(acts.includes('city'))key+='_city';
   if(acts.includes('religion'))key+='_r'+(LD.rdiff||'M');
-  if(acts.includes('tenergy')){key+='_e'+(LD.ediff||'M');if((LD.esub||'all')!=='all')key+='_esub'+(LD.esub||'all');}
-  if((acts.includes('border')&&borderDiff==='M')||acts.includes('rborder'))key+='_nomap';
+  if(acts.includes('tenergy')){key+='_e'+(LD.ediff||'M');if(LD.esub!=='all')key+='_esub'+LD.esub;}
   if(acts.includes('climate')&&cqEstimateRounds(key)<1){
     const warn=document.getElementById('ld-warn');
     if(warn)warn.textContent='선택한 대륙에는 기후 맞히기를 진행할 지점이 부족해요. 대륙을 더 선택해 주세요.';
@@ -382,7 +328,6 @@ function startSession(cat,acts,filterKey,rqContKey){
   SESSION.cat=cat;SESSION.acts=acts.slice();SESSION.filterKey=filterKey;
   if(cat==='korea'){
     const md=(filterKey==='L')?'L':'M';
-    TAB_META.korea.label=md==='L'?'시·도':'시·군';
     const kt=document.getElementById('kr-title');if(kt)kt.textContent=md==='L'?'시·도 맞히기':'시·군 맞히기';
     if(KR.mode!==md||!KR.inited){
       KR.mode=md;KQ_SAVE_KEY=md==='L'?'kq_prov_v1':'kq_state_v1';
@@ -395,13 +340,11 @@ function startSession(cat,acts,filterKey,rqContKey){
   document.body.classList.add('in-session');
   qtStart();
   if(cat==='world'){
-    if(acts.includes('name')||acts.includes('border')||acts.includes('rborder')){initActiveSet(filterKey);}
     if(acts.includes('name')){
+      initActiveSet(filterKey);
       S.correct=0;S.revealed=0;S.status={};S.wrong={};S.recorded=false;S.isRetry=false;
       loadGame();
     }
-    if(acts.includes('border')){bqInit(filterKey);}
-    if(acts.includes('rborder')){rbqInit(filterKey);}
     if(acts.includes('river')){rvInit(filterKey);}
     if(acts.includes('climate')){cqInit(filterKey);}
     if(acts.includes('city')){ctqInit(filterKey);}
@@ -409,8 +352,7 @@ function startSession(cat,acts,filterKey,rqContKey){
     if(acts.includes('texp')){tqInit('x',filterKey);}
     if(acts.includes('timp')){tqInit('m',filterKey);}
     if(acts.includes('tenergy')){tqInit('e',filterKey);}
-    document.body.classList.remove('bq-nomap');
-    try{const mw=document.getElementById('ui-map');_s=Math.min(mw.clientWidth/SW,mw.clientHeight/SH);_x=(mw.clientWidth-SW*_s)/2;_y=(mw.clientHeight-SH*_s)/2;applyT();}catch(e){}
+    try{fitWorld(acts.includes('name'));}catch(e){}
   }
   buildTabs();
   switchTab(SESSION.acts[0]);
@@ -433,49 +375,40 @@ function switchTab(key){
   SESSION.cur=key;
   document.querySelectorAll('#act-tabs-list .act-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===key));
   const rvMap=(key==='river'&&RV.diff==='M');
-  const rvDraw=(key==='river'&&RV.diff==='H');
   const climateOn=(key==='climate');
   const cityOn=(key==='city');
-  const showMap=(key==='name'||(key==='border'&&!BQ.noMap)||(key==='rborder'&&!RBQ.noMap)||rvMap||rvDraw||climateOn||cityOn);
+  const showMap=(key==='name'||rvMap||climateOn||cityOn);
   document.getElementById('rq-screen').classList.remove('on');
   document.getElementById('kr-screen').classList.toggle('on',key==='korea');
-  document.getElementById('rv-screen').classList.toggle('on',key==='river'&&RV.diff==='L');
-  document.getElementById('tq-screen').classList.toggle('on',key==='texp'||key==='timp'||key==='religion'||key==='tenergy');
-  document.getElementById('bq-box').classList.toggle('on',key==='border');
-  document.getElementById('rbq-box').classList.toggle('on',key==='rborder');
+  document.getElementById('rv-screen').classList.toggle('on',key==='river'&&!rvMap);
   document.getElementById('rvc-box').classList.toggle('on',rvMap);
-  document.getElementById('rvd-box').classList.toggle('on',rvDraw);
+  document.getElementById('tq-screen').classList.toggle('on',key==='texp'||key==='timp'||key==='religion'||key==='tenergy');
   document.getElementById('cq-box').classList.toggle('on',climateOn);
   const ctb=document.getElementById('ctq-box');if(ctb)ctb.classList.toggle('on',cityOn);
   const cqw=document.getElementById('cq-world-svg');if(cqw)cqw.classList.toggle('on',climateOn||cityOn);
-  if(!rvDraw)rvdStop();
   if(!climateOn)cqPinsStop();
-  document.body.classList.toggle('border-mode',key==='border'||key==='rborder'||rvMap||rvDraw||climateOn||cityOn);
+  document.body.classList.toggle('border-mode',rvMap||climateOn||cityOn);
   /* 소국 마커 원 표시 — border-mode보다 범위가 넓음(나라이름 모드도 포함) */
-  document.body.classList.toggle('circ-on',key==='name'||key==='border'||key==='rborder'||rvMap||rvDraw||climateOn);
+  document.body.classList.toggle('circ-on',key==='name'||rvMap||climateOn);
   document.body.classList.toggle('cq-mode',climateOn||cityOn);
   const listBtn=document.getElementById('ui-list-btn');
-  if(listBtn)listBtn.style.display=(rvMap||rvDraw||climateOn||cityOn)?'none':'';
+  if(listBtn)listBtn.style.display=(rvMap||climateOn||cityOn)?'none':'';
   if(showMap){
-    mapMode=rvDraw?'rvd':(rvMap?'rvc':(climateOn?'climate':(cityOn?'city':key)));
+    mapMode=rvMap?'rvc':climateOn?'climate':(cityOn?'city':key);
     const logo=document.getElementById('ui-logo');
-    logo.innerHTML=(key==='name')?'나라 이름 <span>/ Countries</span>':(rvMap||rvDraw)?'하천 <span>/ Rivers</span>':climateOn?'기후 <span>/ Climate</span>':cityOn?'도시 <span>/ Cities</span>':'접경국 <span>/ Borders</span>';
+    logo.innerHTML=(key==='name')?'나라 이름 <span>/ Countries</span>':rvMap?'하천 <span>/ Rivers</span>':climateOn?'기후 <span>/ Climate</span>':'도시 <span>/ Cities</span>';
     repaintMap();
     if(key==='name'){stats();}
-    else if(key==='border'){bqStats();bqShowCurrent();}
-    else if(rvMap||rvDraw){rvStats2();rvShow();}
+    else if(rvMap){rvStats2();rvShow();}
     else if(climateOn){cqEnter();}
     else if(cityOn){ctqEnter();}
-    else{rbqStats();rbqShowCurrent();}
-  }else if(key==='border'){ /* 지도 없는 접경국 */ mapMode='border';document.getElementById('ui-logo').innerHTML='접경국 <span>/ Borders</span>';bqStats();bqShowCurrent(); }
-  else if(key==='rborder'){ /* 지도 없는 역접경국 */ mapMode='rborder';document.getElementById('ui-logo').innerHTML='접경국 쓰기 <span>/ Borders</span>';rbqStats();rbqShowCurrent(); }
-  else if(key==='river'){ rvEnter(); }
+  }
   else if(key==='religion'){tqEnter('r');}
   else if(key==='texp'){tqEnter('x');}
   else if(key==='timp'){tqEnter('m');}
   else if(key==='tenergy'){tqEnter('e');}
+  else if(key==='river'){rvEnter();}
   else if(key==='korea'){openKoreaTab();}
-  document.body.classList.toggle('bq-nomap',(key==='border'&&!!BQ.noMap)||(key==='rborder'&&!!RBQ.noMap));
   try{refreshCircActive();}catch(e){} /* 모드마다 출제 집합이 달라 소국 강조·클릭 범위를 다시 맞춘다 */
   try{applyModeUI();}catch(e){}
 }
@@ -490,40 +423,33 @@ function endSession(){
   try{if(_has('name'))saveGame();}catch(e){}
   try{saveRQ();}catch(e){}
   try{if(SESSION.cat==='korea')saveKR();}catch(e){}
-  try{if(_has('border'))bqSave();}catch(e){}
-  try{if(_has('rborder')&&RBQ.activeSet)rbqSave();}catch(e){}
   /* TQ.saveKey는 기본값이 있어서, 무역·종교·에너지를 고르지 않은 판에서도
      tq_x_all 빈 기록이 만들어지고 있었다 */
   try{if((_has('texp')||_has('timp')||_has('religion')||_has('tenergy'))
         &&TQ.saveKey&&!TQ.isRetry&&!TQ._done)tqSave();}catch(e){}
   if(modalOpen)closeModal();
   document.body.classList.remove('in-session');
-  document.body.classList.remove('bq-nomap');
   document.body.classList.remove('border-mode');
   document.body.classList.remove('circ-on');
   document.body.classList.remove('cq-mode');
   document.getElementById('rq-screen').classList.remove('on');
   document.getElementById('kr-screen').classList.remove('on');
   document.getElementById('tq-screen').classList.remove('on');
-  const rvs=document.getElementById('rv-screen');if(rvs)rvs.classList.remove('on');
-  const rvc=document.getElementById('rvc-box');if(rvc)rvc.classList.remove('on');
-  const rvd=document.getElementById('rvd-box');if(rvd)rvd.classList.remove('on');
-  try{rvdStop();}catch(e){}
-  try{if(_has('river'))rvSave();}catch(e){}
   const cqb=document.getElementById('cq-box');if(cqb)cqb.classList.remove('on');
   const cqw=document.getElementById('cq-world-svg');if(cqw)cqw.classList.remove('on');
   try{cqPinsStop();}catch(e){}
   try{if(_has('climate'))cqSaveState();}catch(e){}
+  try{if(_has('river'))rvSave();}catch(e){}
+  ['rv-screen','rvc-box'].forEach(id=>document.getElementById(id).classList.remove('on'));
   const ctb=document.getElementById('ctq-box');if(ctb)ctb.classList.remove('on');
   try{if(_has('city'))ctqSave();}catch(e){}
-  document.getElementById('bq-box').classList.remove('on');
   document.getElementById('ui-end').style.display='none';
-  ['rq-end','kr-end','bq-end','rbq-end','tq-end','tq-explain','rv-end','cq-end','ctq-end','st-end'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on');});
+  ['rq-end','kr-end','tq-end','tq-explain','rv-end','cq-end','ctq-end','st-end'].forEach(id=>{const e=document.getElementById(id);if(e)e.classList.remove('on');});
   document.getElementById('landing-overlay').style.display='';
   hmSync();
 }
 /* 지도 헤더 액션 — 현재 모드(나라이름/접경국)에 따라 분기 */
-function mapListAction(){if(mapMode==='border')openBQList();else if(mapMode==='rborder')openRBQList();else openCountryList();}
+function mapListAction(){openCountryList();}
 /* 여기서 끝내기 — 현재 진행 상황으로 점수를 기록하고 결과 화면 표시 */
 const FINISH_MSG='여기서 끝낼까요?\n지금까지 진행한 내용으로 점수가 기록돼요.';
 /* 결과창이 닫힐 때 실행되는 이연 리셋 — 모달이 떠 있는 동안 보드가 바뀌거나
@@ -534,9 +460,7 @@ function _blurActive(){const b=()=>{try{if(document.activeElement&&document.acti
 function mapFinishAction(){
   if(!confirm(FINISH_MSG))return;
   _blurActive();
-  if(mapMode==='border')bqEnd();
-  else if(mapMode==='rborder')rbqEnd();
-  else if(mapMode==='rvc'||mapMode==='rvd')rvEnd();
+  if(mapMode==='rvc')rvEnd();
   else if(mapMode==='climate')cqFinishNow();
   else if(mapMode==='city')ctqFinishNow();
   else endScreen();
@@ -630,61 +554,15 @@ async function shareLastResult(){
   cv.toBlob(finish,'image/png'); /* 프사는 crossOrigin 로드 성공 시에만 그려져 캔버스 오염 없음 */
 }
 function tqFinishNow(){if(!confirm(FINISH_MSG))return;_blurActive();try{tqHideExplain();}catch(e){}tqShowEnd();}
-/* ── 접경국 정답 확인: 문제 하나 끝나면 색칠된 지도를 보여주고 넘어감 ── */
-let _brPrev=null;
-function borderReview(o,cb){
-  _brPrev={nomap:document.body.classList.contains('bq-nomap')};
-  document.body.classList.remove('bq-nomap');
-  document.body.classList.add('br-review');
-  clearMapColors();
-  (o.blue||[]).forEach(i=>{colors[i]='c1';});
-  (o.green||[]).forEach(i=>{if(!colors[i])colors[i]='c2';});
-  (o.red||[]).forEach(i=>{colors[i]='cr';});
-  paint();
-  try{
-    /* 파랑+초록+빨강 전체가 보이도록 화면 맞춤 */
-    const all=[...(o.blue||[]),...(o.green||[]),...(o.red||[])];
-    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
-    all.forEach(iso=>{
-      if(CIRCLE_ISOS.has(iso)){const p2=CIRCLE_POS[iso];minX=Math.min(minX,p2.cx-8);maxX=Math.max(maxX,p2.cx+8);minY=Math.min(minY,p2.cy-8);maxY=Math.max(maxY,p2.cy+8);return;}
-      els4iso(iso).forEach(el=>{
-        if(iso==='dk'&&(el.classList.contains('gl')||el.closest('#gl')))return;
-        if(iso==='fr'&&el.closest('#gf'))return;
-        if(iso==='us'&&(el.closest('#ak')||el.closest('#hi')))return;
-        if(iso==='ru'){const b0=el.getBBox();if(b0.x>2400)return;}
-        try{const b=el.getBBox();minX=Math.min(minX,b.x);minY=Math.min(minY,b.y);maxX=Math.max(maxX,b.x+b.width);maxY=Math.max(maxY,b.y+b.height);}catch(e){}
-      });
-    });
-    const mw=document.getElementById('ui-map');
-    if(minX<1e8){
-      const bw=(maxX-minX)*1.35,bh=(maxY-minY)*1.35;
-      let ns=Math.min(mw.clientWidth/Math.max(bw,120),mw.clientHeight/Math.max(bh,90));
-      ns=Math.min(Math.max(ns,Math.min(mw.clientWidth/SW,mw.clientHeight/SH)),9);
-      _s=ns;_x=mw.clientWidth/2-((minX+maxX)/2)*ns;_y=mw.clientHeight/2-((minY+maxY)/2)*ns;applyT();
-    }else{const ns=Math.min(mw.clientWidth/SW,mw.clientHeight/SH);_s=ns;_x=(mw.clientWidth-SW*ns)/2;_y=(mw.clientHeight-SH*ns)/2;applyT();}
-  }catch(e){try{if((o.blue||[]).length)centerCountry(o.blue[0]);}catch(e2){}}
-  document.getElementById('br-title').innerHTML=o.title||'정답 확인';
-  document.getElementById('br-bar').style.display='flex';
-  window._brCb=cb;
-}
-function borderReviewDone(){
-  document.getElementById('br-bar').style.display='none';
-  document.body.classList.remove('br-review');
-  if(_brPrev&&_brPrev.nomap)document.body.classList.add('bq-nomap');
-  _brPrev=null;
-  clearMapColors();
-  try{repaintMap();}catch(e){paint();}
-  const cb=window._brCb;window._brCb=null;if(cb)cb();
-}
 function krFinishNow(){if(!confirm(FINISH_MSG))return;_blurActive();krEndScreen();}
-function mapResetAction(){if(mapMode==='border')resetBorderQuiz();else if(mapMode==='rborder')resetRBQ();else if(mapMode==='rvc'||mapMode==='rvd')rvReset();else if(mapMode==='climate')cqReset();else if(mapMode==='city')ctqReset();else resetMapQuiz();}
+function mapResetAction(){if(mapMode==='rvc')rvReset();else if(mapMode==='climate')cqReset();else if(mapMode==='city')ctqReset();else resetMapQuiz();}
 function openReligionTab(){if(!RQ.list||!RQ.list.length){if(!loadRQ())buildRQList();}showRQCard();}
 function openKoreaTab(){setTimeout(()=>{initKorea();applyModeUI();},30);}
 
 function clearMapColors(){Object.keys(colors).forEach(k=>stopJsBlink(k));for(const k in colors)delete colors[k];}
 function repaintMap(){
   clearMapColors();
-  const src=(mapMode==='border')?BQ.status:(mapMode==='rborder')?RBQ.status:(mapMode==='rvc'||mapMode==='rvd')?{}:S.status;
+  const src=mapMode==='rvc'?{}:S.status;
   for(const[iso,cls]of Object.entries(src)){if(cls&&cls!=='blink')colors[iso]=cls;}
   paint();
 }
@@ -711,403 +589,22 @@ function toggleMode(){setMode(!isMobile);}
 function toggleMenu(){}
 function closeMenu(){}
 
-/* ══════════ 접경국 맞히기 퀴즈 (BQ) ══════════ */
-const BQ={activeSet:null,total:0,queue:[],status:{},correct:0,wrong:0,curWrong:0,target:null,remaining:null,currentGroup:[],wrongCounts:{},saveKey:'bq_all',recorded:false,isRetry:false};
-function bqPool(){
-  let base=S.activeSet?[...S.activeSet]:Object.keys(COUNTRIES);
-  /* 원형으로 표시되는 소국(리히텐슈타인·동티모르·안도라 등)도 포함
-     — 접경국 모드에서 원을 보이게 + 클릭 가능하게 처리함 (확대해서 클릭) */
-  return base.filter(i=>BORDERS[i]);
-}
-function bqBuildGroupQueue(activeSet){
-  const groups=new Map();
-  for(const iso of activeSet){
-    if(!BORDERS[iso])continue;
-    const key=[...BORDERS[iso]].sort().join(',');
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(iso);
-  }
-  return [...groups.values()];
-}
-function bqInit(filterKey){
-  BQ.saveKey='bq_'+(filterKey||'all');
-  BQ.noMap=/(^|_)nomap(_|$)/.test(filterKey||'');
-  BQ.activeSet=new Set(bqPool());
-  BQ.total=BQ.activeSet.size;
-  BQ.status={};BQ.correct=0;BQ.wrong=0;BQ.curWrong=0;BQ.target=null;BQ.remaining=null;BQ.currentGroup=[];BQ.wrongCounts={};BQ.recorded=false;BQ.isRetry=false;
-  bqLoad();
-  const done=new Set(Object.keys(BQ.status));
-  const allGroups=bqBuildGroupQueue(BQ.activeSet);
-  BQ.queue=shuffle(allGroups.map(g=>g.filter(iso=>!done.has(iso))).filter(g=>g.length>0));
-}
-function bqLoad(){
-  try{const raw=localStorage.getItem(BQ.saveKey);if(!raw)return false;
-    const d=JSON.parse(raw);BQ.status=d.status||{};BQ.wrongCounts=d.wrongCounts||{};
-    if(Array.isArray(d.active)&&d.active.length){BQ.activeSet=new Set(d.active);BQ.total=BQ.activeSet.size;} /* 랜덤 출제 집합 복원 */
-    for(const k of Object.keys(BQ.status))if(!BQ.activeSet.has(k))delete BQ.status[k];
-    let c=0,w=0;for(const v of Object.values(BQ.status)){if(v==='cr')w++;else c++;}BQ.correct=c;BQ.wrong=w;
-    BQ.recorded=!!d.recorded;
-    return true;}catch(e){return false;}
-}
-function bqSave(){if(BQ.activeSet)localStorage.setItem(BQ.saveKey,JSON.stringify({status:BQ.status,correct:BQ.correct,wrong:BQ.wrong,wrongCounts:BQ.wrongCounts,recorded:BQ.recorded,active:[...BQ.activeSet]}));}
-function bqCurrentGroup(){return BQ.queue.length?BQ.queue[0]:null;}
-function bqStats(){
-  const done=BQ.correct+BQ.wrong,rem=BQ.total-done;
-  document.getElementById('ui-rem').textContent=rem;
-  document.getElementById('ui-cor').textContent=BQ.correct;
-  document.getElementById('ui-rev').textContent=BQ.wrong;
-  document.getElementById('ui-pf').style.width=(BQ.total?done/BQ.total*100:0)+'%';
-}
-function bqSetDots(n){
-  for(let i=0;i<3;i++)document.getElementById('bq-d'+i).className='bq-dot'+(i<n?' ng':'');
-}
-function bqShowCurrent(){
-  if(document.getElementById('bq-end').classList.contains('on'))return; /* 완료창 표시 중엔 진행 갱신 중단 */
-  const box=document.getElementById('bq-box');
-  const grp=bqCurrentGroup();
-  if(!grp){box.classList.remove('on');bqEnd();return;}
-  BQ.currentGroup=grp;BQ.remaining=new Set(grp);BQ.curWrong=0;BQ.target=grp[0];
-  bqSetDots(0);
-  const nb=document.getElementById('bq-neighbors');nb.innerHTML='';
-  BORDERS[grp[0]].forEach(n=>{if(!COUNTRIES[n])return;const s=document.createElement('span');s.className='bq-nb';s.textContent=COUNTRIES[n].k;nb.appendChild(s);});
-  const qEl=document.getElementById('bq-q-text');
-  const how=BQ.noMap?'이름을 입력하세요':'지도에서 클릭하세요';
-  /* 지도 클릭 모드는 "나라를 클릭"(목적격 조사), 이름 입력 모드는 "나라의 이름을"(관형격
-     조사, 뒤에 오는 '이름을'의 꾸밈말) — noMap 여부에 따라 조사가 달라야 함 */
-  const particle=BQ.noMap?'의':'를';
-  if(grp.length>1){qEl.innerHTML='아래 나라들과 <b>모두 접한</b> 나라 <b>'+grp.length+'개</b>'+particle+' '+how;}
-  else{qEl.innerHTML='아래 나라들과 <b>모두 접한</b> 나라'+particle+' '+how;}
-  const tp=document.getElementById('bq-type'); if(tp)tp.style.display=BQ.noMap?'flex':'none';
-  document.body.classList.toggle('bq-nomap',!!BQ.noMap);
-  if(BQ.noMap){const gi=document.getElementById('bq-gi');if(gi){gi.value='';setTimeout(()=>{try{if(!document.getElementById('bq-end').classList.contains('on'))gi.focus();}catch(e){}},50);}}
-  const fb=document.getElementById('bq-fb');fb.textContent='';fb.className='bq-fb';
-  if(SESSION.cur==='border')box.classList.add('on');
-}
-let _bqFlashT=0;
-function bqFlash(text,cls){
-  const f=document.getElementById('bq-flash');if(!f)return;
-  f.textContent=text;f.className=cls+' show';
-  clearTimeout(_bqFlashT);
-  _bqFlashT=setTimeout(()=>{f.className=cls;},1300);
-}
-function bqHandleClick(iso){
-  if(!BQ.remaining||!BQ.remaining.size)return;
-  const fb=document.getElementById('bq-fb');
-  /* 이번 문제에서 이미 맞힌 나라를 또 입력한 경우 — 오답이 아니라 안내만 하고
-     기회도 깎지 않는다(여러 개를 차례로 입력하는 문제라 중복 입력이 자연스러움) */
-  if(BQ.currentGroup&&BQ.currentGroup.includes(iso)&&!BQ.remaining.has(iso)){
-    const dn=COUNTRIES[iso]?COUNTRIES[iso].k:iso;
-    fb.textContent=dn+' — 이미 입력했어요';fb.className='bq-fb';
-    bqFlash(dn+' — 이미 입력','bfng');
-    return;
-  }
-  if(BQ.remaining.has(iso)){
-    /* 정답 클릭 */
-    BQ.remaining.delete(iso);
-    const wc=BQ.curWrong;
-    BQ.wrongCounts[iso]=wc;
-    const cls=wc===0?'c1':wc<=1?'c2':'c3';
-    BQ.status[iso]=cls;BQ.correct++;setColor(iso,cls);
-    if(BQ.remaining.size===0){
-      /* 그룹 모두 정답 */
-      const grp=(BQ.currentGroup||[iso]).slice();
-      BQ.queue.shift();bqSave();bqStats();
-      bqFlash('정답!','bfok');
-      fb.innerHTML='정답! '+grp.map(g=>typeof wdFlagImg==='function'?wdFlagImg(g,16):'').join('');
-      fb.className='bq-fb ok';
-      if(!BQ.noMap)centerCountry(iso);
-      if(BQ.noMap){ /* 지도 없는 모드: 색칠된 지도로 접경 관계 확인 */
-        const nbs=[...new Set(grp.flatMap(g=>BORDERS[g]||[]))];
-        const nm=grp.map(g=>COUNTRIES[g]?COUNTRIES[g].k:g).join(', ');
-        const grpFlags=grp.map(g=>typeof wdFlagImg==='function'?wdFlagImg(g,20):'').join('');
-        setTimeout(()=>borderReview({blue:grp,green:nbs,title:'정답! '+grpFlags+' <b>'+nm+'</b> — 초록이 접경국이에요'},bqShowCurrent),700);
-      }else setTimeout(bqShowCurrent,1500); /* 지도로 패닝(500ms)한 뒤 정답을 볼 시간을 충분히 줌 */
-    }else{
-      /* 그룹 내 일부 남음 */
-      const nm=COUNTRIES[iso]?COUNTRIES[iso].k:'?';
-      bqFlash(nm+' ✓','bfok');
-      fb.innerHTML=(typeof wdFlagImg==='function'?wdFlagImg(iso,16)+' ':'')+nm+' ✓  |  '+BQ.remaining.size+'개 남음';fb.className='bq-fb ok';
-    }
-  }else{
-    /* 오답 클릭 */
-    BQ.curWrong++;
-    bqSetDots(BQ.curWrong);
-    const box=document.getElementById('bq-box');box.classList.add('shake');setTimeout(()=>box.classList.remove('shake'),360);
-    if(BQ.curWrong>=3){
-      /* 오답으로 공개 */
-      const revISOs=[...BQ.remaining];
-      const revNames=revISOs.map(i=>COUNTRIES[i]?COUNTRIES[i].k:i);
-      for(const tgt of BQ.remaining){BQ.status[tgt]='cr';BQ.wrong++;setColor(tgt,'cr');if(!BQ.noMap)centerCountry(tgt);}
-      BQ.remaining=new Set();
-      fb.innerHTML='정답: '+revISOs.map(i=>(typeof wdFlagImg==='function'?wdFlagImg(i,16):'')+(COUNTRIES[i]?COUNTRIES[i].k:i)).join(', ');fb.className='bq-fb ng';
-      bqFlash('오답  →  '+revNames.join(', '),'bfng');
-      BQ.queue.shift();bqSave();bqStats();
-      if(BQ.noMap){
-        const nbs=[...new Set(revISOs.flatMap(g=>BORDERS[g]||[]))];
-        const revFlags=revISOs.map(i=>typeof wdFlagImg==='function'?wdFlagImg(i,20):'').join('');
-        setTimeout(()=>borderReview({blue:revISOs,green:nbs,title:'정답은 '+revFlags+' <b>'+revNames.join(', ')+'</b> — 초록이 접경국이에요'},bqShowCurrent),1000);
-      }else setTimeout(bqShowCurrent,1900);
-    }else{
-      playWrongSound();
-      const nm=COUNTRIES[iso]?COUNTRIES[iso].k:'?';
-      fb.textContent=nm+' — 다시 (기회 '+(3-BQ.curWrong)+')';fb.className='bq-fb ng';
-      bqFlash(nm+' — 아님','bfng');
-    }
-  }
-}
-function bqSkip(){const g=BQ.queue.shift();if(g)BQ.queue.push(g);bqShowCurrent();}
-/* 지도 없는 모드: 타이핑으로 답 제출 */
-function bqTypeSubmit(){
-  if(!BQ.remaining||!BQ.remaining.size)return;
-  const inp=document.getElementById('bq-gi'); if(!inp)return;
-  const t=inp.value.trim(); if(!t)return; inp.value='';
-  let iso=[...BQ.remaining].find(i=>check(t,i));
-  if(iso){ bqHandleClick(iso); return; }
-  const any=Object.keys(COUNTRIES).find(i=>check(t,i));
-  if(any){ bqHandleClick(any); }
-  else { playWrongSound(); bqFlash('그런 나라가 없어요','bfng'); inp.classList.add('shake'); setTimeout(()=>inp.classList.remove('shake'),360); }
-  try{inp.focus();}catch(e){}
-}
-function resetBorderQuiz(skipConfirm){
-  if(skipConfirm!==true&&!confirm('접경국 퀴즈 진행 상황을 초기화할까요?'))return;
-  localStorage.removeItem(BQ.saveKey);
-  BQ.status={};BQ.correct=0;BQ.wrong=0;BQ.wrongCounts={};BQ.recorded=false;
-  try{if(SESSION.cat==='world'&&SESSION.filterKey)initActiveSet(SESSION.filterKey);}catch(e){} /* 표본 재추첨 */
-  BQ.activeSet=new Set(bqPool());BQ.total=BQ.activeSet.size;
-  const allGroups=bqBuildGroupQueue(BQ.activeSet);
-  BQ.queue=shuffle(allGroups);
-  clearMapColors();paint();bqStats();bqShowCurrent();
-}
-function bqEnd(){
-  const el=document.getElementById('bq-end');if(!el)return;
-  const done=BQ.correct+BQ.wrong; /* 중도완료: 진행한 문제 기준 */
-  document.getElementById('bq-escore').textContent=Math.round(BQ.correct/(done||1)*100)+'%';
-  document.getElementById('bq-e1').textContent=BQ.correct;
-  document.getElementById('bq-e2').textContent=BQ.wrong;
-  el.classList.add('on');
-  window._lastResult={title:'접경국 퀴즈',score:Math.round(BQ.correct/(done||1)*100)+'%',
-    rows:[['정답',BQ.correct,'#81c995'],['오답',BQ.wrong,'#f28b82'],['진행',done,'#9aa0a6']]};
-  if(!BQ.recorded){BQ.recorded=true;const bper=BQ.noMap?3:1;try{bqSave();}catch(e){}try{window.SejiAccount&&window.SejiAccount.submitScore({category:'border',correct:BQ.correct,total:done,accuracy:Math.round(BQ.correct/(done||1)*1000)/10,scope:SESSION.filterKey,points:BQ.correct*bper,maxPoints:done*bper,isRetry:BQ.isRetry,contStats:contStatsOf([...BQ.activeSet],iso=>BQ.status[iso]&&BQ.status[iso]!=='cr')});}catch(e){}}
-  window._pendingReset=()=>resetBorderQuiz(true);
-}
-function openBQList(){
-  const grid=document.getElementById('bql-grid');if(!grid)return;
-  grid.innerHTML='';
-  const items=[...BQ.activeSet].sort((a,b)=>COUNTRIES[a].k.localeCompare(COUNTRIES[b].k));
-  items.forEach(iso=>{
-    const sp=document.createElement('span');
-    const st=BQ.status[iso];
-    sp.className='cl-tag '+(st==='c2'?'done2':st==='cr'?'revealed':'remain');
-    sp.textContent=COUNTRIES[iso].k;sp.title=COUNTRIES[iso].e;
-    grid.appendChild(sp);
-  });
-  document.getElementById('bql-rem-cnt').textContent=BQ.total-(BQ.correct+BQ.wrong);
-  document.getElementById('bq-list-panel').classList.add('on');
-}
-
-/* ══════════ 역접경국 퀴즈 (RBQ) ══════════ */
-const RBQ={activeSet:null,total:0,queue:[],status:{},scoreCounts:{},correct:0,wrong:0,curWrong:0,target:null,remaining:null,saveKey:'rbq_all',recorded:false,isRetry:false,noMap:false,streak:0};
-function rbqPool(){
-  const base=S.activeSet?[...S.activeSet]:Object.keys(COUNTRIES);
-  return base.filter(i=>BORDERS[i]&&BORDERS[i].length>=1);
-}
-function rbqInit(filterKey){
-  RBQ.saveKey='rbq_'+(filterKey||'all');
-  RBQ.noMap=true;
-  TAB_META.rborder.label='접경국 쓰기';
-  RBQ.activeSet=new Set(rbqPool());
-  RBQ.total=0;RBQ.activeSet.forEach(iso=>{RBQ.total+=(BORDERS[iso]||[]).length;});
-  RBQ.status={};RBQ.scoreCounts={};RBQ.correct=0;RBQ.wrong=0;RBQ.curWrong=0;RBQ.target=null;RBQ.remaining=null;RBQ.recorded=false;RBQ.isRetry=false;RBQ.streak=0;
-  rbqLoad();
-  const done=new Set(Object.keys(RBQ.status));
-  RBQ.queue=shuffle([...RBQ.activeSet].filter(iso=>!done.has(iso)));
-}
-function rbqLoad(){
-  try{
-    const raw=localStorage.getItem(RBQ.saveKey);if(!raw)return false;
-    const d=JSON.parse(raw);RBQ.status=d.status||{};RBQ.scoreCounts=d.scoreCounts||{};
-    if(Array.isArray(d.active)&&d.active.length){RBQ.activeSet=new Set(d.active);RBQ.total=0;RBQ.activeSet.forEach(iso=>{RBQ.total+=(BORDERS[iso]||[]).length;});}
-    let c=0,w=0;for(const sc of Object.values(RBQ.scoreCounts)){c+=sc.c||0;w+=sc.w||0;}
-    RBQ.correct=c;RBQ.wrong=w;RBQ.recorded=!!d.recorded;RBQ.streak=d.streak||0;return true;
-  }catch(e){return false;}
-}
-function rbqSave(){
-  if(RBQ.activeSet)localStorage.setItem(RBQ.saveKey,JSON.stringify({status:RBQ.status,scoreCounts:RBQ.scoreCounts,correct:RBQ.correct,wrong:RBQ.wrong,recorded:RBQ.recorded,streak:RBQ.streak||0,active:[...RBQ.activeSet]}));
-}
-function rbqStats(){
-  const statVals=Object.values(RBQ.status);
-  const done=statVals.length,total=RBQ.activeSet?RBQ.activeSet.size:0;
-  document.getElementById('ui-rem').textContent=total-done;
-  document.getElementById('ui-cor').textContent=statVals.filter(v=>v==='c2').length;
-  document.getElementById('ui-rev').textContent=statVals.filter(v=>v==='cr').length;
-  document.getElementById('ui-pf').style.width=(total?done/total*100:0)+'%';
-}
-function rbqSetDots(n){for(let i=0;i<3;i++){const d=document.getElementById('rbq-d'+i);if(d)d.className='bq-dot'+(i<n?' ng':'');}}
-function rbqShowCurrent(){
-  if(document.getElementById('rbq-end').classList.contains('on'))return; /* 완료창 표시 중엔 진행 갱신 중단 */
-  const box=document.getElementById('rbq-box');
-  if(!RBQ.queue||!RBQ.queue.length){if(box)box.classList.remove('on');rbqEnd();return;}
-  const iso=RBQ.queue[0];
-  RBQ.target=iso;RBQ.remaining=new Set(BORDERS[iso]||[]);RBQ.curWrong=0;
-  rbqSetDots(0);
-  const tEl=document.getElementById('rbq-target-name');if(tEl)tEl.textContent=COUNTRIES[iso]?COUNTRIES[iso].k:iso;
-  const prog=document.getElementById('rbq-progress');
-  if(prog){prog.textContent='0 / '+RBQ.remaining.size+'개';prog.style.display='';}
-  const dots=document.querySelector('#rbq-box .bq-dots');if(dots)dots.style.display='';
-  const found=document.getElementById('rbq-found');if(found)found.innerHTML='';
-  const qEl=document.getElementById('rbq-q-text');
-  if(qEl)qEl.innerHTML='이 나라와 접한 나라를 <b>모두</b> 입력하세요 <span style="font-size:.8rem;color:var(--tx2)">(한 나라씩)</span>';
-  const tp=document.getElementById('rbq-type');if(tp)tp.style.display='flex';
-  const gi0=document.getElementById('rbq-gi');
-  if(gi0)gi0.placeholder='접한 나라 이름 입력...';
-  const sk=document.getElementById('rbq-skip');
-  if(sk){sk.textContent='건너뛰기';sk.classList.remove('dead');}
-  document.body.classList.add('bq-nomap');
-  const gi=document.getElementById('rbq-gi');if(gi){gi.value='';setTimeout(()=>{try{if(!document.getElementById('rbq-end').classList.contains('on'))gi.focus();}catch(e){}},50);}
-  const fb=document.getElementById('rbq-fb');if(fb){fb.textContent='';fb.className='bq-fb';}
-  if(SESSION.cur==='rborder'&&box)box.classList.add('on');
-  if(!RBQ.noMap){try{clearMapColors();for(const[k,v]of Object.entries(RBQ.status)){if(v&&v!=='blink')colors[k]=v;}paint();setColor(iso,'c1');centerCountry(iso);}catch(e){}}
-}
-/* 하드코어 배점 — 기본 점수에서 깎는다. 아래로 뚫려서 마이너스도 나온다. */
-let _AF_SET=null;
-function rbqCountryPts(found,total){
-  if(!total)return 0;
-  /* 옛 저장본 대비 — 지금은 채점할 때 점수를 그대로 적어 둔다 */
-  const r=found/total;
-  if(r>=1)return 9;
-  if(r>=0.7)return 5;
-  if(r>=0.5)return 2;
-  return 0;
-}
-function rbqHandleClick(iso){
-  if(!RBQ.remaining||!RBQ.remaining.size)return;
-  const fb=document.getElementById('rbq-fb');
-  /* 이미 찾은 접경국을 또 입력 — 오답 처리하지 않고 안내만 (기회 유지) */
-  if((BORDERS[RBQ.target]||[]).includes(iso)&&!RBQ.remaining.has(iso)){
-    const dn=COUNTRIES[iso]?COUNTRIES[iso].k:iso;
-    if(fb){fb.textContent=dn+' — 이미 입력했어요';fb.className='bq-fb';}
-    bqFlash(dn+' — 이미 입력','bfng');
-    return;
-  }
-  if(RBQ.remaining.has(iso)){
-    RBQ.remaining.delete(iso);RBQ.correct++;playCorrectSound();
-    const found=document.getElementById('rbq-found');
-    if(found){const s=document.createElement('span');s.className='bq-nb rbq-found-tag';s.textContent=COUNTRIES[iso]?COUNTRIES[iso].k:iso;found.appendChild(s);}
-    const total=(BORDERS[RBQ.target]||[]).length,found_count=total-RBQ.remaining.size;
-    const prog=document.getElementById('rbq-progress');if(prog)prog.textContent=found_count+' / '+total+'개';
-    bqFlash((COUNTRIES[iso]?COUNTRIES[iso].k:iso)+' ✓','bfok');
-    if(fb){fb.textContent=(COUNTRIES[iso]?COUNTRIES[iso].k:iso)+' ✓'+(RBQ.remaining.size?' | '+RBQ.remaining.size+'개 남음':'');fb.className='bq-fb ok';}
-    if(RBQ.remaining.size===0){
-      RBQ.status[RBQ.target]='c2';RBQ.scoreCounts[RBQ.target]={c:total,w:0};
-      if(fb){fb.textContent='모두 정답! +9점';fb.className='bq-fb ok';}
-      const tgt2=RBQ.target,nbs2=(BORDERS[tgt2]||[]).slice();
-      RBQ.queue.shift();rbqSave();rbqStats();
-      setTimeout(()=>borderReview({blue:[tgt2],green:nbs2,title:'완벽! '+(typeof wdFlagImg==='function'?wdFlagImg(tgt2,20):'')+' <b>'+(COUNTRIES[tgt2]?COUNTRIES[tgt2].k:tgt2)+'</b>의 접경국 — 초록으로 확인하세요'},rbqShowCurrent),700);
-    }
-  }else if(iso===RBQ.target){
-    playWrongSound();
-    if(fb){fb.textContent='이 나라가 출제 중인 나라예요!';fb.className='bq-fb ng';}
-  }else{
-    RBQ.curWrong++;rbqSetDots(RBQ.curWrong);
-    const box=document.getElementById('rbq-box');if(box){box.classList.add('shake');setTimeout(()=>box.classList.remove('shake'),360);}
-    const nm=COUNTRIES[iso]?COUNTRIES[iso].k:iso;
-    playWrongSound();
-    if(RBQ.curWrong>=3){
-      const revNames=[...RBQ.remaining].map(i=>COUNTRIES[i]?COUNTRIES[i].k:i);
-      const total=(BORDERS[RBQ.target]||[]).length,found_count=total-RBQ.remaining.size;
-      RBQ.wrong+=RBQ.remaining.size;
-      RBQ.status[RBQ.target]='cr';RBQ.scoreCounts[RBQ.target]={c:found_count,w:RBQ.remaining.size};
-      RBQ.remaining=new Set();
-      const pts=rbqCountryPts(found_count,total);
-      const ptsStr=pts>0?' (+'+pts+'점)':'';
-      if(fb){fb.textContent='정답: '+revNames.join(', ')+ptsStr;fb.className='bq-fb ng';}
-      bqFlash('오답  →  '+revNames.join(', '),'bfng');
-      const tgt3=RBQ.target;
-      const missed3=(BORDERS[tgt3]||[]).filter(i=>revNames.includes(COUNTRIES[i]?COUNTRIES[i].k:i));
-      const found3=(BORDERS[tgt3]||[]).filter(i=>!missed3.includes(i));
-      RBQ.queue.shift();rbqSave();rbqStats();
-      setTimeout(()=>borderReview({blue:[tgt3],green:found3,red:missed3,title:(typeof wdFlagImg==='function'?wdFlagImg(tgt3,20):'')+' <b>'+(COUNTRIES[tgt3]?COUNTRIES[tgt3].k:tgt3)+'</b>의 접경국 — 빨강이 놓친 나라예요'},rbqShowCurrent),1000);
-    }else{
-      if(fb){fb.textContent=nm+' — 다시 (기회 '+(3-RBQ.curWrong)+')';fb.className='bq-fb ng';}
-      bqFlash(nm+' — 아님','bfng');
-    }
-  }
-}
-function rbqTypeSubmit(){
-  if(!RBQ.remaining||!RBQ.remaining.size)return;
-  const inp=document.getElementById('rbq-gi');if(!inp)return;
-  const t=inp.value.trim();if(!t)return;inp.value='';
-  let iso=[...RBQ.remaining].find(i=>check(t,i));
-  if(iso){rbqHandleClick(iso);try{inp.focus();}catch(e){}return;}
-  const any=Object.keys(COUNTRIES).find(i=>check(t,i));
-  if(any){rbqHandleClick(any);}
-  else{playWrongSound();bqFlash('그런 나라가 없어요','bfng');inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),360);}
-  try{inp.focus();}catch(e){}
-}
-function rbqSkip(){
-  if(RBQ.queue&&RBQ.queue.length>1){const g=RBQ.queue.shift();RBQ.queue.push(g);rbqShowCurrent();}
-}
-function resetRBQ(skipConfirm){
-  if(skipConfirm!==true&&!confirm('접경국 쓰기 진행 상황을 초기화할까요?'))return;
-  localStorage.removeItem(RBQ.saveKey);
-  RBQ.status={};RBQ.scoreCounts={};RBQ.correct=0;RBQ.wrong=0;RBQ.recorded=false;RBQ.streak=0;
-  try{if(SESSION.cat==='world'&&SESSION.filterKey)initActiveSet(SESSION.filterKey);}catch(e){} /* 표본 재추첨 */
-  RBQ.activeSet=new Set(rbqPool());RBQ.total=0;RBQ.activeSet.forEach(iso=>{RBQ.total+=(BORDERS[iso]||[]).length;});
-  RBQ.queue=shuffle([...RBQ.activeSet]);
-  try{clearMapColors();paint();}catch(e){}rbqStats();rbqShowCurrent();
-}
-function rbqEnd(){
-  const el=document.getElementById('rbq-end');if(!el)return;
-  const points=Object.values(RBQ.scoreCounts).reduce((s,sc)=>s+(typeof sc.p==='number'?sc.p:rbqCountryPts(sc.c,sc.c+sc.w)),0);
-  const maxPts=Object.values(RBQ.scoreCounts).length*9;
-  document.getElementById('rbq-escore').textContent=points+'점';
-  document.getElementById('rbq-e1').textContent=RBQ.correct;
-  document.getElementById('rbq-e2').textContent=RBQ.wrong;
-  el.classList.add('on');
-  window._lastResult={title:'접경국 쓰기',score:points+'점',
-    rows:[['맞춘 접경국',RBQ.correct,'#81c995'],['놓친 접경국',RBQ.wrong,'#f28b82']]};
-  if(!RBQ.recorded){RBQ.recorded=true;try{rbqSave();}catch(e){}
-    try{window.SejiAccount&&window.SejiAccount.submitScore({category:'rborder',correct:RBQ.correct,total:(RBQ.correct+RBQ.wrong)||0,accuracy:Math.round(RBQ.correct/((RBQ.correct+RBQ.wrong)||1)*1000)/10,scope:SESSION.filterKey,points,maxPoints:maxPts,isRetry:RBQ.isRetry});}catch(e){}}
-  window._pendingReset=()=>resetRBQ(true);
-}
-function openRBQList(){
-  const grid=document.getElementById('rbql-grid');if(!grid)return;
-  grid.innerHTML='';
-  const items=[...RBQ.activeSet].sort((a,b)=>(COUNTRIES[a]?COUNTRIES[a].k:'').localeCompare(COUNTRIES[b]?COUNTRIES[b].k:''));
-  items.forEach(iso=>{
-    const sp=document.createElement('span');
-    const st=RBQ.status[iso];
-    sp.className='cl-tag '+(st==='c2'?'done2':st==='cr'?'revealed':'remain');
-    sp.textContent=COUNTRIES[iso]?COUNTRIES[iso].k:iso;
-    grid.appendChild(sp);
-  });
-  document.getElementById('rbql-rem-cnt').textContent=(RBQ.activeSet?RBQ.activeSet.size:0)-Object.keys(RBQ.status).length;
-  document.getElementById('rbq-list-panel').classList.add('on');
-}
-
-
 /* ══════════ 하천 맞히기 (RV) ══════════
+   문명의 발상지, 여러 나라가 함께 쓰는 강처럼 통합사회 자료에 나올 만한 하천만 다룬다.
    하 L: 물줄기 모양 → 이름 입력 (3점)
-   중 M: 하천 이름 → 지나는 나라 클릭 (5점 만점, 비례)
-   상 H: 하천 이름 → 경로 그리기 (일치도 10% 단위 × 10점) */
+   중 M: 하천 이름 → 지나는 나라 클릭 (5점 만점, 비례) */
 const RV={diff:'M',list:[],queue:[],status:{},pts:0,cor:0,wr:0,saveKey:'rv_M_all',cur:null,tries:0,recorded:false,_done:false,
-  dpts:[],drawing:false,inited:false,view:null,
   c_remaining:null,c_found:0,c_wrong:0};
 function rvById(id){return RIVERS.find(r=>r.id===id);}
 function rvFlat(r){return r.g.flat();}
-/* 세계지도(나라 SVG) 좌표 → 위경도 → 하천SVG 좌표 */
-function mainToRv(pt){
-  const lon=(pt[0]-RV_MAIN.b)/RV_MAIN.a;
-  const lat=RV_MAIN.C[0]+RV_MAIN.C[1]*pt[1]+RV_MAIN.C[2]*Math.pow(pt[1],3);
-  return [RV_PROJ.a*lon+RV_PROJ.b, RV_PROJ.C[0]+RV_PROJ.C[1]*lat+RV_PROJ.C[2]*Math.pow(lat,3)];
-}                      /* 세그먼트 → 점 목록(회랑 순) */
 function rvPathD(r){return r.g.map(sg=>'M'+sg.map(q=>q.join(' ')).join('L')).join('');}
-function rvPer(){return RV.diff==='H'?10:RV.diff==='M'?5:3;}
+function rvPer(){return RV.diff==='M'?5:3;}
 function rvInit(filterKey){
-  const dm=(filterKey||'').match(/_v([LMH])/);RV.diff=dm?dm[1]:'M';
-  const base=(filterKey||'all').replace(/_v[LMH]/,'');
+  const dm=(filterKey||'').match(/_v([LM])/);RV.diff=dm?dm[1]:'M';
+  const base=(filterKey||'all').replace(/_v[LM]/,'');
   RV.saveKey='rv_'+RV.diff+'_'+base;
-  let pool=RIVERS.slice();
+  /* 통과국은 두 나라 이상을 지나는 국제 하천만 묻는다 */
+  let pool=RV.diff==='M'?RIVERS.filter(r=>r.c.length>1):RIVERS.slice();
   const por=_portion(filterKey);
   if(por<1)pool=_rnSample(pool,Math.max(3,Math.round(pool.length*por)));
   RV.list=pool;
@@ -1119,8 +616,9 @@ function rvInit(filterKey){
 function rvLoad(){
   try{
     const raw=localStorage.getItem(RV.saveKey);if(!raw)return false;
-    const d=JSON.parse(raw);RV.status=d.status||{};
-    if(Array.isArray(d.ids)&&d.ids.length){RV.list=d.ids.map(rvById).filter(Boolean);}
+    const pool0=new Set(RIVERS.filter(r=>RV.diff!=='M'||r.c.length>1).map(r=>r.id));
+    const d=JSON.parse(raw);RV.status=Object.fromEntries(Object.entries(d.status||{}).filter(([id])=>pool0.has(id)));
+    if(Array.isArray(d.ids)&&d.ids.length){RV.list=d.ids.filter(id=>pool0.has(id)).map(rvById);}
     let p=0,c=0,w=0;for(const st of Object.values(RV.status)){p+=st.p||0;if(st.ok)c++;else w++;}
     RV.pts=p;RV.cor=c;RV.wr=w;RV.recorded=!!d.recorded;return true;
   }catch(e){return false;}
@@ -1144,26 +642,17 @@ function rvStats(){
   ids.forEach((id,i)=>{const e=document.getElementById(id);if(e)e.textContent=vals[i];});
   const pf=document.getElementById('rv-pf');if(pf)pf.style.width=(total?done/total*100:0)+'%';
   const t=document.getElementById('rv-title');
-  if(t)t.textContent=RV.diff==='H'?'하천 그리기':RV.diff==='M'?'하천 통과국':'하천 이름 맞히기';
+  if(t)t.textContent=RV.diff==='M'?'하천 통과국':'하천 이름 맞히기';
 }
-/* ── 하천 캔버스 (하/상 — rv-screen) ── */
-function rvSetTool(t){
-  RV.tool=t;
-  const pen=document.getElementById('rvd-pen'),hand=document.getElementById('rvd-hand');
-  if(pen)pen.classList.toggle('on',t==='pen');
-  if(hand)hand.classList.toggle('on',t==='hand');
-  const ov=document.getElementById('draw-ov');
-  if(ov)ov.classList.toggle('pen',t==='pen'); /* 이동 모드면 포인터가 지도로 통과 */
-}
+/* ── 하천 캔버스 (하 — rv-screen) ── */
 function rvApplyVB(){
   const svg=document.getElementById('rv-svg');if(!svg||!RV.vb)return;
   const v=RV.vb;
   svg.setAttribute('viewBox',v.x+' '+v.y+' '+v.w+' '+v.h);
   const k=Math.max(.2,v.w/RV_W);
-  const q=document.getElementById('rv-river-q'),a=document.getElementById('rv-river-ans'),u=document.getElementById('rv-user'),n=document.getElementById('rv-net');
+  const q=document.getElementById('rv-river-q'),a=document.getElementById('rv-river-ans'),n=document.getElementById('rv-net');
   if(q)q.style.strokeWidth=(3.2*k*3).toFixed(2);
   if(a)a.style.strokeWidth=(3.2*k*3).toFixed(2);
-  if(u)u.style.strokeWidth=(2.6*k*3).toFixed(2);
   if(n)n.style.strokeWidth=Math.min(1.2,(0.5*k*3)).toFixed(2);
 }
 function rvZoomAt(px,py,f){
@@ -1185,21 +674,17 @@ function rvSvg(){
     +'<path id="rv-net" d="'+RV_NET+'"/>'
     +'<path id="rv-river-q" d=""/>'
     +'<path id="rv-river-ans" d=""/>'
-    +'<polyline id="rv-user" points=""/>'
     +'</svg>';
   svg=document.getElementById('rv-svg');
-  /* 포인터: 펜(그리기) / 손(이동) / 두 손가락 핀치 줌 / 휠 줌 */
+  /* 포인터: 끌어서 이동 / 두 손가락 핀치 줌 / 휠 줌 */
   const ptrs=new Map();let panStart=null,pinch=null;
   svg.addEventListener('pointerdown',e=>{
     svg.setPointerCapture(e.pointerId);
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(ptrs.size===2){
-      RV.drawing=false;
       const a=[...ptrs.values()];
       pinch={d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),vb:{...RV.vb}};
       panStart=null;
-    }else if(RV.diff==='H'&&RV.tool==='pen'&&!RV._reveal){
-      RV.drawing=true;RV.dpts=[];rvAddPt(e);
     }else{
       panStart={cx:e.clientX,cy:e.clientY,vb:{...RV.vb}};
     }
@@ -1214,8 +699,7 @@ function rvSvg(){
       const f=Math.max(.2,Math.min(5,pinch.d/Math.max(1,d)));
       const mx=pinch.vb.x+pinch.vb.w/2,my=pinch.vb.y+pinch.vb.h/2;
       RV.vb={...pinch.vb};rvZoomAt(mx,my,f);
-    }else if(RV.drawing){rvAddPt(e);}
-    else if(panStart){
+    }else if(panStart){
       const r=svg.getBoundingClientRect();
       const kx=RV.vb.w/r.width,ky=RV.vb.h/r.height;
       RV.vb.x=panStart.vb.x-(e.clientX-panStart.cx)*kx;
@@ -1226,7 +710,7 @@ function rvSvg(){
   const up=e=>{
     ptrs.delete(e.pointerId);
     if(ptrs.size<2)pinch=null;
-    if(!ptrs.size){RV.drawing=false;panStart=null;}
+    if(!ptrs.size)panStart=null;
   };
   svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
   svg.addEventListener('wheel',e=>{
@@ -1235,15 +719,6 @@ function rvSvg(){
     rvZoomAt(pt.x,pt.y,e.deltaY>0?1.18:0.85);
   },{passive:false});
   return svg;
-}
-function rvAddPt(e){
-  const svg=document.getElementById('rv-svg');
-  const ctm=svg.getScreenCTM();if(!ctm)return;
-  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(ctm.inverse());
-  const last=RV.dpts[RV.dpts.length-1];
-  if(last&&Math.hypot(pt.x-last[0],pt.y-last[1])<2)return;
-  RV.dpts.push([+pt.x.toFixed(1),+pt.y.toFixed(1)]);
-  document.getElementById('rv-user').setAttribute('points',RV.dpts.map(p=>p.join(',')).join(' '));
 }
 function rvFit(bbox,pad){
   rvSvg();
@@ -1265,18 +740,14 @@ function rvSetDots(n){for(let i=0;i<3;i++){const d=document.getElementById('rv-d
 function rvEnter(){rvStats();rvShow();}
 function rvShow(){
   if(!RV.queue.length){rvEnd();return;}
-  const r=rvById(RV.queue[0]);RV.cur=r;RV.tries=0;RV._reveal=false;RV.dpts=[];
+  const r=rvById(RV.queue[0]);RV.cur=r;RV.tries=0;RV._reveal=false;
   if(RV.diff==='M'){rvcShow(r);return;}
-  if(RV.diff==='H'){rvdShow(r);return;}
-  const svg=rvSvg();
-  document.getElementById('rv-user').setAttribute('points','');
+  rvSvg();
   document.getElementById('rv-next-bar').classList.remove('on');
   const fb=document.getElementById('rv-fb');if(fb){fb.textContent='';fb.className='bq-fb';}
   rvSetDots(0);
   const qEl=document.getElementById('rv-q-text');
-  const tgt=document.getElementById('rv-target');
   const tp=document.getElementById('rv-type');
-  const da=document.getElementById('rv-draw-actions');
   const dots=document.getElementById('rv-dots');
   document.getElementById('rv-q').style.display='block';
   /* 하: 다른 하천은 모두 가리고 타깃만 — 전세계 뷰에서 시작(사전 확대 없음), 직접 찾아 확대 */
@@ -1285,53 +756,12 @@ function rvShow(){
   document.getElementById('rv-river-ans').setAttribute('d','');
   const q=document.getElementById('rv-river-q');
   q.setAttribute('d',rvPathD(r));q.style.display='';
-  RV.vb={x:0,y:0,w:RV_W,h:RV_H};rvApplyVB();
-  qEl.innerHTML='지도에 <b>빨갛게 표시된 물줄기</b>는 어떤 하천일까요? <span style="font-size:.806rem;color:var(--tx2)">(드래그·휠로 탐색)</span>';
-  document.getElementById('rv-target-wrap').style.display='none';
-  tp.style.display='flex';da.style.display='none';dots.style.display='flex';
-  rvSetTool('hand');
-  const gi=document.getElementById('rv-gi');gi.value='';setTimeout(()=>{try{gi.focus();}catch(e){}},60);
-}
-/* ── 상: 세계지도(나라 경계)에 그리기 ── */
-let _rvdRAF=null;
-function rvdShow(r){
-  rvSvg(); /* rv-user 등 SVG 요소를 미리 만들어둠(하 모드를 거치지 않고 상 모드로 바로 들어올 수 있음) */
-  const t=document.getElementById('rvd-target');if(t)t.textContent=r.ko;
-  const fb=document.getElementById('rvd-fb');if(fb){fb.textContent='';fb.className='bq-fb';}
-  rvClearDraw();
-  rvSetTool('pen');
-  rvdStart();
-  rvFitWorldView();
-  clearMapColors();paint();
-}
-function rvdStart(){
-  if(_rvdRAF)return;
-  const ov=document.getElementById('draw-ov');
-  if(ov&&!ov._bound){
-    ov._bound=true;
-    ov.addEventListener('pointerdown',e=>{
-      if(mapMode!=='rvd'||RV.tool!=='pen'||RV._reveal)return;
-      RV.drawing=true;RV.dpts=[];ov.setPointerCapture(e.pointerId);
-      rvdAddPt(e);e.preventDefault();
-    });
-    ov.addEventListener('pointermove',e=>{if(RV.drawing&&mapMode==='rvd')rvdAddPt(e);});
-    const up=()=>{RV.drawing=false;};
-    ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
-  }
-  const loop=()=>{ if(mapMode!=='rvd'){_rvdRAF=null;return;} rvdRender(); _rvdRAF=requestAnimationFrame(loop); };
-  _rvdRAF=requestAnimationFrame(loop);
-}
-function rvdStop(){if(_rvdRAF){cancelAnimationFrame(_rvdRAF);_rvdRAF=null;}const ln=document.getElementById('rvd-line');if(ln)ln.setAttribute('points','');}
-function rvdAddPt(e){
-  const mw=document.getElementById('ui-map');const rc=mw.getBoundingClientRect();
-  const mx=(e.clientX-rc.left-_x)/_s, my=(e.clientY-rc.top-_y)/_s; /* 지도 좌표 */
-  const last=RV.dpts[RV.dpts.length-1];
-  if(last&&Math.hypot(mx-last[0],my-last[1])*_s<3)return;
-  RV.dpts.push([mx,my]);
-}
-function rvdRender(){
-  const ln=document.getElementById('rvd-line');if(!ln)return;
-  ln.setAttribute('points',RV.dpts.map(p=>(p[0]*_s+_x).toFixed(1)+','+(p[1]*_s+_y).toFixed(1)).join(' '));
+  qEl.innerHTML='지도에 <b>빨갛게 표시된 물줄기</b>는 어떤 하천일까요?';
+  tp.style.display='flex';dots.style.display='flex';
+  if(isMobile){const b=rvBbox(rvFlat(r)),m=RV_W*.16,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
+    rvFit({x0:Math.min(b.x0,cx-m),x1:Math.max(b.x1,cx+m),y0:Math.min(b.y0,cy-m*.6),y1:Math.max(b.y1,cy+m*.6)},1.35);}
+  else{RV.vb={x:0,y:0,w:RV_W,h:RV_H};rvApplyVB();}
+  const gi=document.getElementById('rv-gi');gi.value='';if(!isMobile)setTimeout(()=>{try{gi.focus();}catch(e){}},60);
 }
 /* ── 하: 이름 판정 ── */
 function rvNorm(s){return (s||'').toLowerCase().replace(/\s+/g,'').replace(/강$/,'');}
@@ -1356,79 +786,33 @@ function rvTypeSubmit(){
   if(RV.tries>=3){rvResolve(false,0);}
   else if(fb){fb.textContent=other.ko+' — 아니에요 (기회 '+(3-RV.tries)+')';fb.className='bq-fb ng';}
 }
-/* ── 상: 그리기 판정 ── */
-function rvClearDraw(){RV.dpts=[];document.getElementById('rv-user').setAttribute('points','');const ln=document.getElementById('rvd-line');if(ln)ln.setAttribute('points','');}
-function _rvLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L;}
-function _rvResample(p,n){
-  const L=_rvLen(p);if(!L)return p.slice(0,1);
-  const out=[p[0]];const step=L/(n-1);let acc=0,i=1,prev=p[0];
-  while(i<p.length&&out.length<n){
-    const d=Math.hypot(p[i][0]-prev[0],p[i][1]-prev[1]);
-    if(acc+d>=step){const t=(step-acc)/d;prev=[prev[0]+(p[i][0]-prev[0])*t,prev[1]+(p[i][1]-prev[1])*t];out.push(prev);acc=0;}
-    else{acc+=d;prev=p[i];i++;}
-  }
-  while(out.length<n)out.push(p[p.length-1]);
-  return out;
-}
-function _rvAvgMin(a,b){
-  let s=0;
-  for(const q of a){let m=1e9;for(const r of b){const d=Math.hypot(q[0]-r[0],q[1]-r[1]);if(d<m)m=d;}s+=m;}
-  return s/a.length;
-}
-function rvSimilarity(user,ref){
-  if(!user||user.length<3)return 0;
-  const R=_rvResample(ref,64),U=_rvResample(user,64);
-  const bb=rvBbox(ref);const diag=Math.hypot(bb.x1-bb.x0,bb.y1-bb.y0)||1;
-  const d=(_rvAvgMin(U,R)+_rvAvgMin(R,U))/2;      /* 평균 거리(양방향) */
-  let sim=1-d/(diag*0.22);
-  const lr=Math.min(_rvLen(user),_rvLen(ref))/Math.max(_rvLen(user),_rvLen(ref)); /* 선형(길이) 비율 */
-  sim*=Math.min(1,Math.pow(lr,0.55)+0.12);
-  return Math.max(0,Math.min(1,sim));
-}
-function rvJudge(){
-  if(RV._reveal||RV.diff!=='H'||!RV.cur)return;
-  const fb=document.getElementById('rvd-fb');
-  if(RV.dpts.length<3){if(fb){fb.textContent='경로를 먼저 그려주세요';fb.className='bq-fb ng';}return;}
-  const user=RV.dpts.map(mainToRv); /* 세계지도→하천SVG 좌표 */
-  RV._userRv=user;
-  const sim=rvSimilarity(user,rvFlat(RV.cur));
-  const band=Math.round(sim*10)*10;         /* 10% 구간 판정 */
-  const pts=band/10;                        /* 만점 10점 × 일치도 */
-  rvResolve(band>=70,pts,band);
-}
 /* ── 공통: 정답 공개(사용자 학습) → 다음 ── */
-function rvResolve(ok,pts,band){
+function rvResolve(ok,pts){
   RV._reveal=true;
   const r=RV.cur;
   RV.status[r.id]={p:pts,ok:!!ok};
   RV.pts+=pts;if(ok){RV.cor++;playCorrectSound();}else{RV.wr++;playWrongSound();}
   RV.queue.shift();rvSave();rvStats();
-  /* 정답 공개: 하천 SVG에 실제 경로 (+상: 사용자가 그린 궤적) */
+  /* 정답 공개: 하천 SVG에 실제 경로  */
   rvSvg();
   document.getElementById('rv-land').style.display='';
   document.getElementById('rv-net').style.display='';
   document.getElementById('rv-river-q').setAttribute('d','');
   const ans=document.getElementById('rv-river-ans');
   ans.setAttribute('d',rvPathD(r));
-  const uEl=document.getElementById('rv-user');
-  if(RV.diff==='H'&&RV._userRv&&RV._userRv.length>1){uEl.setAttribute('points',RV._userRv.map(q2=>q2.join(',')).join(' '));}
-  else uEl.setAttribute('points','');
   rvFit(rvBbox(rvFlat(r)),2.4);
-  if(RV.diff==='H'){document.getElementById('rv-screen').classList.add('on');rvStats();}
   document.getElementById('rv-q').style.display='none';
   const cn=r.c.map(i=>COUNTRIES[i]?COUNTRIES[i].k:i).join(' · ');
-  const bandTxt=band!=null?('일치도 <b>'+band+'%</b> → '):'';
   document.getElementById('rv-next-txt').innerHTML=
     '<b>'+r.ko+'</b> ('+r.en+')<br><span style="font-size:.84rem;color:var(--tx2)">'+cn+'</span><br>'
-    +bandTxt+(ok?'<span style="color:var(--okt)">+'+pts+'점</span>':pts>0?'<span style="color:var(--gd)">+'+pts+'점</span>':'<span style="color:var(--wr)">0점</span>');
+    +(ok?'<span style="color:var(--okt)">+'+pts+'점</span>':pts>0?'<span style="color:var(--gd)">+'+pts+'점</span>':'<span style="color:var(--wr)">0점</span>');
   document.getElementById('rv-next-bar').classList.add('on');
 }
 function rvNext(){
   document.getElementById('rv-next-bar').classList.remove('on');
   const nb=document.getElementById('rvc-next');if(nb)nb.style.display='none';
   const sk=document.getElementById('rvc-skip');if(sk)sk.style.display='';
-  if(RV.diff==='H'){document.getElementById('rv-screen').classList.remove('on');rvClearDraw();}
-  if(mapMode==='rvc'||mapMode==='rvd'){clearMapColors();paint();}
+  if(mapMode==='rvc'){clearMapColors();paint();}
   rvStats2();
   rvShow();
 }
@@ -1439,8 +823,7 @@ function rvSkip(){
 /* 지도를 전세계 뷰로 리셋(이전 문제의 확대/이동 상태가 다음 문제로 넘어오지 않게) */
 function rvFitWorldView(){
   const mw=document.getElementById('ui-map');if(!mw)return;
-  const ns=Math.min(mw.clientWidth/SW,mw.clientHeight/SH);
-  _s=ns;_x=(mw.clientWidth-SW*ns)/2;_y=(mw.clientHeight-SH*ns)/2;applyT();
+  fitWorld(false);
 }
 /* ── 중: 통과국 클릭 (세계지도) ── */
 function rvcShow(r){
@@ -1500,7 +883,7 @@ function rvEnd(){
   document.getElementById('rv-e1').textContent=RV.cor;
   document.getElementById('rv-e2').textContent=RV.wr;
   el.classList.add('on');
-  const ttl=RV.diff==='H'?'하천 그리기':RV.diff==='M'?'하천 통과국':'하천 이름 맞히기';
+  const ttl=RV.diff==='M'?'하천 통과국':'하천 이름 맞히기';
   window._lastResult={title:ttl,score:RV.pts+'점',
     rows:[['정답',RV.cor,'#81c995'],['오답',RV.wr,'#f28b82'],['진행',answered,'#9aa0a6']]};
   if(!RV.recorded&&answered){RV.recorded=true;try{rvSave();}catch(e){}
@@ -1512,14 +895,12 @@ function rvReset(skipConfirm){
   if(skipConfirm!==true&&!confirm('하천 맞히기 진행 상황을 초기화할까요?'))return;
   localStorage.removeItem(RV.saveKey);
   RV.status={};RV.pts=0;RV.cor=0;RV.wr=0;RV.recorded=false;RV._reveal=false;
-  const por=1; /* 표본 재추첨 */
   try{if(SESSION.filterKey){const fk=SESSION.filterKey;const p=_portion(fk);let pool=RIVERS.slice();if(p<1)pool=_rnSample(pool,Math.max(3,Math.round(pool.length*p)));RV.list=pool;}}catch(e){}
   RV.queue=shuffle(RV.list.map(r=>r.id));
   rvStats();
   if(SESSION.cur==='river'){if(mapMode==='rvc'){clearMapColors();paint();}rvShow();}
 }
 function rvFinishNow(){if(!confirm(FINISH_MSG))return;_blurActive();rvEnd();}
-
 const MOBILE=false;
 const CIRCLE_POS={"ad":{"cx":1317.9,"cy":330.8},"ag":{"cx":840.7,"cy":543.9},"aw":{"cx":767.1,"cy":586.1},"bb":{"cx":851.8,"cy":585.0},"bh":{"cx":1675.6,"cy":470.5},"bn":{"cx":2175.7,"cy":660.0},"bs":{"cx":732.9,"cy":495.2},"cv":{"cx":1118.7,"cy":559.5},"cw":{"cx":779.1,"cy":587.8},"dm":{"cx":842.7,"cy":564.2},"fj":{"cx":2640.1,"cy":840.0},"fm":{"cx":2508.0,"cy":635.0},"gd":{"cx":830.5,"cy":594.9},"gf":{"cx":894.7,"cy":664.5},"gg":{"cx":1288.5,"cy":271.1},"gm":{"cx":1184.4,"cy":582.5},"gp":{"cx":839.4,"cy":554.2},"gu":{"cx":2397.8,"cy":581.1},"hk":{"cx":2156.9,"cy":505.9},"jm":{"cx":720.4,"cy":541.5},"ki":{"cx":2627.5,"cy":682.2},"km":{"cx":1633.8,"cy":801.8},"kn":{"cx":820.2,"cy":555.7},"kw":{"cx":1653.3,"cy":444.1},"lb":{"cx":1563.8,"cy":405.0},"lc":{"cx":834.1,"cy":576.6},"li":{"cx":1373.2,"cy":291.9},"mc":{"cx":1357.2,"cy":320.3},"me":{"cx":1440.7,"cy":329.2},"mh":{"cx":2604.1,"cy":639.7},"mo":{"cx":2148.7,"cy":508.5},"mq":{"cx":843.6,"cy":574.4},"mu":{"cx":1730.8,"cy":872.4},"mv":{"cx":1844.2,"cy":669.4},"nc":{"cx":2542.7,"cy":881.9},"nr":{"cx":2562.7,"cy":680.5},"pf":{"cx":175.0,"cy":850.0},"pr":{"cx":799.0,"cy":539.9},"ps":{"cx":1564.3,"cy":422.4},"pw":{"cx":2322.4,"cy":630.1},"qa":{"cx":1682.5,"cy":481.0},"re":{"cx":1718.2,"cy":880.8},"sc":{"cx":1725.2,"cy":734.0},"sg":{"cx":2095.1,"cy":687.1},"sm":{"cx":1394.4,"cy":319.7},"st":{"cx":1353.0,"cy":690.6},"sz":{"cx":1536.8,"cy":928.4},"tl":{"cx":2260.8,"cy":775.7},"to":{"cx":2687.3,"cy":881.4},"tt":{"cx":834.5,"cy":607.2},"tv":{"cx":2658.6,"cy":769.5},"va":{"cx":1394.5,"cy":337.1},"vc":{"cx":840.2,"cy":587.7},"vi":{"cx":808.4,"cy":547.8},"vu":{"cx":2568.4,"cy":840.7},"ws":{"cx":2724.5,"cy":816.0},"yt":{"cx":1644.6,"cy":811.2},
 "as":{"cx":2732.6,"cy":826.0},"ai":{"cx":820.6,"cy":531.2},"bm":{"cx":831.7,"cy":417.6},"bq":{"cx":784.9,"cy":596.4},"ky":{"cx":692.3,"cy":530.7},"cx":{"cx":2102.0,"cy":789.0},"cc":{"cx":2039.0,"cy":801.0},"ck":{"cx":101.0,"cy":883.0},"fk":{"cx":921.3,"cy":1144.2},"fo":{"cx":1275.1,"cy":171.0},"gi":{"cx":1266.3,"cy":386.5},"im":{"cx":1282.4,"cy":233.5},"je":{"cx":1298.2,"cy":277.9},"ms":{"cx":831.4,"cy":560.7},"nu":{"cx":31.0,"cy":867.0},"nf":{"cx":2549.0,"cy":933.0},"mp":{"cx":2400.2,"cy":566.1},"pn":{"cx":329.0,"cy":917.0},"bl":{"cx":830.0,"cy":548.9},"sh":{"cx":1250.8,"cy":844.2},"mf":{"cx":830.5,"cy":537.1},"pm":{"cx":926.5,"cy":293.3},"sx":{"cx":819.6,"cy":543.1},"tk":{"cx":2738.5,"cy":779.6},"tc":{"cx":765.6,"cy":507.1},"vg":{"cx":809.9,"cy":535.5},"wf":{"cx":2701.2,"cy":814.7}};
@@ -1781,8 +1162,7 @@ function initActiveSet(key){
     base=Object.keys(COUNTRIES);
     if(!wantTerr)base=base.filter(i=>!TERRITORIES.has(i));
   }
-  if(parts.includes('big'))base=base.filter(i=>!SMALL.has(i));
-  if(parts.includes('noisle'))base=base.filter(i=>!isleExcluded(i));
+  base=base.filter(i=>TS.c.has(i));
   base=_applyPortion(base,key,1);
   S.activeSet=new Set(base);
   S.total=S.activeSet.size;
@@ -1803,7 +1183,7 @@ function loadGame(){
   try{
     const raw=localStorage.getItem(S.saveKey);if(!raw)return false;
     const d=JSON.parse(raw);
-    if(Array.isArray(d.active)&&d.active.length){S.activeSet=new Set(d.active);S.total=S.activeSet.size;} /* 랜덤 출제 집합 복원 */
+    if(Array.isArray(d.active)&&d.active.length){S.activeSet=new Set(d.active.filter(i=>TS.c.has(i)));S.total=S.activeSet.size;} /* 랜덤 출제 집합 복원 */
     let cor=0,rev=0;
     for(const[k,v]of Object.entries(d.status||{})){
       if(!S.activeSet||!S.activeSet.has(k))continue;
@@ -1842,8 +1222,7 @@ function paintMask(){
 /* 지금 모드에서 이 나라가 실제로 출제 대상인지 — 소국 강조(반짝임)와 마커 원의
    클릭 허용 여부를 정하는 기준. 모드마다 출제 집합이 달라서 따로 본다. */
 function circIsActive(iso){
-  if(mapMode==='border')return !!(BQ.activeSet&&BQ.activeSet.has(iso));
-  if(mapMode==='rborder')return !!(RBQ.activeSet&&RBQ.activeSet.has(iso));
+  if(mapMode==='rvc')return false;
   return inActive(iso);
 }
 /* 대륙 필터·소국 제외·속령 제외 등으로 출제에서 빠진 소국은 반짝이지도 않고
@@ -2280,6 +1659,15 @@ function _commitRes(){
 }
 /* 질문 칸이 지도 아래에 깔릴 때만 그 높이만큼 비운다. 넓은 화면에서는 왼쪽 패널에 있어 0 */
 function dockPad(d){return d&&d.offsetWidth>innerWidth*.6?d.clientHeight:0;}
+/* 세계 전체를 맞춘다. 세로로 긴 휴대폰에서 fill 이면 지도가 높이를 채우도록 키우고
+   유라시아·아프리카를 가운데 둔다 — 전체를 폭에 맞추면 나라가 손끝보다 작아진다 */
+function fitWorld(fill){
+  const mw=document.getElementById('ui-map'),box=document.getElementById('rvc-box');
+  const W=mw.clientWidth,H=mw.clientHeight-(box.classList.contains('on')?dockPad(box):0);
+  let s=Math.min(W/SW,H/SH),cx=SW/2;
+  if(fill&&isMobile&&H>W){s=Math.min(H/SH*.94,W/SW*2.4);cx=SW*.56;}
+  _s=s;_x=W/2-cx*s;_y=(H-SH*s)/2;applyT();
+}
 function applyT(){
   if(_tQueued)return;
   _tQueued=true;
@@ -3048,10 +2436,7 @@ function initMap(){
     if(dragged)return;
     const cel=findCountryEl(e.target);if(!cel)return;
     const iso=iso4el(cel);if(!iso)return;
-    if(mapMode==='border'){bqHandleClick(iso);return;}
-    if(mapMode==='rborder'){rbqHandleClick(iso);return;}
     if(mapMode==='rvc'){rvcHandleClick(iso);return;}
-    if(mapMode==='rvd')return;
     if(mapMode!=='name')return;
     if(!inActive(iso))return;
     if(S.status[iso]==='cr'){showAnswer(iso,e.clientX,e.clientY-10);return;}
@@ -3060,7 +2445,7 @@ function initMap(){
   const tip=document.getElementById('ui-tip');
   svg.addEventListener('mouseover',function(e){
     /* 하천 그리기·기후는 나라를 고르는 화면이 아니라 툴팁을 띄우지 않는다 */
-    if(mapMode==='rvd'||mapMode==='climate'||mapMode==='city'){tip.style.display='none';return;}
+    if(mapMode==='climate'||mapMode==='city'){tip.style.display='none';return;}
     const cel=findCountryEl(e.target);
     if(!cel){tip.style.display='none';return;}
     const iso=iso4el(cel);
@@ -3105,24 +2490,11 @@ function initMap(){
   });
   document.querySelector('.modal').addEventListener('click',e=>e.stopPropagation());
   document.getElementById('ui-ov').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal();});
-  const bqgi=document.getElementById('bq-gi');
-  if(bqgi){
-    bqgi.addEventListener('keydown',function(e){e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter')e.preventDefault();});
-    bqgi.addEventListener('keyup',function(e){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();bqTypeSubmit();}});
-  }
-  const rbqgi=document.getElementById('rbq-gi');
-  if(rbqgi){
-    rbqgi.addEventListener('keydown',function(e){e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter')e.preventDefault();});
-    rbqgi.addEventListener('keyup',function(e){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();rbqTypeSubmit();}});
-  }
   const rvgi=document.getElementById('rv-gi');
-  if(rvgi){
-    rvgi.addEventListener('keydown',function(e){e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter')e.preventDefault();});
-    rvgi.addEventListener('keyup',function(e){e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();rvTypeSubmit();}});
-  }
+  rvgi.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing)e.preventDefault();});
+  rvgi.addEventListener('keyup',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing){e.preventDefault();rvTypeSubmit();}});
   document.addEventListener('keydown',function(e){
     if(!document.body.classList.contains('in-session'))return; /* 랜딩에선 캐러셀 키만 동작 */
-    if(e.key==='Enter'&&document.body.classList.contains('br-review')){e.preventDefault();borderReviewDone();return;} /* 접경국 정답확인 지도에서 엔터로 다음 문제 */
     const rqOn=document.getElementById('rq-screen').classList.contains('on');
     const krOn=document.getElementById('kr-screen').classList.contains('on');
     if(e.key==='Enter'&&krOn&&!krModalOpen){krRandom();return;}
@@ -3189,10 +2561,7 @@ function initMap(){
             else{
             const cel=findCountryEl(el);
             if(cel){const iso=iso4el(cel);if(iso){hit=true;
-              if(mapMode==='border'){bqHandleClick(iso);}
-              else if(mapMode==='rborder'){rbqHandleClick(iso);}
-              else if(mapMode==='rvc'){rvcHandleClick(iso);}
-              else if(mapMode==='rvd'){/* 그리기는 draw-ov 포인터 이벤트로 처리, 지도 탭은 무시 */}
+              if(mapMode==='rvc'){rvcHandleClick(iso);}
               else if(mapMode!=='name'){/* 알 수 없는 모드 — 이름맞히기로 새지 않게 무시 */}
               else if(S.status[iso]==='cr')showAnswer(iso,touch.clientX,touch.clientY-10);else if(!done(iso)){openModal(iso);centerCountry(iso);}}}
             }
@@ -3242,8 +2611,7 @@ function _countSetForFilter(filterKey){
     base=Object.keys(COUNTRIES);
     if(!wantTerr)base=base.filter(i=>!TERRITORIES.has(i));
   }
-  if(parts.includes('big'))base=base.filter(i=>!SMALL.has(i));
-  if(parts.includes('noisle'))base=base.filter(i=>!isleExcluded(i));
+  base=base.filter(i=>TS.c.has(i));
   return new Set(base);
 }
 function listSaves(){
@@ -3254,46 +2622,29 @@ function listSaves(){
     if(!d||typeof d!=='object')continue;
     if(k.startsWith('wq_rq_')){
       continue; /* 구 종교비율 모드 폐기 — 목록에서 제외 */
-    }else if(k.startsWith('bq_')&&!k.startsWith('bq__')){
-      if(!d.status||typeof d.status!=='object')continue;
-      const fk=k.slice(3);const st=d.status;
-      const total=Array.isArray(d.active)&&d.active.length?d.active.filter(x=>BORDERS[x]&&!CIRCLE_ISOS.has(x)).length:[..._countSetForFilter(fk)].filter(x=>BORDERS[x]&&!CIRCLE_ISOS.has(x)).length;
-      if(!total||!Object.keys(st).length)continue;
-      const wrong=Object.keys(st).filter(x=>st[x]==='cr').length;
-      out.push({type:'border',key:k,scope:fk,done:Object.keys(st).length,total,wrong,recorded:!!d.recorded});
-    }else if(k.startsWith('rbq_')&&!k.startsWith('rbq__')){
-      if(!d.status||typeof d.status!=='object')continue;
-      const fk=k.slice(4);const st=d.status;
-      const active=Array.isArray(d.active)&&d.active.length?d.active:[..._countSetForFilter(fk)].filter(x=>BORDERS[x]);
-      const total=active.length;
-      if(!total||!Object.keys(st).length)continue;
-      const wrong=Object.keys(st).filter(x=>st[x]==='cr').length;
-      out.push({type:'rborder',key:k,scope:fk,done:Object.keys(st).length,total,wrong,recorded:!!d.recorded});
     }else if(k.startsWith('wq_')&&k!=='wq_mode'&&k!=='wq_oops_note'&&!k.startsWith('wq__')){
       if(!d.status||typeof d.status!=='object'||!Object.keys(d.status).length)continue;
       const fk=k.slice(3);const st=d.status;const wr=d.wrong||{};
       const total=Array.isArray(d.active)&&d.active.length?d.active.length:_countSetForFilter(fk).size;if(!total)continue;
       const wset=new Set(Object.keys(st).filter(x=>st[x]==='cr'));Object.keys(wr).forEach(x=>{if(wr[x]>0)wset.add(x);});
       out.push({type:'name',key:k,scope:fk,done:Object.keys(st).length,total,wrong:wset.size,recorded:!!d.recorded});
-    }else if(k.startsWith('rv_')&&!k.includes('__')){
-      if(!d.status||typeof d.status!=='object')continue;
-      const done=Object.keys(d.status).length;if(!done)continue;
-      const total=Array.isArray(d.ids)?d.ids.length:0;if(!total)continue;
-      const wrong=Object.values(d.status).filter(x=>!x.ok).length;
-      out.push({type:'river',key:k,scope:k.slice(3),done,total,wrong,recorded:!!d.recorded});
-    }else if(k==='kq_state_v1'||k==='kq_prov_v1'){
+    }else if(/^rv_[LM]_/.test(k)&&!k.includes('__')){
+      const ids=(Array.isArray(d.ids)?d.ids:[]).filter(rvById),st=ids.map(i=>(d.status||{})[i]).filter(Boolean);
+      if(!st.length)continue;
+      out.push({type:'river',key:k,scope:k.slice(3),done:st.length,total:ids.length,wrong:st.filter(x=>!x.ok).length,recorded:!!d.recorded});
+    }else if(k==='kq_prov_v1'){
       if(!d.status||!Object.keys(d.status).length)continue;
       const st=d.status||{};const wr=d.wrong||{};
       const wset=new Set(Object.keys(st).filter(x=>st[x]==='cr'));Object.keys(wr).forEach(x=>{if(wr[x]>0)wset.add(x);});
       out.push({type:'korea',key:k,scope:k==='kq_prov_v1'?'korea_prov':'korea',done:Object.keys(st).length,total:d.total||0,wrong:wset.size,recorded:!!d.recorded});
     }else if((k.startsWith('tq_x_')||k.startsWith('tq_m_')||k.startsWith('tq_r_')||k.startsWith('tq_e_'))&&!k.includes('__')){
-      const done=(d.done||[]).length;if(!done)continue; /* 시작만 한 건 제외 */
+      const done=(d.done||[]).length;if(!done||!tqSaveInScope(d))continue; /* 시작만 한 건 제외 */
       const ty=k.startsWith('tq_x_')?'texp':k.startsWith('tq_m_')?'timp':k.startsWith('tq_e_')?'tenergy':'religion';
       out.push({type:ty,key:k,scope:d.filterKey||k.slice(5),
         done,total:d.totalCountries||0,wrong:(d.wrong||[]).length,recorded:!!d.recorded});
     }else if(k.startsWith('cq_')&&!k.includes('__')){
       if(!d.attempted)continue; /* 시작만 한 건 제외 */
-      const m=k.match(/^cq_([LMH])_(.+)$/);if(!m)continue;
+      const m=k.match(/^cq_([LM])_(.+)$/);if(!m)continue;
       const diff=m[1],fk=m[2];
       let total=0;
       try{total=cqBuildPlan(cqPoolFor(fk,diff),_portion(fk),diff).length*10;}catch(e){}
@@ -3314,14 +2665,12 @@ function listSaves(){
 function _resumeStart(type,key){
   if(document.getElementById('landing-overlay'))document.getElementById('landing-overlay').style.display='none';
   if(type==='name')startSession('world',['name'],key.slice(3));
-  else if(type==='border')startSession('world',['border'],key.slice(3));
-  else if(type==='rborder')startSession('world',['rborder'],key.slice(4));
   else if(type==='religion')startSession('world',['religion'],key.slice(5),key.slice(5));
   else if(type==='texp')startSession('world',['texp'],key.slice(5),key.slice(5));
   else if(type==='timp')startSession('world',['timp'],key.slice(5),key.slice(5));
+  else if(type==='river'){const m=key.match(/^rv_([LM])_(.*)$/);if(m)startSession('world',['river'],m[2]+'_v'+m[1]);}
   else if(type==='tenergy')startSession('world',['tenergy'],key.slice(5),key.slice(5));
   else if(type==='korea')startSession('korea',['korea'],key==='kq_prov_v1'?'L':null);
-  else if(type==='river'){const m=key.match(/^rv_([LMH])_(.*)$/);if(m)startSession('world',['river'],m[2]+'_v'+m[1]);}
   else if(type==='climate'){const m=key.match(/^cq_[LMH]_(.+)$/);if(m)startSession('world',['climate'],m[1]);}
 }
 function resumeSave(type,key){_resumeStart(type,key);}
@@ -3348,7 +2697,6 @@ function resumeWrongRetry(type,key){
   setTimeout(()=>{
     try{
       if(type==='name')retryWrong(1);
-      else if(type==='border')bqRetryWrong();
       else if(type==='religion'||type==='texp'||type==='timp')tqRetryWrong();
     }catch(e){}
   },180);
@@ -3358,22 +2706,11 @@ function resumeWrongView(type,key){
   setTimeout(()=>{
     try{
       if(type==='name'){openCountryList();switchCLTab('wrong');}
-      else if(type==='border')openBQList();
     }catch(e){}
   },150);
 }
-function bqRetryWrong(){
-  const wrongISOs=Object.keys(BQ.status).filter(iso=>BQ.status[iso]==='cr');
-  if(!wrongISOs.length){bqStats();return;}
-  BQ.activeSet=new Set(wrongISOs);BQ.total=wrongISOs.length;
-  BQ.saveKey='bq__retry';
-  BQ.status={};BQ.correct=0;BQ.wrong=0;BQ.wrongCounts={};BQ.recorded=false;BQ.isRetry=true;
-  BQ.queue=shuffle(bqBuildGroupQueue(BQ.activeSet));
-  clearMapColors();paint();bqStats();bqShowCurrent();
-}
 function _keyFor(category,scope){
   if(category==='name')return 'wq_'+(scope||'all');
-  if(category==='border')return 'bq_'+(scope||'all');
   if(category==='religion')return 'tq_r_'+(scope||'all');
   if(category==='texp')return 'tq_x_'+(scope||'all');
   if(category==='timp')return 'tq_m_'+(scope||'all');
@@ -3446,13 +2783,6 @@ function tqDiff(mode,key){
 }
 const TQ_PTS={x:{H:6,M:4,L:2}, m:{H:9,M:6,L:3}, r:{H:3,M:2,L:1}, e:{H:6,M:4,L:2}};
 function tqPoints(mode,key){const t=TQ_PTS[mode]||TQ_PTS.x;return t[tqDiff(mode,key)]||1;}
-/* '하' 출제 대상: ASEAN·EU·APEC·MERCOSUR + 주요 아프리카 산업국 + 인구대국/주요경제국 */
-const MAJOR_TRADE=new Set(('id th vn my ph sg mm kh la bn '+
- 'at be bg hr cy cz dk ee fi fr de gr hu ie it lv lt lu mt nl pl pt ro sk si es se '+
- 'au ca cl cn hk jp kr mx nz pg pe ru tw us '+
- 'ar br py uy bo ve '+
- 'za eg ng ma dz ke et gh ci tn ao '+
- 'in pk bd tr sa ae il ch no ua ir iq qa kw kz np lk').split(/\s+/));
 const HUGE_POP=new Set('cn in us id pk ng br bd ru mx jp et ph eg vn cd tr ir'.split(' '));
 const _ARCH_BY_SEC={5:'자원·에너지 비중이 큰',16:'기계·전자 제조 강국인',17:'자동차·운송장비 산업이 발달한',1:'축산·수산물 비중이 큰',2:'농산물 비중이 큰',3:'유지·식용유 비중이 큰',4:'식품·음료 가공이 많은',11:'섬유·의류 산업 비중이 큰',12:'신발·잡화 산업 비중이 큰',14:'귀금속·보석 비중이 큰',15:'철강·금속 비중이 큰',13:'석재·광물 가공이 많은',6:'화학·의약품 산업이 발달한',7:'플라스틱·고무 비중이 큰',9:'목재 비중이 큰',10:'펄프·종이 비중이 큰'};
 function tqArch(cells){if(!cells||!cells.length)return '여러 품목을 고루 거래하는';const sec=Math.floor(cells[0][0]/100);return _ARCH_BY_SEC[sec]||'여러 품목을 고루 거래하는';}
@@ -3791,11 +3121,11 @@ function renderTreemap(el,cells){
    (똑같은 나라만 반복되지 않게) 수출/수입은 '하'에서 주요국만. */
 function tqPoolFor(filterKey){
   const set=_countSetForFilter(filterKey);
-  let pool=[...set].filter(tqEligible);
-  if(TQ.mode!=='r'&&TQ.mode!=='e'&&_diff(filterKey)==='L')pool=pool.filter(i=>MAJOR_TRADE.has(i));
+  let pool=[...set].filter(i=>(TQ.mode==='r'||TS.eco.has(i))&&tqEligible(i));
   if(TQ.mode==='r'&&tqDiff('r',filterKey)==='L')pool=pool.filter(i=>{const a=RELIG2_DATA[i]||[];return a.length&&a[0][1]>=70;});
   if(TQ.mode==='e'&&tqDiff('e',filterKey)==='L')pool=pool.filter(i=>{const a=tqShare(i);return a.length&&a[0][1]>=55;});
   if(TQ.mode!=='e')pool.sort((a,b)=>((TRADE_DATA[b]||{}).v||0)-((TRADE_DATA[a]||{}).v||0));
+  if((TQ.mode==='x'||TQ.mode==='m')&&_diff(filterKey)==='L')pool=pool.slice(0,30);
   const por=_portion(filterKey);
   if(por<1){
     const n=Math.max(2,Math.round(pool.length*por));
@@ -3912,9 +3242,11 @@ function tqSave(){
     totalCountries:TQ.totalCountries,correctCountries:TQ.correctCountries,
     wrong:[...TQ.wrongSet],done:[...TQ.doneSet],recorded:TQ.recorded,isRetry:TQ.isRetry}));}catch(e){}
 }
+/* 범위를 줄이기 전에 하던 판은 이어 하지 않는다 */
+function tqSaveInScope(d){return (d.pool||[]).every(i=>d.mode==='r'?TS.c.has(i):TS.eco.has(i));}
 function tqLoad(key){
   try{const raw=localStorage.getItem(key);if(!raw)return false;const d=JSON.parse(raw);
-    if(!d||!Array.isArray(d.queue))return false;
+    if(!d||!Array.isArray(d.queue)||!tqSaveInScope(d))return false;
     TQ.mode=d.mode; TQ.filterKey=d.filterKey; TQ.saveKey=key;
     if(TQ.mode==='e'){const em=(TQ.filterKey||'').match(/_esub(ff|re)/);TQ.eSub=em?em[1]:'all';}
     TQ.pool=d.pool||[]; TQ.queue=d.queue||[]; TQ.round=d.round||[];
@@ -3939,7 +3271,7 @@ function tqHeader(){
   document.getElementById('tq-title').textContent=pair[0];
   document.getElementById('tq-sub').textContent=pair[1];
   const ht=document.getElementById('tq-hint-txt');
-  if(ht){const base=TQ.mode==='r'?'종교 구성':isE?(sub==='ff'?'화석연료 구성':sub==='re'?'신재생에너지 구성':'에너지 구성'):'무역 구조';ht.textContent=base+'과 국가명을 선으로 연결하세요 · 연결된 걸 다시 누르면 해제됩니다';}
+  if(ht){const base=TQ.mode==='r'?'종교 구성':isE?(sub==='ff'?'화석연료 구성':sub==='re'?'신재생에너지 구성':'에너지 구성'):'무역 구조';ht.innerHTML=base+(TQ.mode==='x'||TQ.mode==='m'?'와':'과')+' 나라를 하나씩 눌러 잇습니다<span class="pc-only"> · 이은 것을 다시 누르면 풀립니다</span>';}
   const done=TQ.doneSet.size,tot=TQ.totalCountries||0;
   document.getElementById('tq-cor').textContent=TQ.correctCountries;
   document.getElementById('tq-rem').textContent=Math.max(0,tot-done);
@@ -4270,8 +3602,6 @@ function deleteSave(key){
   try{localStorage.removeItem(key);}catch(e){}
   /* 지금 그 판을 붙들고 있는 모드라면 메모리 상태도 비워 다시 저장되지 않게 한다 */
   try{if(S&&S.saveKey===key){S.status={};S.wrong={};S.correct=0;S.revealed=0;}}catch(e){}
-  try{if(BQ&&BQ.saveKey===key){BQ.status={};BQ.correct=0;BQ.wrong=0;}}catch(e){}
-  try{if(RBQ&&RBQ.saveKey===key){RBQ.status={};RBQ.scoreCounts={};RBQ.correct=0;RBQ.wrong=0;}}catch(e){}
   try{if(TQ&&TQ.saveKey===key){TQ.done=[];TQ.wrong=[];}}catch(e){}
 }
 /* 이 기기의 모든 퀴즈 진행 기록을 지운다 (계정에 로그인돼 있으면 서버도 함께) */

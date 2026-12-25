@@ -173,7 +173,7 @@ header .stats .stat+.hicon{margin-left:4px}
 .tq-progress{position:absolute;left:0;right:0;bottom:-1px;margin:0;border-radius:0}
 .pb{height:3px}
 /* 질문 상자 */
-#rvc-box,#bq-box,#rbq-box,#ctq-box{width:min(560px,calc(100vw - 24px));padding:18px 22px 16px;border-radius:var(--r-lg);background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh-md)!important}
+#rvc-box,#ctq-box{width:min(560px,calc(100vw - 24px));padding:18px 22px 16px;border-radius:var(--r-lg);background:var(--sf);border:1px solid var(--bd);box-shadow:var(--sh-md)!important}
 #cq-box{box-shadow:none!important;background:var(--sf);padding:12px 18px 10px}
 .bq-q{font-size:1.04rem;font-weight:500;color:var(--tx);letter-spacing:-.01em;line-height:1.55;margin-bottom:.5rem}
 .bq-q span[style]{font-size:.89rem!important}
@@ -307,9 +307,9 @@ body.in-session main,#kr-map,#rv-map{background:var(--sea)}
 #ui-map .cq-pin.active .cq-pin-c{fill:#ffcb55}#ui-map .cq-pin.active .cq-pin-t{fill:#101113}
 #ui-map .cq-pin.ok .cq-pin-c{fill:#72d797}#ui-map .cq-pin.ng .cq-pin-c{fill:#ff7d68}
 @media (min-width:901px){
-  main:has(>#cq-box.on),main:has(>#ctq-box.on),main:has(>#rvc-box.on),body:not(.bq-nomap) main:has(>#bq-box.on),body:not(.bq-nomap) main:has(>#rbq-box.on),body.in-session:not(.bq-nomap):has(#cq-box.on,#ctq-box.on) main{--pw:var(--qpanel)}
+  main:has(>#cq-box.on),main:has(>#ctq-box.on),main:has(>#rvc-box.on),body.in-session:not(.bq-nomap):has(#cq-box.on,#ctq-box.on) main{--pw:var(--qpanel)}
   body.in-session #ui-map,body.in-session #draw-ov{left:var(--pw,0px);width:calc(100% - var(--pw,0px))}
-  body.in-session:not(.bq-nomap) :is(#cq-box,#ctq-box,#rvc-box,#bq-box,#rbq-box).on{position:absolute;inset:auto auto 24px 24px;transform:none;width:calc(var(--qpanel) - 24px);max-height:calc(100% - 40px);padding:26px 28px 28px;border:0;border-radius:var(--s-r-3);background:var(--s-rise);box-shadow:none!important;backdrop-filter:none;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;animation:s-in .6s var(--s-ease);text-align:left}
+  body.in-session:not(.bq-nomap) :is(#cq-box,#ctq-box,#rvc-box).on{position:absolute;inset:auto auto 24px 24px;transform:none;width:calc(var(--qpanel) - 24px);max-height:calc(100% - 40px);padding:26px 28px 28px;border:0;border-radius:var(--s-r-3);background:var(--s-rise);box-shadow:none!important;backdrop-filter:none;overflow-y:auto;display:flex;flex-direction:column;align-items:stretch;gap:12px;animation:s-in .6s var(--s-ease);text-align:left}
   body.in-session:has(#cq-box.on,#ctq-box.on) :is(#cq-box,#ctq-box).on{position:fixed;max-height:calc(100vh - var(--qbar) - 40px)}
   #cq-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;margin:0;padding:0;flex:none}
   .cq-card{width:auto;border:0;background:var(--s-soft);padding:14px 12px 12px}
@@ -317,9 +317,9 @@ body.in-session main,#kr-map,#rv-map{background:var(--sea)}
   .cq-card.sel{box-shadow:0 0 0 2px var(--s-ink)}
   #cq-chance-dots{position:static;justify-content:flex-start}
   #cq-fb{position:static;text-align:left;min-height:1.6em}
-  :is(#rvc-box,#bq-box,#rbq-box) .bq-neighbors{justify-content:flex-start}
-  :is(#rvc-box,#bq-box,#rbq-box) .rbq-meta{justify-content:flex-start}
-  #ctq-box .bq-dots,:is(#rvc-box,#bq-box,#rbq-box) .bq-dots{justify-content:flex-start}
+  :is(#rvc-box) .bq-neighbors{justify-content:flex-start}
+  :is(#rvc-box) .rbq-meta{justify-content:flex-start}
+  #ctq-box .bq-dots,:is(#rvc-box) .bq-dots{justify-content:flex-start}
   .ctq-clue,.rbq-target-tag{font-size:1.75rem;line-height:1.35;color:var(--s-ink);font-weight:600;letter-spacing:-.03em;text-align:left}
   #ctq-box>*{max-width:none;margin-left:0!important;margin-right:0!important}
   .bq-q{text-align:left;color:var(--s-ink-2)}
@@ -365,11 +365,11 @@ header .stat.stat{background:none;padding:0;border-radius:0}
 .stat .v{font-weight:650}
 .stat .u{font-size:1rem;letter-spacing:0;color:var(--s-ink-3)}
 /* 솟은 면 안에서는 면을 한 단계 밝힌다 */
-.hm-q,#cq-box,#ctq-box,#rvc-box,#bq-box,#rbq-box{--s-soft:var(--s-press);--s-line:#383b41}
-:root[data-theme="light"] :is(.hm-q,#cq-box,#ctq-box,#rvc-box,#bq-box,#rbq-box){--s-soft:#efeeea;--s-line:#e2e1dc}
+.hm-q,#cq-box,#ctq-box,#rvc-box{--s-soft:var(--s-press);--s-line:#383b41}
+:root[data-theme="light"] :is(.hm-q,#cq-box,#ctq-box,#rvc-box){--s-soft:#efeeea;--s-line:#e2e1dc}
 .cq-card{--s-soft:#25282c;border-radius:18px!important}:root[data-theme="light"] .cq-card{--s-soft:#f4f3f0}
 .landxx.circ-glow,.landxx.circ-glow *{stroke:#a3a7af!important}
-:is(#ctq-box,#cq-box,#rvc-box,#bq-box,#rbq-box) .bq-skip{align-self:flex-start;margin-left:0!important}
+:is(#ctq-box,#cq-box,#rvc-box) .bq-skip{align-self:flex-start;margin-left:0!important}
 #ctq-box input{opacity:1}
 .btn[data-pri]{background:var(--s-btn);color:var(--s-on-btn);min-height:52px;padding:0 28px;font-weight:600}
 /* 나라·대륙 머리 — 이름이 화면에서 가장 크다 */

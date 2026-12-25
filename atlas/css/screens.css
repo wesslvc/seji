@@ -196,7 +196,6 @@ h4.sec em{font-style:normal;font-weight:400;color:var(--tx3);font-size:var(--fs-
 /* 칩 줄에서 오른쪽으로 밀어 두는 전환 단추 */
 .chip-gap{flex:1}
 .chip.terr-sw{border-style:dashed}
-.chip.terr-sw.on{border-style:solid}
 
 /* 순위 막대 — 대륙마다 다른 색 */
 .tbl .bar i.cont-as{background:var(--c1)}

@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════════
    기후 카드 내려받기 — 아틀라스의 관측소 그래프를 한 장짜리 이미지로
    ──────────────────────────────────────────────────────────────────────────
-   화면 테마와 상관없이 늘 어두운 카드로 그린다. 국기·나라·관측소·쾨펜 기호,
+   화면 테마와 상관없이 늘 어두운 카드로 그린다. 국기·나라·관측소·기후 이름,
    기온·강수 그래프(화면과 같은 축 규칙), 요약 수치, 관측소 둘레 지도와 핀을
    캔버스 하나에 그려 PNG로 내려준다.
    지도 윤곽은 본편 기후 모드와 같은 등장방형 자료(CQ_MAP_D)라 핀이 실제
@@ -126,7 +126,7 @@ async function abClimateCardPNG(iso,st){
   abccFont(c,500,24);c.fillStyle=ABCC.tx3;c.fillText(en+' · '+iso.toUpperCase(),tx,y+128);
   y+=150+36;
 
-  /* 관측소 줄 + 쾨펜 뱃지 */
+  /* 관측소 줄 + 기후 이름 뱃지 */
   const boxH=chartH+120+(st.el!=null?44:0);
   c.fillStyle=ABCC.card;abccRR(PAD,c,y,IW,boxH,28);c.fill();
   c.strokeStyle=ABCC.line;c.lineWidth=2;c.stroke();
@@ -136,10 +136,10 @@ async function abClimateCardPNG(iso,st){
   const sub=(st.ko&&st.en&&st.en!==st.ko?st.en+' · ':'')+abccLL(st.lat,st.lon);
   const elTxt=st.el!=null?'해발 약 '+st.el.toLocaleString()+'m':'';
   c.fillText(sub,sx,y+57);
-  if(st.kop){
-    abccFont(c,800,30);const kw=c.measureText(st.kop).width+36;
+  if(st.cl){
+    abccFont(c,800,30);const kw=c.measureText(st.cl).width+36;
     c.fillStyle=ABCC.ac;abccRR(PAD+IW-32-kw,c,y+24,kw,48,24);c.fill();
-    c.fillStyle='#0b1220';c.textAlign='center';c.fillText(st.kop,PAD+IW-32-kw/2,y+59);c.textAlign='left';
+    c.fillStyle='#0b1220';c.textAlign='center';c.fillText(st.cl,PAD+IW-32-kw/2,y+59);c.textAlign='left';
   }
   if(elTxt){abccFont(c,600,22);const ew=c.measureText(elTxt).width+28;
     c.fillStyle='rgba(110,168,255,.14)';abccRR(PAD+32,c,y+76,ew,38,19);c.fill();
